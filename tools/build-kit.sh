@@ -15,7 +15,7 @@ import json,sys,os,glob,re
 json_path,name,tmp,url=sys.argv[1:5]
 jobs=[{"url":url,"out":f"{tmp}/out/01 {name} - Nutrition System.pdf","settle":4000},
       {"url":f"file://{tmp}/_html/onboarding.html","out":f"{tmp}/out/00 Start here - Onboarding guide.pdf"},
-      {"url":"http://localhost:8777/power-food-list/","out":f"{tmp}/out/02 The Power Food List.pdf"}]
+      {"url":"http://localhost:8777/power-food-list/?theme=light","out":f"{tmp}/out/02 The Power Food List.pdf"}]
 man=json.load(open(f"{tmp}/_html/manifest.json"))
 seen={}
 for m in man:

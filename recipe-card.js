@@ -124,6 +124,22 @@
   }
 
   /* The whole standalone file. */
+  /* Legacy Light overrides (Dec 2). Only the Drive kit passes o.light; the app's on-screen card stays Dark. */
+  var LIGHT = 'body{background:#F6F8F5;color:#3D3D3A}\n'
+    + 'body:before{inset:auto;left:0;top:0;bottom:0;width:7px;background:#4A5C3E}\n'
+    + '.top .brand{display:none}\n'
+    + '.label,.side{color:#4A5C3E}\n'
+    + 'h1,h2,.tile b,.ing li b{color:#1C1C1C}\n'
+    + 'h1 .g,.num b{color:#8A7638}\n'
+    + '.lede,.tile p{color:#3D3D3A}\n'
+    + '.num{background:#FFFFFF;border:1px solid #D4D6D2;border-top:3px solid #C1AD72}\n'
+    + '.num span,.note,.foot{color:#6B6A64}\n'
+    + '.tile{background:#FFFFFF;border:1px solid #D4D6D2;border-left:3px solid #4A5C3E}\n'
+    + '.ing li{border-bottom-color:#D4D6D2}\n'
+    + '.ing li:before{border-color:#4A5C3E}\n'
+    + '.foot{border-top-color:#D4D6D2}\n'
+    + 'a{color:#4A5C3E;font-weight:600}\n';
+
   function html(opt, o){
     o = o || {};
     var title = opt.name || (o.slot || 'Recipe');
@@ -132,7 +148,7 @@
       + '<title>' + esc(title) + '</title>\n'
       + '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
       + '<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">\n'
-      + '<style>' + css(!!o.forScreen) + '</style></head><body><div class="page">\n'
+      + '<style>' + css(!!o.forScreen) + (o.light ? LIGHT : '') + '</style></head><body><div class="page">\n'
       + '<div class="top">' + (o.shield ? '<img src="data:image/png;base64,' + o.shield + '" alt="">' : '')
       + '<span class="brand">Legacy Performance</span></div>\n'
       + body(opt, o) + '</div>\n'

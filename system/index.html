@@ -295,6 +295,37 @@ html.lp .cover .mark{display:none}
   html.lp .num b{font-size:1.85rem}
   html.lp .weektbl td,html.lp .weektbl th{font-size:10px}
 }
+/* ===== LEGACY LIGHT (house design, Nov 11) · open with ?theme=light · the kit print pipeline uses it (Dec 2) ===== */
+html.ll{background:#F6F8F5;
+  --parch:#1C1C1C;--body:#3D3D3A;--soft:#6B6A64;--ink:#1C1C1C;
+  --olive:#4A5C3E;--olive-lt:#4A5C3E;--olive-dim:#D4D6D2;
+  --gold:#8A7638;--gold-dim:rgba(138,118,56,.35);--line:#D4D6D2}
+html.ll body{color:#3D3D3A;background:#F6F8F5}
+html.ll .bg{display:none!important}
+html.ll h1,html.ll h2,html.ll h3,html.ll .mch,html.ll .srow b,html.ll .pr b,html.ll td b,html.ll .opt .mname,html.ll .shopitem b{color:#1C1C1C}
+html.ll a{color:#4A5C3E}
+html.ll .label{color:#4A5C3E}
+html.ll .eyebrow,html.ll .gold{color:#8A7638}
+html.ll .sheet{background:#F6F8F5;border-color:#D4D6D2}
+html.ll .tile,html.ll .panel,html.ll .lever,html.ll .num,html.ll .opt,html.ll .step,html.ll .shopsec,html.ll .rest,html.ll .swapcol,html.ll .fcol,html.ll .mgroup,html.ll .steptbl,html.ll .storage{background:#FFFFFF;border-color:#D4D6D2;color:#3D3D3A}
+html.ll .tile{background:#FFFFFF;border-left:3px solid #4A5C3E}
+html.ll .num{background:#FFFFFF;border-top:3px solid #C1AD72}
+html.ll .srow.mine{background:#E8EDE3;color:#1C1C1C}
+html.ll .sheet-foot{color:#6B6A64}
+html.ll .mfit,html.ll .num b,html.ll .opt .on,html.ll .lever b,html.ll .storage b,html.ll .rest .fit,html.ll .opt .cron,html.ll .slot-h h3{color:#8A7638}
+html.ll .macros b{color:#4A5C3E}
+html.ll .cover .mark{display:none}
+html.ll .btn{background:#4A5C3E;color:#fff}
+html.ll .btn.line{background:transparent;color:#4A5C3E;border-color:#4A5C3E}
+html.ll .tag{background:#4A5C3E;color:#fff}
+html.ll .gbtn{background:#4A5C3E;color:#fff}
+@media print{
+  html.ll,html.ll body{background:#F6F8F5!important}
+  html.ll .sheet{box-shadow:inset 7px 0 0 #4A5C3E}
+  html.ll .sheet-foot{margin-top:6px}
+  html.ll .mrow{padding:0;line-height:1.2}
+  html.ll .mgroup{padding:5px 8px 5px}
+}
 html.door #lpToggle, html.door #builder, html.door .tools-head > img{display:none!important}
 html.door .tools-actions #btn-edit{display:none!important}
 </style>
@@ -305,10 +336,11 @@ html.door .tools-actions #btn-edit{display:none!important}
 <button class="no-print" id="lpToggle" onclick="lpFlip()" style="position:fixed;top:12px;right:12px;z-index:60;background:#7e6416;color:#fff;border:0;border-radius:9px;padding:9px 14px;font:800 .78rem/1 Montserrat,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">🔆 Large print</button>
 <script>
 /* Large-print / white mode: toggle on screen, or open with ?light=1 (used by the kit print pipeline). */
-function lpSyncLogo(on){ try{ document.querySelectorAll('.cover img.logo').forEach(function(im){ var want=on?'../logo.png':'../logo-white-gold.png'; if((im.getAttribute('src')||'')!==want) im.src=want; }); }catch(e){} }
+function lpSyncLogo(on){ on=on||document.documentElement.classList.contains('ll'); try{ document.querySelectorAll('.cover img.logo').forEach(function(im){ var want=on?'../logo.png':'../logo-white-gold.png'; if((im.getAttribute('src')||'')!==want) im.src=want; }); }catch(e){} }
 function lpSet(on){ document.documentElement.classList.toggle('lp',on); var b=document.getElementById('lpToggle'); if(b) b.textContent=on?'◼ Standard view':'🔆 Large print'; lpSyncLogo(on); }
 function lpFlip(){ lpSet(!document.documentElement.classList.contains('lp')); }
 try{ if(/[?&]light=1\b/.test(location.search)) lpSet(true); }catch(e){}
+try{ if(/[?&]theme=light\b/.test(location.search)){ document.documentElement.classList.add('ll'); lpSyncLogo(true); } }catch(e){}
 /* Opened inside the buyer door (dashboard/nutrition/): that page carries the logo and the
    "Update my answers" path, so the coach builder, the print toggle and the tools logo step aside. */
 try{ if(/[?&]door=nutrition\b/.test(location.search)) document.documentElement.classList.add('door'); }catch(e){}

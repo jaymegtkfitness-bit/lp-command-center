@@ -37,7 +37,7 @@ const outDir = process.argv[3];
 const htmlDir = path.join(outDir, '_html');
 fs.mkdirSync(htmlDir, { recursive: true });
 
-const shield = fs.readFileSync(path.join(DASH, 'shield-white-gold.png')).toString('base64');
+const shield = fs.readFileSync(path.join(DASH, 'logo.png')).toString('base64');   /* Dec 2: Light kit, the real black+gold logo */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const first = (inp.name || '').trim().split(' ')[0] || 'your';
 
@@ -51,40 +51,39 @@ const deck = ctx.generateMealOptions({ pfs: { calories: inp.cal, protein: inp.pr
 
 /* ---- the shared look (Legacy Dark, print first) ---- */
 const CSS = `
+/* Legacy Light (house design since Nov 11; kits switched Dec 2). Dark original: git history. */
 *{margin:0;padding:0;box-sizing:border-box}
 @page{size:letter portrait;margin:0}
-body{width:8.5in;min-height:11in;background:#161616;color:#d9d3c8;font-family:Montserrat,-apple-system,Segoe UI,sans-serif;
+body{width:8.5in;min-height:11in;background:#F6F8F5;color:#3D3D3A;font-family:Montserrat,-apple-system,Segoe UI,sans-serif;
   padding:0.62in 0.7in;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body:before{content:"";position:absolute;inset:0;z-index:0;
-  background:radial-gradient(760px 620px at -8% 114%, rgba(74,92,62,.55), rgba(74,92,62,0) 68%),
-             radial-gradient(620px 480px at 108% -10%, rgba(193,173,114,.16), rgba(193,173,114,0) 64%)}
+body:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#4A5C3E;z-index:0}
 .page{position:relative;z-index:1}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .top img{height:38px;width:auto}
-.top .brand{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8FA97A;font-weight:700}
-.label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8FA97A;font-weight:700;margin-bottom:8px}
-h1{font-size:30px;line-height:1.06;font-weight:900;color:#F2EDE4;letter-spacing:-.01em;margin-bottom:6px}
-h1 .g{color:#C1AD72}
-h2{font-size:14px;font-weight:800;color:#F2EDE4;margin:20px 0 8px;letter-spacing:.01em}
+.top .brand{display:none}
+.label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#4A5C3E;font-weight:700;margin-bottom:8px}
+h1{font-size:30px;line-height:1.06;font-weight:900;color:#1C1C1C;letter-spacing:-.01em;margin-bottom:6px}
+h1 .g{color:#8A7638}
+h2{font-size:14px;font-weight:800;color:#1C1C1C;margin:20px 0 8px;letter-spacing:.01em}
 p{font-size:12.5px;line-height:1.55;margin-bottom:9px;max-width:66ch}
-.lede{font-size:13.5px;color:#d9d3c8;margin-bottom:16px}
+.lede{font-size:13.5px;color:#3D3D3A;margin-bottom:16px}
 .nums{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
-.num{border:1px solid rgba(143,169,122,.28);border-radius:10px;padding:8px 13px;background:rgba(74,92,62,.14);min-width:96px}
-.num b{display:block;font-size:19px;color:#C1AD72;font-family:Cinzel,Georgia,serif;line-height:1.1}
-.num span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#bdb7ac}
-.tile{border:1px solid rgba(143,169,122,.22);border-radius:12px;padding:13px 15px;background:rgba(74,92,62,.12);margin-bottom:10px}
-.tile b{color:#F2EDE4;font-size:12.5px;display:block;margin-bottom:3px}
-.tile p{font-size:11.5px;margin:0;color:#d9d3c8}
+.num{border:1px solid #D4D6D2;border-top:3px solid #C1AD72;border-radius:10px;padding:8px 13px;background:#FFFFFF;min-width:96px}
+.num b{display:block;font-size:19px;color:#8A7638;font-family:Cinzel,Georgia,serif;line-height:1.1}
+.num span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A64}
+.tile{border:1px solid #D4D6D2;border-left:3px solid #4A5C3E;border-radius:12px;padding:13px 15px;background:#FFFFFF;margin-bottom:10px}
+.tile b{color:#1C1C1C;font-size:12.5px;display:block;margin-bottom:3px}
+.tile p{font-size:11.5px;margin:0;color:#3D3D3A}
 ul,ol{margin:0 0 10px 17px}
 li{font-size:12.5px;line-height:1.6;margin-bottom:4px}
-.ing li{list-style:none;margin-left:-17px;padding-left:20px;position:relative;border-bottom:1px solid rgba(143,169,122,.12);padding-bottom:5px;margin-bottom:5px}
-.ing li:before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px;border:1.5px solid rgba(193,173,114,.6);border-radius:3px}
-.ing li b{color:#F2EDE4}
-.side{color:#8FA97A;font-size:11px;letter-spacing:.04em}
+.ing li{list-style:none;margin-left:-17px;padding-left:20px;position:relative;border-bottom:1px solid #D4D6D2;padding-bottom:5px;margin-bottom:5px}
+.ing li:before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px;border:1.5px solid #4A5C3E;border-radius:3px}
+.ing li b{color:#1C1C1C}
+.side{color:#4A5C3E;font-size:11px;letter-spacing:.04em}
 .foot{position:absolute;left:.7in;right:.7in;bottom:.45in;display:flex;justify-content:space-between;
-  font-size:9.5px;color:#8f8a80;border-top:1px solid rgba(143,169,122,.18);padding-top:9px;z-index:1}
-a{color:#C1AD72;text-decoration:none}
-.note{font-size:11px;color:#bdb7ac;margin-top:10px}
+  font-size:9.5px;color:#6B6A64;border-top:1px solid #D4D6D2;padding-top:9px;z-index:1}
+a{color:#4A5C3E;text-decoration:none;font-weight:600}
+.note{font-size:11px;color:#6B6A64;margin-top:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 `;
 const shell = (title, body) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
@@ -112,7 +111,7 @@ deck.slots.filter(s => !/shake/i.test(s.name)).forEach(sl => {
 
 cards.forEach((card, n) => {
   const o = card.opt;
-  const page = CARD.html(o, { slot: card.slot, idx: card.idx, first: first, shield: shield,
+  const page = CARD.html(o, { slot: card.slot, idx: card.idx, first: first, shield: shield, light: true,
     footerName: inp.name || '', shopInfo: COOK,
     mealLink: (typeof ctx.mealLink === 'function') ? ctx.mealLink(o) : '' });
   const file = 'recipe-' + String(n + 1).padStart(2, '0') + '-' + slug(o.name || (card.slot + '-' + card.idx)) + '.html';
