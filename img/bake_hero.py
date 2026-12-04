@@ -31,4 +31,4 @@ bake('hero-kitchen.jpg',   None,               None,         .30,.68, .26,.74, .
 # mobile: 0.603 aspect to match 1130x1874, crop CENTRED ON THE MAN (Dec 4: Jayme wants him
 # centred on phones, right-anchored on web). The left blur/dark ramp is eased so it stops
 # shoving his lit side right; right_scrim carries the headline contrast instead.
-bake('hero-kitchen-m.jpg', (1110,0,1761,1080), (1130,1874),  .04,.42, .00,.38, .36, 22)
+bake('hero-kitchen-m.jpg', (1110,0,1761,1080), (1130,1874),  .04,.42, .00,.46, .42, 22)
