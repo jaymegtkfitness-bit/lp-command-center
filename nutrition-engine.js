@@ -844,7 +844,7 @@ function recipeBlocked(sel){
 }
 /* The recipe's ingredients after any swaps her style or allergies require, or null if it cannot be made. */
 function recipeIngredients(r, sel){
-  var blocked=recipeBlocked(sel), swaps=(typeof RECIPE_SWAPS!=='undefined')?RECIPE_SWAPS:[], out=[];
+  var blocked=recipeBlocked(sel), swaps=(typeof RECIPE_SWAPS!=='undefined')?RECIPE_SWAPS:[], out=[], subs=[];
   for(var i=0;i<r.ing.length;i++){
     var g=r.ing[i], name=g[2], tags=(g[3]||'').split(' ').filter(Boolean);
     var bad=tags.filter(function(t){ return blocked.indexOf(t)>=0; });
@@ -856,10 +856,121 @@ function recipeIngredients(r, sel){
       if(left.some(function(t){ return blocked.indexOf(t)>=0; })) return null;
       name=sw.to;
     }
+    /* A food she turned off or won't eat: swap in a like-for-like substitute (FOOD_SUBSTITUTES)
+       instead of losing the recipe. Seasonings are exempt, the same as the dislike filter. */
+    if(g[4]!=='ps'){
+      var DIS=subDislikeRx(sel);
+      if(DIS && DIS.test(String(name))){
+        var to=subFor(name, sel); if(!to) return null;
+        subs.push([name, to]); name=to;
+      }
+    }
     var w=recipeWeigh(g[0], g[1], name, g[4]);
     out.push([w[0], w[1], w[2], g[4], w[3]||0]);
   }
+  out.subs=subs;
   return out;
+}
+
+/* ===== FOOD SUBSTITUTES (Jayme, Dec 9 2026) =====
+   RULE: when a member turns a food off (Customize your foods, or her don't-eat list), the generator
+   swaps in an appropriate alternative (turkey breast for chicken breast) instead of dropping the
+   recipe. Candidates are tried in order; one is used only if she eats it, it fits her eating style
+   and allergies (tags use the recipe letters: M meat, P pork, R red meat, F fish, S shellfish,
+   E egg, D dairy, N tree nut, K peanut, G gluten, Y soy), and it isn't on her don't-eat list too.
+   Swaps stay inside the same macro shape (lean protein for lean protein, grain for grain), so the
+   recipe's own macros still hold. No candidate left = the recipe is not offered, as before.
+   Documented in ~/.claude/skills/dashboard-studio/references/nutrition-engine.md. */
+var FOOD_SUBSTITUTES=[
+  {match:/chicken breast|chicken tender|rotisserie chicken|canned (organic )?chicken|canned chicken|shredded chicken|grilled chicken|cooked chicken|chicken meat/i,
+    to:[['turkey breast','M'],['pork tenderloin','M P'],['white fish fillet','F'],['extra-firm tofu','Y']]},
+  {match:/chicken thigh|chicken leg|whole chicken/i, to:[['turkey thigh','M'],['pork tenderloin','M P'],['salmon fillet','F']]},
+  {match:/ground chicken/i, to:[['ground turkey','M'],['lean ground beef','M R'],['ground bison','M R']]},
+  {match:/ground turkey/i, to:[['ground chicken','M'],['lean ground beef','M R'],['ground bison','M R']]},
+  {match:/roast turkey|turkey breast|turkey meat|deli turkey/i, to:[['chicken breast','M'],['pork tenderloin','M P']]},
+  {match:/chicken sausage|turkey sausage|breakfast sausage/i, to:[['turkey sausage','M'],['chicken sausage','M']]},
+  {match:/ground beef|ground bison|ground lamb|ground pork/i, to:[['ground turkey','M'],['ground chicken','M'],['ground bison','M R']]},
+  {match:/steak|sirloin|flank|filet mignon|tenderloin|eye of round|brisket|chuck|stew meat/i, to:[['pork tenderloin','M P'],['chicken breast','M'],['turkey breast','M']]},
+  {match:/pork/i, to:[['chicken breast','M'],['turkey breast','M']]},
+  {match:/turkey bacon/i, to:[['chicken sausage','M']]},
+  {match:/bacon|prosciutto|ham\b/i, to:[['turkey bacon','M'],['chicken sausage','M']]},
+  {match:/smoked salmon/i, to:[['canned tuna','F'],['canned salmon','F']]},
+  {match:/salmon|trout|arctic char/i, to:[['trout fillet','F'],['white fish fillet','F'],['chicken breast','M']]},
+  {match:/\bcod\b|tilapia|haddock|halibut|sea bass|mahi|white fish|pollock/i, to:[['white fish fillet','F'],['shrimp','S'],['chicken breast','M']]},
+  {match:/tuna/i, to:[['canned salmon','F'],['canned chicken breast','M']]},
+  {match:/shrimp|prawn|scallop|crab|lobster|clam|squid/i, to:[['white fish fillet','F'],['chicken breast','M']]},
+  {match:/tofu/i, to:[['tempeh','Y'],['chickpeas','']]},
+  {match:/tempeh/i, to:[['extra-firm tofu','Y'],['chickpeas','']]},
+  {match:/cottage cheese/i, to:[['nonfat Greek yogurt','D'],['dairy-free Greek-style yogurt','']]},
+  {match:/greek yogurt|\byogurt\b/i, to:[['cottage cheese','D'],['skyr','D'],['dairy-free Greek-style yogurt','']]},
+  {match:/ricotta/i, to:[['cottage cheese','D']]},
+  {match:/feta|goat'?s? cheese|queso fresco/i, to:[['goat cheese','D'],['feta','D'],['parmesan','D']]},
+  {match:/egg white/i, to:[['liquid egg whites','E'],['whole eggs','E']]},
+  {match:/quinoa/i, to:[['brown rice',''],['farro','G'],['white rice','']]},
+  {match:/brown rice|white rice|jasmine rice|basmati/i, to:[['quinoa',''],['white rice',''],['brown rice','']]},
+  {match:/couscous|farro|barley|bulgur/i, to:[['quinoa',''],['brown rice','']]},
+  {match:/sweet potato/i, to:[['potato',''],['butternut squash','']]},
+  {match:/russet|fingerling|red potato|\bpotato/i, to:[['sweet potato',''],['butternut squash','']]},
+  {match:/pasta|spaghetti|penne|rotini|noodle/i, to:[['chickpea pasta',''],['brown rice pasta',''],['whole wheat pasta','G']]},
+  {match:/black beans|white beans|cannellini|navy beans|kidney beans|pinto|great northern/i, to:[['chickpeas',''],['black beans',''],['lentils','']]},
+  {match:/chickpea|garbanzo/i, to:[['white beans',''],['black beans','']]},
+  {match:/lentil/i, to:[['black beans',''],['chickpeas','']]},
+  {match:/almond butter/i, to:[['peanut butter','K'],['sunflower seed butter','']]},
+  {match:/peanut butter/i, to:[['almond butter','N'],['sunflower seed butter','']]},
+  {match:/walnut|pecan/i, to:[['pecans','N'],['walnuts','N'],['pumpkin seeds','']]},
+  {match:/almonds|cashew|pistachio|mixed nuts/i, to:[['pumpkin seeds',''],['sunflower seeds','']]},
+  {match:/avocado oil|olive oil|coconut oil|ghee|butter\b/i, to:[['olive oil',''],['avocado oil','']]},
+  {match:/\bavocado\b/i, to:[['olive oil','']]},
+  {match:/blueberr|raspberr|blackberr|strawberr/i, to:[['strawberries',''],['raspberries',''],['blueberries','']]},
+  {match:/banana/i, to:[['berries',''],['apple','']]},
+  {match:/mango|pineapple|peach|pear|apple/i, to:[['berries',''],['orange','']]},
+  {match:/zucchini|yellow squash/i, to:[['yellow squash',''],['green beans','']]},
+  {match:/mushroom/i, to:[['zucchini',''],['red bell pepper','']]},
+  {match:/bell pepper/i, to:[['zucchini',''],['snap peas','']]},
+  {match:/broccoli/i, to:[['green beans',''],['cauliflower','']]},
+  {match:/cauliflower/i, to:[['broccoli',''],['zucchini','']]},
+  {match:/asparagus|green beans|string beans/i, to:[['green beans',''],['broccoli','']]},
+  {match:/spinach|kale|arugula|chard/i, to:[['mixed greens',''],['romaine lettuce','']]},
+  {match:/brussels/i, to:[['broccoli',''],['green beans','']]},
+  {match:/cabbage/i, to:[['shredded carrots',''],['romaine lettuce','']]},
+  {match:/tomato/i, to:[['red bell pepper',''],['cucumber','']]},
+  {match:/olives/i, to:[['capers',''],['cucumber','']]},
+  {match:/onion|shallot|leek/i, to:[['celery',''],['fresh herbs','']]}
+];
+/* The recipe's name follows the swap: "Herby Lemon Salmon" with trout reads "Herby Lemon Trout". */
+var SUB_GENERIC=/^(skinless|boneless|cooked|raw|fresh|fillets?|breasts?|meat|canned|organic|roast|lean|extra-firm|firm|ground|nonfat|plain|whole|milk|\(raw\)|\(.*)$/i;
+function subName(name, subs, lower){
+  var out=String(name||'');
+  (subs||[]).forEach(function(x){
+    var fw=String(x[0]).toLowerCase().split(/\s+/).filter(function(w){ return !SUB_GENERIC.test(w) && out.toLowerCase().indexOf(w)>=0; })[0];
+    if(!fw) return;
+    var tw=String(x[1]).split(/\s+/).filter(function(w){ return !SUB_GENERIC.test(w); }).join(' ') || String(x[1]);
+    tw=lower ? tw.toLowerCase() : tw.replace(/\b\w/g,function(c){ return c.toUpperCase(); });
+    out=out.replace(new RegExp('\\b'+fw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b', lower?'gi':'i'), function(m0){ return (lower && m0.charAt(0)!==m0.charAt(0).toLowerCase()) ? tw.charAt(0).toUpperCase()+tw.slice(1) : tw; });
+  });
+  return out;
+}
+function subDislikeRx(sel){
+  if(!sel) return null;
+  if(sel._subDisKey!==sel.dislikes){ sel._subDisKey=sel.dislikes; sel._subDis=(typeof dislikeRx==='function')?dislikeRx(sel.dislikes):null; }
+  return sel._subDis;
+}
+/* The substitute for one food, or null. Used by the recipe filter, recipeIngredients and the lead-protein check. */
+function subFor(name, sel){
+  var n=String(name||''), DIS=subDislikeRx(sel), blocked=recipeBlocked(sel||{});
+  for(var i=0;i<FOOD_SUBSTITUTES.length;i++){
+    var s=FOOD_SUBSTITUTES[i]; if(!s.match.test(n)) continue;
+    for(var j=0;j<s.to.length;j++){
+      var c=s.to[j][0], tg=(s.to[j][1]||'').split(' ').filter(Boolean);
+      if(c.toLowerCase()===n.toLowerCase()) continue;
+      if(s.match.test(c) && DIS && DIS.test(c)) continue;
+      if(tg.some(function(t){ return blocked.indexOf(t)>=0; })) continue;
+      if(DIS && DIS.test(c)) continue;
+      return c;
+    }
+    return null;
+  }
+  return null;
 }
 
 /* RECIPE WEIGHTS. Recipes were written in cups, spoons and pieces; they print in ounces (meat, fish)
@@ -946,7 +1057,9 @@ function recipeOption(r, target, sel, slot){
   if(mine.length && /ground beef|steak|chicken|turkey/.test(fam) && mine.indexOf(r.lead)<0){
     /* She picked a different cut from the same family (96% ground beef for a lean ground beef recipe):
        name her cut. The macro difference between cuts in one family is small. */
+    var keepSubs=ing.subs;
     ing=ing.map(function(g){ return (g[3]==='mf' && proteinFamily(g[2])===fam && !/bacon|prosciutto/.test(g[2])) ? [g[0], g[1], mine[0], g[3]] : g; });
+    ing.subs=keepSubs;
   }
   var tCal=target.protein*4+target.carbs*4+target.fat*9, tP=target.protein;
   var s=tP/r.m[1];
@@ -980,7 +1093,8 @@ function recipeOption(r, target, sel, slot){
   }
   if(tot.p < tP*0.95 || Math.abs(tot.kcal-tCal) > tCal*0.10) return null;
   return {items:items, parts:parts, cal:Math.round(tot.kcal), protein:Math.round(tot.p), carbs:Math.round(tot.c), fat:Math.round(tot.f),
-          name:r.name, tier:1, recipe:{id:r.id, how:r.how, scale:Math.round(s*100)/100}};
+          name:subName(r.name, ing.subs), tier:1, recipe:{id:r.id, how:subName(r.how, ing.subs, true), scale:Math.round(s*100)/100, name:r.name},
+          subs:(ing.subs||[]).map(function(x){ return {from:x[0], to:x[1]}; })};
 }
 /* Protein families, so a recipe built on "lean ground beef" counts for someone who picked 96% ground
    beef, and a sirloin recipe counts for someone who picked flank steak. */
@@ -1028,9 +1142,13 @@ function recipeCandidates(slotKind, sel, k, used, slotName, seed){
     .filter(function(x){ return equipOk(x.r, sel.appliances); })
     /* The eleven allergens the tag system never covered, matched on ingredient wording. */
     .filter(function(x){ return ingAllergensOk(x.r, AL); })
-    .filter(function(x){ return !picks.length || fams.indexOf(proteinFamily(x.r.lead))>=0; })   // only proteins she eats
-    .filter(function(x){ var rx=dislikeRx(sel.dislikes);
-      return !rx || !(x.r.ing||[]).some(function(g){ return g[4]!=='ps' && rx.test(String(g[2])); }); })
+    .filter(function(x){ if(!picks.length || fams.indexOf(proteinFamily(x.r.lead))>=0) return true;   // only proteins she eats
+      /* ...or a lead she turned off that has a substitute she does eat (turkey for chicken) */
+      var DL=subDislikeRx(sel), to=(DL && DL.test(String(x.r.lead))) ? subFor(x.r.lead, sel) : null;
+      return !!to && fams.indexOf(proteinFamily(to))>=0; })
+    .filter(function(x){ var rx=subDislikeRx(sel);
+      /* a food she won't eat no longer drops the recipe when FOOD_SUBSTITUTES has a stand-in */
+      return !rx || !(x.r.ing||[]).some(function(g){ return g[4]!=='ps' && rx.test(String(g[2])) && !subFor(g[2], sel); }); })
     .filter(function(x){
       /* strict: no recipe may bring a starch she did not pick */
       if(!sel.strict || !(sel.carb||[]).length) return true;
@@ -3394,4 +3512,143 @@ function flexPlan(pfs, sel, sex){
   var f=freedomPlan(pfs, fm, sex);
   f.mode='meals';
   return f;
+}
+
+/* ===== OVERNIGHT OATS: the hydration model (engine v78, Dec 9 2026) =====
+   Spec: ~/.claude/skills/overnight-oats-builder/references/ (oats-canon.md, build-spec.md).
+   TEXTURE ONLY. The liquid coefficients are fitted to published recipe ratios, not USDA data, and
+   they never touch a calorie or a macro. Every macro comes from FOOD_DB (per gram, src intact).
+   Water and unsweetened almond milk are treated as free; dairy/oat/coconut milk are food and are
+   not offered until FOOD_DB has a liquid category with real USDA rows. */
+var OATS_DRY_W = { 'oats':1.0, 'certified gluten-free oats':1.0, 'chia seeds':1.5,
+                   'ground flaxseed':0.8, 'whey protein powder':0.7, 'plant protein powder':0.7 };
+var OATS_WET_W = { 'nonfat Greek yogurt':0.9, '2% Greek yogurt':0.9, 'low-fat cottage cheese':0.8 };
+var OATS_K     = { thick:2.6, standard:3.0, loose:3.4 };
+var OATS_FLOOR = 0.6;          /* minimum free liquid per gram of oats, so the bottom gets wet */
+var OATS_PUDDING_K = 5.5;      /* blended shape: total wet / dry index. Does NOT use the formula. */
+var OATS_SOAK = 'Fridge, 8 hours or overnight. Minimum 4. Eat within 3 to 4 days. Never on the counter overnight.';
+var OATS_MIN_G = 30, OATS_MAX_G = 80, OATS_DEFAULT_G = 40;
+var OATS_WET_MAX_G = 340;      /* 1.5 cups of yogurt or cottage cheese is the most one jar holds */
+var OATS_LIQUIDS = [{k:'water', n:'water', label:'Water'}, {k:'almond', n:'unsweetened almond milk', label:'Unsweetened almond milk'}];
+var OATS_SHAPES = {classic:'Classic', creamy:'Creamy', pudding:'Pudding'};
+/* Foods that belong in a jar. Filtered through allowsFood() by the caller, never a second allergy list. */
+var OATS_JAR_PROTEIN = ['whey protein powder','plant protein powder','nonfat Greek yogurt','2% Greek yogurt','low-fat cottage cheese'];
+var OATS_JAR_FAT = ['chia seeds','ground flaxseed','hemp seeds','peanut butter','almond butter'];
+var OATS_NOT_FRUIT = ['watermelon','cantaloupe','grapefruit','orange','grapes'];
+
+function oatsFind(name){
+  var cats=['protein','carb','fat','fruit'];
+  for(var i=0;i<cats.length;i++){ var f=(FOOD_DB[cats[i]]||[]).filter(function(x){ return x.n===name; })[0]; if(f) return f; }
+  return null;
+}
+/* Macros per gram for any FOOD_DB row (rows are normalised to grams at load; whole foods carry gpu). */
+function oatsPerGram(f){
+  if(!f) return null;
+  if(f.u==='g') return {kcal:f.kcal||0, p:f.p||0, c:f.c||0, f:f.f||0};
+  var g=f.gpu||GRAMS_PER_UNIT[f.n]||0; if(!g) return null;
+  return {kcal:(f.kcal||0)/g, p:(f.p||0)/g, c:(f.c||0)/g, f:(f.f||0)/g};
+}
+function oatsMacros(parts){
+  var m={kcal:0,p:0,c:0,f:0};
+  Object.keys(parts||{}).forEach(function(n){
+    var pg=oatsPerGram(oatsFind(n==='certified gluten-free oats'?'oats':n)); if(!pg) return;   /* liquids are free */
+    var g=+parts[n]||0; m.kcal+=pg.kcal*g; m.p+=pg.p*g; m.c+=pg.c*g; m.f+=pg.f*g;
+  });
+  return m;
+}
+/* The jar foods a member can pick, honouring style and allergies. */
+function jarFoods(style, allergies){
+  function ok(n){ var f=oatsFind(n); return f && allowsFood(f, style, allergies) && oatsPerGram(f); }
+  return {
+    protein: OATS_JAR_PROTEIN.filter(ok),
+    fat:     OATS_JAR_FAT.filter(ok),
+    fruit:   (FOOD_DB.fruit||[]).map(function(f){ return f.n; }).filter(function(n){ return OATS_NOT_FRUIT.indexOf(n)<0 && ok(n); })
+  };
+}
+/* Portion a jar to one meal slot's numbers and say how much liquid to add.
+   parts: { 'oats':g, 'nonfat Greek yogurt':g, ... } in grams.  shape: classic|creamy|pudding.
+   k: thick|standard|loose (ignored for pudding). */
+function overnightOats(parts, shape, k){
+  parts=parts||{}; shape=OATS_SHAPES[shape]?shape:'classic'; k=OATS_K[k]?k:'standard';
+  var notes=[], dry=0, wetW=0, wetRaw=0, oatsG=(+parts['oats']||0)+(+parts['certified gluten-free oats']||0);
+  Object.keys(parts).forEach(function(n){
+    var g=+parts[n]||0;
+    if(OATS_DRY_W[n]) dry+=OATS_DRY_W[n]*g;
+    if(OATS_WET_W[n]){ wetW+=OATS_WET_W[n]*g; wetRaw+=g; }
+  });
+  var liquid, totalWet=null, floored=false;
+  if(shape==='pudding'){
+    totalWet=OATS_PUDDING_K*dry; liquid=totalWet-wetRaw;
+    notes.push('This one is looser on purpose. Blending turns it into a cheesecake texture, not a soupy jar.');
+  } else {
+    liquid=OATS_K[k]*dry-wetW;
+  }
+  if(liquid<OATS_FLOOR*oatsG){ liquid=OATS_FLOOR*oatsG; floored=true;
+    notes.push('The yogurt covers most of the liquid. Add this splash anyway, or the oats at the bottom stay dry.'); }
+  liquid=Math.max(0, Math.round(liquid/5)*5);
+  if(!(parts['whey protein powder']||parts['plant protein powder'])) notes.push('No powder in this jar, so nothing to whisk first.');
+  if(parts['certified gluten-free oats']) notes.push('Certified gluten-free rolled oats. Same numbers, same ratio.');
+  return {dryIndex:Math.round(dry), liquid:liquid, liquidFloored:floored, totalWet:totalWet!=null?Math.round(totalWet):null,
+          macros:oatsMacros(parts), shape:shape, k:k, notes:notes};
+}
+/* Build a whole jar against a slot target. Allocation order (build-spec §1): oats anchor it,
+   protein fills the slot's protein (wet first, powder for the gap), fat from the seed or nut butter,
+   fruit takes whatever carbs are left, liquid last. caps = grams the member typed. */
+function portionJar(target, picks, opts){
+  opts=opts||{}; picks=picks||{}; target=target||{};
+  var caps=opts.caps||{}, out=[], notes=[], gf=!!opts.glutenFree, oatName=gf?'certified gluten-free oats':'oats';
+  var OAT=oatsPerGram(oatsFind('oats'));
+  var tooSmall=(target.carbs||0) < OATS_MIN_G*OAT.c - 0.5;
+  /* default: about half the slot's carbs come from the oats (40 g for a typical breakfast), so big meals get a real jar */
+  /* No fruit picked (fruit is optional, Jayme Dec 9): the oats carry the meal's carbs on their own. */
+  var oatShare=((picks.fruit||[]).length ? 0.5 : 0.9);
+  var oats=caps.oats!=null?+caps.oats:Math.round(Math.max(OATS_MIN_G, Math.min(OATS_MAX_G, (target.carbs||0)*oatShare/OAT.c))/5)*5;
+  if(oats<OATS_MIN_G||oats>OATS_MAX_G){ notes.push('Oats stay between '+OATS_MIN_G+' g and '+OATS_MAX_G+' g. Under that it is not overnight oats.'); }
+  oats=Math.round(Math.max(OATS_MIN_G, Math.min(OATS_MAX_G, oats)));
+  out.push({n:oatName, g:oats, cat:'oats', fixed:caps.oats!=null});
+  var have={p:oats*OAT.p, c:oats*OAT.c, f:oats*OAT.f};
+  function add(n,g,cat,fixed){ var pg=oatsPerGram(oatsFind(n)); out.push({n:n,g:g,cat:cat,fixed:fixed}); have.p+=pg.p*g; have.c+=pg.c*g; have.f+=pg.f*g; }
+  function split(list, need, macro, maxOf, minOf, round){
+    var fixedL=list.filter(function(n){ return caps[n]!=null; }), open=list.filter(function(n){ return caps[n]==null; });
+    var res={};
+    fixedL.forEach(function(n){ res[n]={g:Math.max(0,+caps[n]), fixed:true}; need-=oatsPerGram(oatsFind(n))[macro]*res[n].g; });
+    open.forEach(function(n){
+      var pg=oatsPerGram(oatsFind(n)), g=pg[macro]>0 ? Math.max(0,need/open.length)/pg[macro] : 0;
+      g=Math.max(minOf(n), Math.min(maxOf(n), g)); res[n]={g:round(g), fixed:false};
+    });
+    return res;
+  }
+  var r5=function(x){ return Math.round(x/5)*5; }, r1=function(x){ return Math.round(x); };
+  /* protein: wet first, powder for the gap */
+  var prot=picks.protein||[], wet=prot.filter(function(n){ return OATS_WET_W[n]; }), pow=prot.filter(function(n){ return !OATS_WET_W[n]; });
+  var pNeed=Math.max(0,(target.protein||0)-have.p-2);              /* ~2 g comes from the seed and fruit */
+  var wetShare=pow.length ? Math.min(pNeed, 170*0.11*wet.length) : pNeed;   /* with a powder, wet tops out near ¾ cup each */
+  var W=split(wet, wetShare, 'p', function(){ return OATS_WET_MAX_G/Math.max(1,wet.length); }, function(){ return 0; }, r5);
+  wet.forEach(function(n){ add(n, W[n].g, 'protein', W[n].fixed); });
+  var Pw=split(pow, Math.max(0,(target.protein||0)-have.p-2), 'p', function(n){ return (oatsFind(n).max||60); }, function(){ return 0; }, r1);
+  pow.forEach(function(n){ add(n, Pw[n].g, 'protein', Pw[n].fixed); });
+  /* fat: the seed or nut butter, never under half a tablespoon */
+  var fat=picks.fat||[];
+  var Fa=split(fat, Math.max(0,(target.fat||0)-have.f), 'f', function(n){ return oatsFind(n).max||36; }, function(n){ return Math.round((GRAMS_PER_UNIT[n]||12)/2); }, r1);
+  fat.forEach(function(n){ add(n, Fa[n].g, 'fat', Fa[n].fixed); });
+  /* fruit: whatever carbs are left */
+  var fr=picks.fruit||[];
+  var cLeft=(target.carbs||0)-have.c;
+  var Fr=split(fr, Math.max(0,cLeft), 'c', function(n){ var f=oatsFind(n); return f.u==='g'?(f.max||300):(f.gpu||120)*(f.max||2); }, function(){ return 0; }, r5);
+  fr.forEach(function(n){ add(n, Fr[n].g, 'fruit', Fr[n].fixed); });
+  if(!fr.length && cLeft>10) notes.push('No fruit in this jar, so it runs about '+Math.round(cLeft)+' g carbs under this meal. Add a fruit, or keep it lighter.');
+  if(fr.length && cLeft<5) notes.push('Your oats already cover this meal\'s carbs. Skip the fruit, or take a few grams of oats out to make room.');
+  /* second pass: the seed and fruit carry protein too, so trim an open powder if the jar runs over */
+  var over=have.p-(target.protein||0);
+  var trim=pow.filter(function(n){ return caps[n]==null; })[0];
+  if(over>2 && trim){
+    var tg=out.filter(function(x){ return x.n===trim; })[0], tp=oatsPerGram(oatsFind(trim));
+    var cut=Math.min(tg.g, Math.round(over/tp.p)); tg.g-=cut; have.p-=tp.p*cut; have.c-=tp.c*cut; have.f-=tp.f*cut;
+  }
+  var pShort=(target.protein||0)-have.p;
+  var parts={}; out.forEach(function(x){ parts[x.n]=(parts[x.n]||0)+x.g; });
+  var jar=overnightOats(parts, opts.shape, opts.k);
+  if(pShort>3) notes.push('About '+Math.round(pShort)+' g protein short. Add a powder or more yogurt.');
+  jar.items=out; jar.notes=notes.concat(jar.notes); jar.tooSmall=tooSmall; jar.proteinShort=pShort>3?Math.round(pShort):0;
+  return jar;
 }

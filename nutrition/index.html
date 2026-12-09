@@ -468,6 +468,46 @@ input.bad{border-color:var(--warm-red,#b5543c)!important;box-shadow:0 0 0 3px rg
 #ms-frame{width:100%;min-height:80vh;border:0;border-radius:14px;background:#fff;display:block}
 #mysys .wrap{max-width:1100px}
 </style>
+
+<!-- ===================== INTAKE COLORS (Jayme, Dec 9: "match the app/dashboard colors exactly") =====================
+     The intake wears the /my/ dashboard palette: off-white #F6F8F5, white cards, #E4E8E1 lines, olive #4A5C3E,
+     Montserrat. Same values as dashboard/my/index.html :root. -->
+<script>document.documentElement.setAttribute('data-skin','a');</script>
+<style>
+/* ---------- A · DASHBOARD LIGHT: same off-white, white cards, olive and Montserrat as /my/ ---------- */
+html[data-skin="a"] body{background:#F6F8F5}
+html[data-skin="a"] h1,html[data-skin="a"] h2,html[data-skin="a"] h3,html[data-skin="a"] h4,html[data-skin="a"] .disp,
+html[data-skin="a"] .tile .v,html[data-skin="a"] .meal .mt,html[data-skin="a"] .quote{font-family:Montserrat,sans-serif;font-weight:900;letter-spacing:-.01em}
+html[data-skin="a"] header.brand{background:rgba(246,248,245,.94);border-bottom:1px solid #E4E8E1}
+html[data-skin="a"] header.brand img{height:26px}
+html[data-skin="a"] .topbar{background:#F6F8F5}
+html[data-skin="a"] .hero{background:#F6F8F5;text-align:left}
+html[data-skin="a"] .hero .sub{margin-left:0}
+html[data-skin="a"] .hero .hl{background:none;color:#4A5C3E;padding:0}
+html[data-skin="a"] .eyebrow{color:#7a7e76;letter-spacing:.12em}
+html[data-skin="a"] .step{background:#fff;border-color:#E4E8E1;border-radius:16px;box-shadow:0 1px 2px rgba(28,28,28,.04),0 4px 14px rgba(28,28,28,.05)}
+html[data-skin="a"] .step h3{font-size:1.2rem}
+html[data-skin="a"] .step .num{font-family:Montserrat,sans-serif;font-weight:800;color:#4A5C3E;background:#EEF2EA;border:0;border-radius:99px;padding:5px 11px;letter-spacing:.1em}
+html[data-skin="a"] .grouplbl{color:#7a7e76}
+html[data-skin="a"] .opt{border:1.5px solid #E4E8E1;border-radius:14px}
+html[data-skin="a"] .opt.on{background:#EEF2EA;border-color:#4A5C3E}
+html[data-skin="a"] .pill{border:1px solid #cfd6c9}
+html[data-skin="a"] .f input,html[data-skin="a"] .f select,html[data-skin="a"] .f textarea{border:1px solid #E4E8E1;background:#fbfcfa;border-radius:12px}
+html[data-skin="a"] .btn{border-radius:12px;box-shadow:none}
+html[data-skin="a"] .panel,html[data-skin="a"] .step.dark,html[data-skin="a"] .dark,html[data-skin="a"] .constraint{background:#4A5C3E;color:#fff;border-color:#4A5C3E}
+html[data-skin="a"] .panel h4,html[data-skin="a"] .dark h1,html[data-skin="a"] .dark h2,html[data-skin="a"] .dark h3,html[data-skin="a"] .step.dark h3{color:#fff}
+html[data-skin="a"] .panel .muted,html[data-skin="a"] .dark .muted,html[data-skin="a"] .step.dark .help{color:#d9e2d0!important}
+html[data-skin="a"] .tile{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+html[data-skin="a"] .tile .v{color:#fff}
+html[data-skin="a"] .tile .l{color:#d9e2d0}
+html[data-skin="a"] .panel .f label{color:#d9e2d0}
+html[data-skin="a"] .panel .btn,html[data-skin="a"] .dark .btn{background:#fff;color:#4A5C3E}
+html[data-skin="a"] .note{background:#F7F2E3;border-left-color:#C1AD72;color:#3d3f3b}
+html[data-skin="a"] .progress{background:#4A5C3E}
+html[data-skin="a"] footer{background:#F6F8F5;color:#7a7e76;border-top:1px solid #E4E8E1}
+html[data-skin="a"] footer a{color:#4A5C3E}
+
+</style>
 </head>
 <body>
 
@@ -600,6 +640,57 @@ input.bad{border-color:var(--warm-red,#b5543c)!important;box-shadow:0 0 0 3px rg
       <input type="number" id="avgcal" inputmode="numeric" min="500" max="6000" placeholder="Your honest best guess">
     </div>
     <p class="muted" style="margin-top:8px">Most people have never really looked. A guess is fine here. It is a starting point, not a grade.</p>
+  </div>
+
+  <!-- YOUR PATTERN: the five Archetypes (intake side, LOCKED names Nov 30). DRAFT wording for Jayme's OK.
+       Scored in archetypeRead(); rides in the payload and to the dashboard (user_metadata.archetype).
+       A lean, not a verdict: Jayme confirms it off the recall and the measured week. -->
+  <div class="step" id="pattern-step">
+    <span class="num">YOUR PATTERN</span>
+    <h3>Five quick ones about how you actually eat.</h3>
+    <p class="help">No right answers here. Pick what's true, not what you wish was true. This tells me which pattern you've been running, so we fix the right thing first.</p>
+
+    <p class="grouplbl">Which one sounds most like your normal week?</p>
+    <div class="opts" data-single="ar1">
+      <label class="opt" data-v="uf"><span class="dot"></span><span><span class="t">I eat light and I'm careful.</span><span class="d">I track, or come close. I'm eating less than ever and the scale still won't move.</span></span></label>
+      <label class="opt" data-v="of"><span class="dot"></span><span><span class="t">I eat real meals. The portions just grew.</span><span class="d">Breakfast, lunch, dinner, mostly good food. The oil, the sauces and the extra helpings add up.</span></span></label>
+      <label class="opt" data-v="im"><span class="dot"></span><span><span class="t">I eat when I can.</span><span class="d">Some days I skip meals, some days I graze. Nothing is really planned.</span></span></label>
+      <label class="opt" data-v="wd"><span class="dot"></span><span><span class="t">I'm locked in Monday to Thursday.</span><span class="d">Then Friday hits, the weekend gets away from me, and I start over Monday.</span></span></label>
+      <label class="opt" data-v="ur"><span class="dot"></span><span><span class="t">My food is honestly pretty good.</span><span class="d">Sleep, stress and moving enough are the hard part, not the food.</span></span></label>
+    </div>
+
+    <p class="grouplbl">How different are your weekends from your weekdays?</p>
+    <div class="opts row2" data-single="ar2">
+      <label class="opt" data-v="same"><span class="dot"></span><span><span class="t">About the same</span></span></label>
+      <label class="opt" data-v="little"><span class="dot"></span><span><span class="t">A little looser</span></span></label>
+      <label class="opt" data-v="lot"><span class="dot"></span><span><span class="t">A lot. Friday night to Sunday, I let go.</span></span></label>
+      <label class="opt" data-v="tighter"><span class="dot"></span><span><span class="t">Weekends are better. My weekdays are the mess.</span></span></label>
+    </div>
+
+    <p class="grouplbl">On a normal day, how many real meals do you eat? A real meal has protein in it.</p>
+    <div class="opts row2" data-single="ar3">
+      <label class="opt" data-v="planned"><span class="dot"></span><span><span class="t">Three or more, at about the same times</span></span></label>
+      <label class="opt" data-v="skip"><span class="dot"></span><span><span class="t">Two. I skip one most days.</span></span></label>
+      <label class="opt" data-v="varies"><span class="dot"></span><span><span class="t">It changes every day</span></span></label>
+      <label class="opt" data-v="small"><span class="dot"></span><span><span class="t">Small meals, kept light on purpose</span></span></label>
+    </div>
+
+    <p class="grouplbl">If I followed you around with a notepad for a week, what would I notice first?</p>
+    <div class="opts" data-single="ar4">
+      <label class="opt" data-v="uf"><span class="dot"></span><span><span class="t">How little you eat for how hard you work</span></span></label>
+      <label class="opt" data-v="of"><span class="dot"></span><span><span class="t">Bigger portions than you'd guess, plus the oil, sauces and drinks</span></span></label>
+      <label class="opt" data-v="im"><span class="dot"></span><span><span class="t">No two days look the same</span></span></label>
+      <label class="opt" data-v="wd"><span class="dot"></span><span><span class="t">A great Monday to Thursday, and a different person by Saturday</span></span></label>
+      <label class="opt" data-v="ur"><span class="dot"></span><span><span class="t">Short nights, long days, and not much movement outside your workouts</span></span></label>
+    </div>
+
+    <p class="grouplbl">How do you feel most mornings?</p>
+    <div class="opts row2" data-single="ar5">
+      <label class="opt" data-v="ready"><span class="dot"></span><span><span class="t">Rested and ready to go</span></span></label>
+      <label class="opt" data-v="ok"><span class="dot"></span><span><span class="t">Fine once the coffee kicks in</span></span></label>
+      <label class="opt" data-v="tired"><span class="dot"></span><span><span class="t">Tired. Under 6 hours, or I wake up worn out.</span></span></label>
+      <label class="opt" data-v="stress"><span class="dot"></span><span><span class="t">Running on fumes. Stress is high, recovery is low.</span></span></label>
+    </div>
   </div>
 
   <!-- 06 ACTIVITY -->
@@ -1038,6 +1129,10 @@ input.bad{border-color:var(--warm-red,#b5543c)!important;box-shadow:0 0 0 3px rg
         <span class="t">4 meals</span><span class="d">Smaller meals, more often.</span></span></label>
     </div>
 
+    <p class="grouplbl">Which meals are they?</p>
+    <p class="muted" style="margin:-4px 0 10px">Your meal builder lays your day out this way, so breakfast only shows up if you eat it.</p>
+    <div class="opts" data-single="mealset" id="mealsetBox"></div>
+
     <p class="grouplbl">Anything about your eating window?</p>
     <div class="opts row2" data-single="schedule">
       <label class="opt on" data-v="normal"><span class="dot"></span><span><span class="t">Nothing unusual</span></span></label>
@@ -1252,10 +1347,10 @@ input.bad{border-color:var(--warm-red,#b5543c)!important;box-shadow:0 0 0 3px rg
   <!-- 14 LIVE TARGETS -->
   <div class="step" id="live-step">
     <span class="num">YOUR FULL READ</span>
-    <h3>Your numbers, calculating live.</h3>
-    <p class="help">These update as you fill in the questions above. This is what your plan gets built around.</p>
+    <h3>Where your answers put you.</h3>
+    <p class="help">This updates as you fill in the questions above. Your calories and protein get set by me, not by this page.</p>
     <div class="panel">
-      <h4 id="live-phase-name">Your starting targets</h4>
+      <h4 id="live-phase-name">Your starting point</h4>
       <p class="muted" id="live-empty" style="color:#b8b3aa;margin:6px 0 0">
         Fill in your age, height, and weight above and your numbers appear here.</p>
       <div id="live-data" class="hidden">
@@ -1554,7 +1649,8 @@ input.bad{border-color:var(--warm-red,#b5543c)!important;box-shadow:0 0 0 3px rg
       <h2 id="ms-hello">Your system is ready.</h2>
     </div>
     <div class="ms-actions">
-      <a class="btn" id="ms-book" href="#" target="_blank" rel="noopener">Book your onboarding call</a>
+      <a class="btn" id="ms-dash" href="../my/">Open my dashboard</a>
+      <a class="btn ghost" id="ms-book" href="#" target="_blank" rel="noopener">Book your onboarding call</a>
       <button type="button" class="btn ghost" id="ms-redo">Update my answers</button>
     </div>
     <div class="panel hidden" id="ms-wait">
@@ -1583,7 +1679,7 @@ input.bad{border-color:var(--warm-red,#b5543c)!important;box-shadow:0 0 0 3px rg
 <!-- bump ?v= whenever nutrition-engine.js changes, so returning visitors never run a stale engine -->
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=6"></script>
-<script src="../nutrition-engine.js?v=76"></script>
+<script src="../nutrition-engine.js?v=79"></script>
 <script>
 /* Nov 15 2026: offer block migrated to the $497 Legacy Nutrition System ($100 deposit). Backups: index.html.bak-nov13, .bak-nov15 */
 /* =================== CONFIG — EDIT THIS BLOCK =================== */
@@ -1596,6 +1692,16 @@ const CONFIG = {
   systemV:    "1",   /* bump when ../system/index.html changes, so the frame never serves a stale copy */
   leadTag:    "nutrition-intake-done",
   accessRe:   /built ?(for|4) ?more|b4m|cohort|coaching|1:1|one[- ]on[- ]one|install|nutrition system|ruby/i,
+
+  /* ═══ WHO OWNS THE NUMBERS (Nov 30, 2026) ═══
+     true  = Jayme sets every client's calories and protein. This page collects the answers and
+             shows NO targets of its own, because a client whose plan is already set would
+             otherwise be handed a second, different number by the calculator. Their numbers live
+             in the dashboard (/my/), which reads the plan Jayme set.
+     false = the calculator publishes its own starting point (the cold-traffic behaviour, which
+             is what /build/ still does and should keep doing).
+     This is the buyer door, so it is true here and stays true. */
+  coachSetsNumbers: true,
 
   /* Apps Script doorway. "" -> the page still works, saves on-device only. */
   writeUrl:   "https://script.google.com/macros/s/AKfycbzawUtTobA9Jfne8Hot7K7AIgnMp4izfYUo773nSKOZN4Z5xFNf3d9hDY6B-FMGdgV-/exec",
@@ -1872,10 +1978,9 @@ function renderSplitFields(){
   wrap.style.display = on ? 'block' : 'none';
   if (!on) { S.mealPct = null; return; }
   const n = realMeals();
-  const names = (typeof mealSplit === 'function' && CALC)
-    ? (mealSplit(CALC, S.frequency, 30).names || []) : [];
-  /* Rebuild only when the meal count changed, so typing does not wipe the field under the cursor. */
-  if (box.dataset.n !== String(n)){
+  const names = mealNamesSel();
+  /* Rebuild only when the meals changed, so typing does not wipe the field under the cursor. */
+  if (box.dataset.n !== n + '|' + names.join(',')){
     const auto = (typeof mealSplitPct === 'function') ? mealSplitPct(n, null) : [];
     box.innerHTML = '';
     for (let i = 0; i < n; i++){
@@ -1884,7 +1989,7 @@ function renderSplitFields(){
         + (names[i] || ('Meal ' + (i + 1))) + ', % of the day</label>'
         + '<input type="number" id="mpct' + i + '" inputmode="numeric" value="' + start + '"></div>';
     }
-    box.dataset.n = String(n);
+    box.dataset.n = n + '|' + names.join(',');
     qsa('input', box).forEach(el => el.addEventListener('input', () => { recalc(); queueSave(); }));
   }
   S.mealPct = activeMealPct();
@@ -1956,8 +2061,46 @@ function renderBankNote(){
     + (b.clipped ? ' <em>You asked for ' + b.wanted + ' a day and I gave you ' + b.shave
         + ', because no day of yours goes under ' + b.floor + ' calories.</em>' : '');
 }
+/* WHICH MEALS (Jayme, Dec 9): the intake hands the meal builder every number it needs, including
+   which meals she actually eats. Options follow the meal count; skipping breakfast picks a no-breakfast set. */
+const MEALSETS = {
+  '2 + shake':[['ld','Lunch and dinner',['Lunch','Dinner']],['bd','Breakfast and dinner',['Breakfast','Dinner']],['bl','Breakfast and lunch',['Breakfast','Lunch']]],
+  '3':[['bld','Breakfast, lunch and dinner',['Breakfast','Lunch','Dinner']],['lsd','Lunch, a snack and dinner (no breakfast)',['Lunch','Snack','Dinner']]],
+  '4':[['blsd','Breakfast, lunch, an afternoon snack and dinner',['Breakfast','Lunch','Snack','Dinner']],['blds','Breakfast, lunch, dinner and an evening snack',['Breakfast','Lunch','Dinner','Snack']]]
+};
+MEALSETS['3 + shake'] = MEALSETS['3'];
+function mealSetList(){ return MEALSETS[S.frequency] || MEALSETS['3']; }
+function mealNamesSel(){ const l = mealSetList(); return (l.filter(x => x[0] === S.mealset)[0] || l[0])[2].slice(); }
+function renderMealSet(){
+  const box = $('mealsetBox'); if (!box) return;
+  const l = mealSetList();
+  const ok = l.some(x => x[0] === S.mealset);
+  if (!ok || (!S.mealsetTouched && S.schedule === 'if' && mealNamesSel().indexOf('Breakfast') >= 0)){
+    const nb = l.filter(x => x[2].indexOf('Breakfast') < 0)[0];
+    S.mealset = (S.schedule === 'if' && nb) ? nb[0] : l[0][0];
+  }
+  const key = S.frequency + '|' + S.mealset;
+  if (box.dataset.k === key) return;
+  box.dataset.k = key;
+  box.innerHTML = l.map(x => '<label class="opt' + (x[0] === S.mealset ? ' on' : '') + '" data-v="' + x[0] + '"><span class="dot"></span><span><span class="t">'
+    + x[1] + '</span></span></label>').join('');
+  qsa('.opt', box).forEach(el => el.addEventListener('click', () => {
+    qsa('.opt', box).forEach(o => o.classList.remove('on')); el.classList.add('on');
+    S.mealset = el.dataset.v; S.mealsetTouched = true; box.dataset.k = S.frequency + '|' + S.mealset; recalc();
+  }));
+}
+/* The member's daily numbers in the exact shape the dashboard keeps them (plan.targets), so the
+   meal builder and /my/ read everything from one place: calories, protein, the carb/fat split,
+   meals a day, which meals, and the split across them. */
+function targetsForPlan(){
+  const t = CALC || {};
+  return { calories: Math.round(t.calories || 0), protein: Math.round(t.protein || 0),
+    carbs: Math.round(t.carbs || 0), fat: Math.round(t.fat || 0),
+    frequency: S.frequency, meals: realMeals(), mealNames: mealNamesSel(),
+    mealPct: activeMealPct(), produce: Math.round(t.produce || 0) };
+}
 function renderShape(){
-  renderSplitFields(); renderEquipNote(); renderProduceNote(); renderBankNote();
+  renderMealSet(); renderSplitFields(); renderEquipNote(); renderProduceNote(); renderBankNote();
 }
 
 /* ===================== INPUT WIRING ===================== */
@@ -1975,7 +2118,7 @@ function wireSingle(box, key){
 }
 qsa('[data-single]').forEach(box => {
   const key = box.dataset.single;
-  if (key === 'obstacle') return;                 // rendered dynamically
+  if (key === 'obstacle' || key === 'mealset') return;   // rendered dynamically
   const pre = qs('.opt.on', box);
   if (pre) S[key] = pre.dataset.v;
   wireSingle(box, key);
@@ -2242,8 +2385,15 @@ function recalc(){
   $('live-phase-name').textContent = 'Phase: ' + phaseTitle(dec);
   $('live-phase-line').textContent = phaseLine(dec);
 
+  /* Buyer door: Jayme sets the numbers, so the calculator never prints a competing one. */
+  if (CONFIG.coachSetsNumbers){
+    $('t-cal').textContent = '--';
+    $('t-carb').textContent = '--';
+    $('t-fat').textContent = '--';
+    $('t-pro').textContent = '--';
+  }
   /* ED history: portions and a protein floor, never a calorie scoreboard. */
-  if (FLAGS.suppressNumbers){
+  else if (FLAGS.suppressNumbers){
     $('t-cal').textContent = '-';
     $('t-carb').textContent = '-';
     $('t-fat').textContent = '-';
@@ -2255,7 +2405,13 @@ function recalc(){
     $('t-pro').textContent  = t.protein + 'g';
   }
   $('t-prod').textContent = t.produce + 'g';
-  $('live-note').innerHTML = targetNote(t, dec, FLAGS);
+  $('live-note').innerHTML = CONFIG.coachSetsNumbers
+    ? '<strong>Your calories and protein are set for you, not by this page.</strong> I build them from '
+      + 'these answers together with what you are actually eating now, and they land in your '
+      + 'dashboard. A calculator cannot see your last two weeks of food, your labs, or the '
+      + 'conversation we have already had, and I am not going to hand you a number that argues '
+      + 'with the one I set.'
+    : targetNote(t, dec, FLAGS);
   renderTeaser();
   updateLock();
   renderTrajectory();
@@ -2976,6 +3132,31 @@ function buildConstraint(){
 }
 
 /* ===================== PAYLOAD + DOORWAY ===================== */
+/* ===================== THE FIVE ARCHETYPES (intake side) =====================
+   LOCKED names (Nov 30): The Under-Fueled · The Over-Fueled · The Improviser · The Weekday Dieter ·
+   The Under-Recovered. Spec: workshops/BUILT-4-MORE-WORKSHOP-BUILD-2026-11-30.md.
+   DRAFT scoring, for Jayme's OK. It is a LEAN off five questions plus the two-bucket answers; Jayme
+   confirms the archetype off the recall and the measured week. Ties go to the Improviser (the majority). */
+const ARCHETYPES = {uf:'The Under-Fueled', of:'The Over-Fueled', im:'The Improviser', wd:'The Weekday Dieter', ur:'The Under-Recovered'};
+function archetypeRead(){
+  if (!S.ar1) return null;
+  const sc = {uf:0, of:0, im:0, wd:0, ur:0};
+  sc[S.ar1] += 3;
+  if (S.ar4 && sc[S.ar4] !== undefined) sc[S.ar4] += 2;
+  const m2 = ({little:{of:1}, lot:{wd:3}, tighter:{im:1}})[S.ar2];
+  if (m2) Object.entries(m2).forEach(([k,v]) => sc[k] += v);
+  const m3 = ({planned:{of:1, ur:1}, skip:{im:1, uf:1}, varies:{im:2}, small:{uf:2}})[S.ar3];
+  if (m3) Object.entries(m3).forEach(([k,v]) => sc[k] += v);
+  if (S.ar5 === 'tired' || S.ar5 === 'stress') sc.ur += 2;
+  if (S.stall === 'yes') sc.uf += 1;
+  if (S.goal === 'reverse') sc.uf += 1;
+  const order = ['im','wd','of','uf','ur'];
+  const ranked = order.slice().sort((a,b) => (sc[b] - sc[a]) || (order.indexOf(a) - order.indexOf(b)));
+  const key = ranked[0], gap = sc[key] - sc[ranked[1]];
+  return {key:key, name:ARCHETYPES[key], leaning:gap < 2, second:ARCHETYPES[ranked[1]],
+          scores:sc, answers:{ar1:S.ar1, ar2:S.ar2||'', ar3:S.ar3||'', ar4:S.ar4||'', ar5:S.ar5||''}};
+}
+
 function payload(status){
   const t = CALC || {};
   const P = PLAN || decidePhase();
@@ -2997,6 +3178,11 @@ function payload(status){
     reportedCalories:num('avgcal'), coefficient:P.coefficient,
     reverseByMath:!!P.mathSignal, phaseForcedByHealth:!!P.forced,
     obstacle:S.obstacle, why:S.why, whyNote:val('whytext'), work:val('work'),
+    /* the five Archetypes (intake lean, Jayme confirms) */
+    archetype:(archetypeRead()||{}).name||'', archetypeKey:(archetypeRead()||{}).key||'',
+    archetypeLeaning:!!(archetypeRead()||{}).leaning,
+    archetypeScores:archetypeRead() ? Object.entries(archetypeRead().scores).map(([k,v]) => k + ':' + v).join(' ') : '',
+    archetypeAnswers:archetypeRead() ? Object.values(archetypeRead().answers).join(' / ') : '',
     /* trajectory read they were shown before committing */
     horizon:S.horizon, liftingAndProtein:S.protect,
     seasonPlan: SEASON ? (SEASON.phase === 'Lean'
@@ -3018,6 +3204,9 @@ function payload(status){
     proteins:(M.proteins||[]).join(', '), carbsList:(M.carbs||[]).concat(M.fruits||[]).join(', '), fruits:(M.fruits||[]).join(', '),
     fats:(M.fats||[]).join(', '),        veg:(M.veg||[]).join(', '),
     meals:S.frequency, frequency:S.frequency, shakeGrams:30,
+    mealNames:mealNamesSel().join(', '), mealPct:(activeMealPct() || []).join(' / '),
+    /* one clean block in plan.targets shape: paste-ready for the member's dashboard plan */
+    targetsJson:JSON.stringify(targetsForPlan()),
     schedule:S.schedule, cooking:S.cooking, prep:S.cooking,
     /* HOW SHE SHAPED IT (2026-10-29). These four ride to the sheet so the kit gets built the way
        she asked for it, not the way the defaults would have built it. */
@@ -3047,6 +3236,7 @@ function payload(status){
     /* The sheet has no columns for her body numbers, so they also ride in Notes. Without this the
        build has no weight, goal, sex or targets and cannot be generated at all (Tim Downey, Sept 23). */
     notes:[val('extra'),
+      archetypeRead() ? 'Archetype (intake lean): '+archetypeRead().name+(archetypeRead().leaning?' (leaning, close to '+archetypeRead().second+')':'') : '',
       [ (S.sex||''), (num('age')?num('age')+'y':''), (num('height')?Math.floor(num('height')/12)+"'"+(num('height')%12)+'"':''),
         (num('cw')?num('cw')+' lb':''), (num('gw')?'goal '+num('gw')+' lb':''), (S.activity||''),
         (t.calories?t.calories+' cal':''), (t.protein?t.protein+'g protein':'') ].filter(Boolean).join(' · ') ? 
@@ -3106,6 +3296,10 @@ $('intake-form').addEventListener('submit', async e => {
   postDoorway({type:'lead', ts:p.ts, email:p.email, name:p.name, source:'nutrition-buyer',
     phase:p.phase, details:{calories:p.calories, protein:p.protein, flags:p.statusFlags, medical:p.medicalFlags ? 'yes' : 'no'},
     tags:[CONFIG.leadTag].concat(stop || quiet ? ['nutrition-needs-jayme'] : [])});
+  /* The dashboard (/my/) saves this to the member's account when the same email signs in. */
+  const AR = archetypeRead();
+  if (AR) { try { localStorage.setItem('lp_archetype_v1', JSON.stringify({email:p.email, ts:p.ts, key:AR.key, name:AR.name,
+    leaning:AR.leaning, scores:AR.scores, answers:AR.answers})); } catch(e){} }
   const me = {email:p.email, name:p.name, ts:p.ts, input:systemInputFromState(),
               hold: stop ? 'kidney' : (quiet ? 'quiet' : '')};
   saveMe(me);
@@ -3129,7 +3323,7 @@ function systemInputFromState(){
   return {
     name: val('fname'), sex: S.sex, weight: num('cw'), goalweight: num('gw'), activity: S.activity,
     cal: Math.round(t.calories || 0), pro: Math.round(t.protein || 0), carbG: Math.round(t.carbs || 0), fatG: Math.round(t.fat || 0),
-    phase: P.phase || 'Lean', freq: S.frequency || '3', shake: 30,
+    phase: P.phase || 'Lean', freq: S.frequency || '3', shake: 30, mealNames: mealNamesSel(),
     style: activeStyle(), allergies: activeAllergens(),
     dislikes: [val('never'), val('hate')].filter(Boolean).join(', '),
     protein: M.proteins || [], carb: M.carbs || [], fruit: M.fruits || [], fat: M.fats || [], veg: M.veg || [],
@@ -3222,6 +3416,21 @@ async function openMine(me, fresh){
     showWait('Based on what you shared, I build your system myself instead of letting a calculator do it. I have your answers and I will reach out personally.');
     return;
   }
+  /* Buyer door (CONFIG.coachSetsNumbers): the system never opens off this page's own arithmetic.
+     Jayme sets the targets, the dashboard reads them, and this page says so. Before Nov 30 this
+     branch opened ../system/ built from systemInputFromState(), which is how a client who already
+     had a plan got handed a second, different set of numbers. */
+  if (CONFIG.coachSetsNumbers){
+    $('ms-hello').textContent = first ? first + ', your answers are in.' : 'Your answers are in.';
+    showWait(fresh
+      ? 'That is everything I need. I set your calories and protein myself, from these answers plus '
+        + 'what you are actually eating now, and they show up in your dashboard. Nothing else is '
+        + 'required from you right now.'
+      : 'I have your answers. Your calories and protein live in your dashboard, and that is the one '
+        + 'place to look for them. If anything has changed, update your answers below.');
+    return;
+  }
+
   if (me.ok){ showFrame(me.input); return; }
 
   $('ms-hello').textContent = 'Checking your access.';
@@ -3250,6 +3459,11 @@ async function reopenByEmail(){
   if (!d){ note.textContent = 'We could not reach the server. Try again in a minute.'; return; }
   const rows = d.cnsintake || [];
   if (!rows.length){ note.textContent = 'No intake found for that email yet. Start your intake below.'; return; }
+  if (CONFIG.coachSetsNumbers){
+    note.innerHTML = 'Found your intake. Your calories and protein are set by Jayme and they live in '
+      + 'your dashboard. <a href="../my/">Open my dashboard</a>';
+    return;
+  }
   if (!hasAccess(d)){ note.textContent = 'Your intake is in, and Jayme is opening your system. Check back on this link soon.'; return; }
   const me = {email:em, name:d.name || rows[rows.length - 1]['Name'], ts:new Date().toISOString(),
               input:systemInputFromRow(rows[rows.length - 1], d.name), ok:true, hold:''};
@@ -3418,7 +3632,7 @@ function saveState(){
           glp1:S.glp1, horizon:S.horizon, protect:S.protect, labs:S.labs, bwwhen:S.bwwhen, genetic:S.genetic, customFoods:S.customFoods,
           splitmode:S.splitmode, abundance:S.abundance, producemode:S.producemode,
           flexmode:S.flexmode, freemeals:S.freemeals, bankshave:S.bankshave,
-          bankdays:S.bankdays, bankspend:S.bankspend,
+          bankdays:S.bankdays, bankspend:S.bankspend, ar1:S.ar1, ar2:S.ar2, ar3:S.ar3, ar4:S.ar4, ar5:S.ar5,
           med:S.med, multi:S.multi, starred:S.starred }
     }));
   } catch(e){}
@@ -3435,7 +3649,7 @@ function restoreState(){
   ['goal','sex','activity','training','stall','dur','track','obstacle','why','cooking',
    'frequency','schedule','eatout','glp1','horizon','protect','labs','bwwhen','genetic',
    'splitmode','abundance','producemode','flexmode','freemeals','bankshave',
-   'bankdays','bankspend'].forEach(k => {
+   'bankdays','bankspend','ar1','ar2','ar3','ar4','ar5'].forEach(k => {
     if (sv[k] !== undefined && sv[k] !== '') S[k] = sv[k];
   });
   S.med = sv.med || {};

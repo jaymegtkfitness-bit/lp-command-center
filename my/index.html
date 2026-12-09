@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <!--
-  SHELL v0.1 (Nov 24, 2026). Mockup for Jayme's review. DEMO DATA ONLY, nothing is wired yet.
+  LIVE (since Nov 2026). Signed-in members see their own plan from Supabase; ?demo=1 is the coach preview.
   One link for everyone, opened from a resource inside Everfit. Light, Everfit-like, no bottom nav.
   Tabs: Nutrition · Labs · Wellness. Access is decided by tier:
     standard   = $39.99 Standard, no nutrition system  -> Nutrition shows the buy cards
@@ -529,7 +529,7 @@ window.MY_BOOT=function(LIVE){
       ? {k:'call', ic:'📅', t:'Book your install call', d:'We walk through your nutrition system together and set it up around your week.', need:0, href:CALL_URL}
       : {k:'call', ic:'📅', t:'Book your onboarding call', d:'In the app: Coaching tab, then Sessions. We set up your first weeks together.', ld:'We set up your first weeks together. Tap to see more.', need:1}),
     {k:'skool', ic:'👥', t:'Join the community', d:'Say hi, and catch the weekly Q&A.', need:0, href:'https://www.skool.com/legacy-performance/about'},
-    {k:'intake',ic:'🧮', t:'Build your nutrition system', d:'About 10 minutes. Your answers set your numbers.', need:0, href:'../nutrition/?from=my', auto:function(){return hasIntake}},
+    {k:'intake',ic:'🧮', t:'Build your nutrition system', d:'About 10 minutes. Your answers tell me how to set your numbers.', need:0, href:'../nutrition/?from=my', auto:function(){return hasIntake}},
     {k:'bmw',   ic:'🏋️', t:'Do your BMW assessment', d:'Body, Move, Work. In the app: Vault, then Workouts, then BMW Assessment.', ld:'Body, Move, Work. Tap to see what it is.', need:3},
     {k:'labs',  ic:'🩸', t:'Upload your labs', d:'Your blood work, so we can read the trend.', ld:'See your trend lines and what to do next. Tap to see more.', need:2, go:'labs'}
   ];
@@ -548,6 +548,15 @@ window.MY_BOOT=function(LIVE){
     }).join('');
     var pct=open?Math.round(done/open*100):0;
     $('#ckCount').textContent=done+' of '+open+' done'; $('#ckPct').textContent=pct+'%'; $('#ckBar').style.width=pct+'%';
+    /* ONBOARDING DONE (Jayme, Dec 9): once every step open to them is done, the flag is saved to
+       their account (user_metadata.onboarding._done) and the Onboarding tab goes away for good.
+       A finished member opens straight to Nutrition. Members still working through it see it as before. */
+    if(open && done===open && !ck._done){
+      ck._done=new Date().toISOString(); saveCk();
+      $('#ckList').insertAdjacentHTML('afterend','<div class="card works" id="ckDone"><div class="t">Onboarding is done. Nice work.</div>'
+        +'<div class="d" style="margin:4px 0 14px">This tab goes away now. Your dashboard opens to your nutrition from here on.</div>'
+        +'<a class="btn" href="#" data-go="nutrition">Go to my nutrition</a></div>');
+    }
     $$('#ckList .box').forEach(function(b){ b.addEventListener('click',function(){
       var k=b.parentNode.dataset.k; if(b.parentNode.classList.contains('locked')) return;
       ck[k]=!ck[k]; saveCk(); renderChecklist();
@@ -701,7 +710,11 @@ window.MY_BOOT=function(LIVE){
   $$('#demo [data-n]').forEach(function(b){b.addEventListener('click',function(){nut=b.dataset.n;apply()})});
 
   /* ---------- tabs ---------- */
+  function onboardingDone(){ return !!ck._done || q.get('onboarding')==='done'; }
   function show(t){
+    if(t!=='start' && $('#ckDone')) $('#ckDone').remove();
+    if(t==='start' && onboardingDone() && !$('#ckDone')) t='nutrition';
+    var tb=$('.tab[data-tab="start"]'); if(tb) tb.hidden=onboardingDone() && !$('#ckDone');
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
     ['start','nutrition','labs','wellness'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
     window.scrollTo(0,0);
@@ -743,10 +756,10 @@ window.MY_BOOT=function(LIVE){
     if(LIVE.labs && LIVE.labs.length) renderLiveLabs(LIVE.labs, LIVE.markers||{});
     /* links that aren't live yet don't pretend to be */
     $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
-    if(window.console) console.log('LP dashboard: live', {plan:plan, nut:nut, targets:T});
+    if(window.console) console.log('LP dashboard: live', {plan:plan, nut:nut, targets:T, archetype:LIVE.archetype&&LIVE.archetype.name});
   }
   apply();
-  show(q.get('tab') || (q.get('intake')==='done' ? 'nutrition' : 'start'));
+  show(q.get('tab') || (q.get('intake')==='done' || onboardingDone() ? 'nutrition' : 'start'));
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -772,9 +785,15 @@ window.MY_BOOT=function(LIVE){
       return;
     }
     var mb=in_('meal_builder',F), meta=(user&&user.user_metadata)||{};
+    /* The five Archetypes (intake lean): the intake leaves it on this device; it's saved to the
+       account only when the email matches the signed-in member. Read it as LIVE.archetype. */
+    var AR=null; try{ AR=JSON.parse(localStorage.getItem('lp_archetype_v1')||'null'); }catch(e){}
+    if(AR && user && AR.email && String(user.email||'').toLowerCase()===String(AR.email).toLowerCase() && (!meta.archetype || meta.archetype.ts!==AR.ts)){
+      sb.auth.updateUser({data:{archetype:AR}}); meta.archetype=AR;
+    }
     function boot(labs, markers){
       window.MY_BOOT({plan:plan, nut:mb?'system':'starter', T:LPAuth.targets(access.plan), client:access.client||{},
-        labs:labs||[], markers:markers||{},
+        labs:labs||[], markers:markers||{}, archetype:meta.archetype||null,
         ck:meta.onboarding||{}, saveCk:function(ck){ sb.auth.updateUser({data:{onboarding:ck}}); },
         snack:meta.snack||null, saveSnack:function(k){ sb.auth.updateUser({data:{snack:k}}); }, signOut:LPAuth.signOut});
     }
