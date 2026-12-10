@@ -1441,8 +1441,8 @@ function fillMacro(cands, targetG, slot, seed, tierMax, starred, chosen, capScal
    the back of the day, the way people actually eat. */
 var MEAL_SPLIT=[
   [{pro:.34,e:.28}],                                            // 1 meal (shouldn't happen, kept safe)
-  [{pro:.45,e:.42},{pro:.55,e:.58}],
-  [{pro:.33,e:.28},{pro:.33,e:.34},{pro:.34,e:.38}],
+  [{pro:.45,e:.40},{pro:.55,e:.60}],                            // 2 (+ shake): 40/60 (Jayme 2026-12-10)
+  [{pro:.33,e:.30},{pro:.33,e:.35},{pro:.34,e:.35}],            // 3: 30/35/35 (Jayme 2026-12-10)
   [{pro:.27,e:.24},{pro:.25,e:.26},{pro:.30,e:.34},{pro:.18,e:.16}],
   [{pro:.22,e:.20},{pro:.20,e:.21},{pro:.26,e:.29},{pro:.16,e:.15},{pro:.16,e:.15}]
 ];
@@ -1902,7 +1902,10 @@ function generateMealOptions(it, sel, name){
     /* NAMED MEALS FIRST. Every template her pools can actually make, ranked by how many of her own
        (and starred) foods it uses, rotated per slot so lunch and dinner do not open on the same meal. */
     /* RECIPES FIRST: the licensed library, portioned to this slot's numbers. */
-    var rc=recipeCandidates(rslot, sel, k, usedRecipes, nm, SEED);
+    /* BASIC vs RECIPE (Jayme 2026-12-10). sel.noRecipes = every meal is a basic Power Food meal (DIY).
+       sel.basicSlots = the meal names the member set to Basic (Done-For-You picks per meal). */
+    var noRx=sel.noRecipes===true || (Array.isArray(sel.basicSlots) && sel.basicSlots.indexOf(nm)>=0);
+    var rc=noRx ? [] : recipeCandidates(rslot, sel, k, usedRecipes, nm, SEED);
     /* RULE (Jayme 2026-09-19): every meal has at least one recipe AND at least one no-cook option.
        Recipes fill first but leave one seat for a no-cook meal unless a recipe is itself no-cook. */
     var hasNoCook=function(){ return options.some(function(o){ return o.nocook; }); };
@@ -1915,7 +1918,7 @@ function generateMealOptions(it, sel, name){
       ro.nocook=!!r.nocook;
       seen[key]=1; usedRecipes[r.id]=1; options.push(ro);
     });
-    if(!options.some(function(o){ return o.recipe; })){
+    if(!noRx && !options.some(function(o){ return o.recipe; })){
       /* Still no recipe (her proteins match none at this meal, like a steak-only list at breakfast):
          any recipe for this meal that her style and allergies allow. */
       var anyR=rc.length ? rc : (typeof RECIPE_LIBRARY!=='undefined' ? RECIPE_LIBRARY.filter(function(r){ return r.slot===rslot; }) : []);
@@ -1937,7 +1940,10 @@ function generateMealOptions(it, sel, name){
       if(t.needs && !t.needs.every(function(nd){ return tc.some(function(f){ return f.n===nd; }); })) return null;
       var names=tp.concat(tc, tf).map(function(f){ return f.n; });
       var hits=names.filter(function(nm2){ return tplMine.indexOf(nm2)>=0; }).length + 2*names.filter(function(nm2){ return starAll.indexOf(nm2)>=0; }).length;
-      return {t:t, tp:tp, tc:tc, tf:tf, score:-hits*10 + ((ti + k*2) % 7)};
+      /* Basic-only lunch and dinner (DIY, Jayme 2026-12-10): with no recipes to fill the seats, the no-cook
+         bowls would crowd in. Cooked plates first; a no-cook bowl only if nothing else fits. */
+      var ncPen=(noRx && slot==='pm' && t.nocook) ? (t.id==='nc_bowl' ? 1000 : 100) : 0;
+      return {t:t, tp:tp, tc:tc, tf:tf, score:-hits*10 + ((ti + k*2) % 7) + ncPen};
     }).filter(Boolean).sort(function(a,b){ return a.score-b.score; });
     var tCalT=target.protein*4+target.carbs*4+target.fat*9;
     var usedTpl={};
@@ -1989,7 +1995,8 @@ function generateMealOptions(it, sel, name){
       if(pass && hasNoCook()) return;
       var Ca=pool.C; Pa=pool.P; Fa=pool.F;
       var rawV=(V.filter(function(v){ return RAW_VEG.indexOf(v)>=0; }).length ? V.filter(function(v){ return RAW_VEG.indexOf(v)>=0; }) : RAW_VEG);
-      var ncands=MEAL_TEMPLATES.filter(function(t){ return t.slot===kind && t.nocook; }).map(function(t, ti){
+      /* Basic-only lunch/dinner: the no-cook seat is a sandwich, wrap or plate, not a yogurt-and-fruit bowl. */
+      var ncands=MEAL_TEMPLATES.filter(function(t){ return t.slot===kind && t.nocook && !(noRx && slot==='pm' && t.id==='nc_bowl'); }).map(function(t, ti){
         var tp=tplPool(Pa, t.protein, sel.protein, star.protein), tc=tplPool(Ca, t.carb, sel.carb, star.carb), tf=tplPool(Fa, t.fat||[], sel.fat, star.fat);
         if(t.lead) tp=tp.filter(function(f){ return t.lead.indexOf(f.n)>=0; }).concat(tp.filter(function(f){ return t.lead.indexOf(f.n)<0; }));
         if(!tp.length || !tc.length) return null;

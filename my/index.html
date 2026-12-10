@@ -70,6 +70,8 @@ a{color:inherit;text-decoration:none}
 .ico.gold{background:var(--gold-soft)}
 .grow{flex:1;min-width:0}
 .t{font-size:15px;font-weight:800}
+/* RULE (Jayme Dec 10): tile headlines default to ALL CAPS so they read as tappable headers. */
+.row .t{text-transform:uppercase;letter-spacing:.02em}
 .d{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
 .chev{color:#b6bab2;font-size:20px;font-weight:700}
 .pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--olive-soft);color:var(--olive);white-space:nowrap}
@@ -263,11 +265,11 @@ a{color:inherit;text-decoration:none}
   </div>
 
   <div id="nutOpen">
-    <h1 class="h1">Your nutrition system</h1>
+    <h1 class="h1">Your nutrition</h1>
     <p class="sub">Your numbers, your phase, and your meals. When your check-ins say it's time, your numbers change here.</p>
-    <a class="mbopen" href="../meal-builder/">
+    <a class="mbopen" href="../nutrition-system/">
       <span class="mbi">🍽️</span>
-      <span class="grow"><span class="mbt">Open my Meal Builder</span><span class="mbd">Your meals, recipes, swaps and grocery list</span></span>
+      <span class="grow"><span class="mbt">Open my Legacy Nutrition System</span><span class="mbd">Your meals, recipes, swaps and grocery list</span></span>
       <span class="mba">›</span>
     </a>
 
@@ -735,10 +737,12 @@ window.MY_BOOT=function(LIVE){
       if(k==='Water')    v.innerHTML=T&&T.water?T.water+'<small>oz</small>':'—';
     });
     if(!T){
-      $$('#nutStarter .sub, #nutOpen .sub').forEach(function(x){ x.textContent='Your numbers get set with you on your call. They show up right here.'; });
+      $$('#nutStarter .sub, #nutOpen .sub').forEach(function(x){ x.textContent='Fill in your intake and your starting numbers show up right here.'; });
       $('#plate').hidden=true;
     } else {
-      $$('#nutStarter .sub, #nutOpen .sub').forEach(function(x){ x.textContent='Your numbers, and every plate sized to them. When your check-ins say it is time, your numbers change here.'; });
+      $$('#nutStarter .sub, #nutOpen .sub').forEach(function(x){ x.textContent= LIVE.Tsrc==='intake'
+        ? 'Your starting numbers, from your intake. I review them with you and adjust from here.'
+        : 'Your numbers, and every plate sized to them. When your check-ins say it is time, your numbers change here.'; });
     }
     /* the built view: drop the sample phase + sample meals, keep the Meal Builder */
     var ph=$('#nutOpen .phase'); if(c.phase){ ph.querySelector('.pt').textContent=c.phase; ph.querySelector('.pd').textContent='Your current phase. Your check-ins decide the next move.'; var b=ph.querySelector('.bar'); if(b) b.remove(); } else ph.remove();
@@ -791,12 +795,20 @@ window.MY_BOOT=function(LIVE){
     if(AR && user && AR.email && String(user.email||'').toLowerCase()===String(AR.email).toLowerCase() && (!meta.archetype || meta.archetype.ts!==AR.ts)){
       sb.auth.updateUser({data:{archetype:AR}}); meta.archetype=AR;
     }
-    function boot(labs, markers){
-      window.MY_BOOT({plan:plan, nut:mb?'system':'starter', T:LPAuth.targets(access.plan), client:access.client||{},
+    /* NUMBERS (Dec 10): Jayme's coach-set plan wins. With none set, use the member's latest intake,
+       saved to Supabase (nutrition_intake) by the intake page. Supabase only, never the Google Sheet. */
+    var T0=LPAuth.targets(access.plan), Tsrc=T0?'coach':'';
+    var intakeP = T0 ? Promise.resolve() : sb.from('nutrition_intake').select('calories,protein,status,data,created_at')
+      .order('created_at',{ascending:false}).limit(1).then(function(r){
+        var row=r&&r.data&&r.data[0], tg=row&&row.data&&row.data.targets;
+        if(row && row.status!=='hold' && tg){ T0=LPAuth.targets({targets:tg}); if(T0) Tsrc='intake'; }
+      }, function(){});
+    function boot(labs, markers){ intakeP.then(function(){
+      window.MY_BOOT({plan:plan, nut:mb?'system':'starter', T:T0, Tsrc:Tsrc, client:access.client||{},
         labs:labs||[], markers:markers||{}, archetype:meta.archetype||null,
         ck:meta.onboarding||{}, saveCk:function(ck){ sb.auth.updateUser({data:{onboarding:ck}}); },
         snack:meta.snack||null, saveSnack:function(k){ sb.auth.updateUser({data:{snack:k}}); }, signOut:LPAuth.signOut});
-    }
+    }); }
     /* labs only for plans that include them (Wellness and up); the database enforces it too */
     if(plan!=='wellness' && plan!=='coaching'){ boot(); return; }
     sb.from('lab_results').select('drawn_on,marker_key,marker,value,value_text,unit,flag,source').order('drawn_on').limit(5000).then(function(r){

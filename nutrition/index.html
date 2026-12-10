@@ -1348,20 +1348,16 @@ html[data-skin="a"] footer a{color:#4A5C3E}
   <div class="step" id="live-step">
     <span class="num">YOUR FULL READ</span>
     <h3>Where your answers put you.</h3>
-    <p class="help">This updates as you fill in the questions above. Your calories and protein get set by me, not by this page.</p>
+    <p class="help">This updates as you fill in the questions above. It is the read on where you are right now, and your best next step.</p>
     <div class="panel">
       <h4 id="live-phase-name">Your starting point</h4>
       <p class="muted" id="live-empty" style="color:#b8b3aa;margin:6px 0 0">
         Fill in your age, height, and weight above and your numbers appear here.</p>
       <div id="live-data" class="hidden">
         <p class="muted" id="live-phase-line" style="color:#b8b3aa;margin:6px 0 0"></p>
-        <div class="tiles">
-          <div class="tile"><div class="v" id="t-cal">-</div><div class="l">Calories</div></div>
-          <div class="tile"><div class="v" id="t-pro">-</div><div class="l">Protein</div></div>
-          <div class="tile"><div class="v" id="t-carb">-</div><div class="l">Carbs</div></div>
-          <div class="tile"><div class="v" id="t-fat">-</div><div class="l">Fat</div></div>
-          <div class="tile wide"><div class="v" id="t-prod">-</div><div class="l">Fruit and vegetables per day</div></div>
-        </div>
+        <!-- Dec 10 (Jayme): no number tiles here. Your numbers sit once, at the top (Your starting numbers).
+             This block is the READ: where your answers put you, and your best next step. -->
+        <div id="live-read" style="margin-top:14px"></div>
         <div class="note" id="live-note"></div>
       </div>
     </div>
@@ -1679,7 +1675,9 @@ html[data-skin="a"] footer a{color:#4A5C3E}
 <!-- bump ?v= whenever nutrition-engine.js changes, so returning visitors never run a stale engine -->
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=6"></script>
-<script src="../nutrition-engine.js?v=79"></script>
+<script src="../nutrition-engine.js?v=80"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../lp-auth.js?v=8"></script>
 <script>
 /* Nov 15 2026: offer block migrated to the $497 Legacy Nutrition System ($100 deposit). Backups: index.html.bak-nov13, .bak-nov15 */
 /* =================== CONFIG — EDIT THIS BLOCK =================== */
@@ -2385,33 +2383,10 @@ function recalc(){
   $('live-phase-name').textContent = 'Phase: ' + phaseTitle(dec);
   $('live-phase-line').textContent = phaseLine(dec);
 
-  /* Buyer door: Jayme sets the numbers, so the calculator never prints a competing one. */
-  if (CONFIG.coachSetsNumbers){
-    $('t-cal').textContent = '--';
-    $('t-carb').textContent = '--';
-    $('t-fat').textContent = '--';
-    $('t-pro').textContent = '--';
-  }
-  /* ED history: portions and a protein floor, never a calorie scoreboard. */
-  else if (FLAGS.suppressNumbers){
-    $('t-cal').textContent = '-';
-    $('t-carb').textContent = '-';
-    $('t-fat').textContent = '-';
-    $('t-pro').textContent = '-';
-  } else {
-    $('t-cal').textContent  = t.calories.toLocaleString();
-    $('t-carb').textContent = t.carbs + 'g';
-    $('t-fat').textContent  = t.fat + 'g';
-    $('t-pro').textContent  = t.protein + 'g';
-  }
-  $('t-prod').textContent = t.produce + 'g';
-  $('live-note').innerHTML = CONFIG.coachSetsNumbers
-    ? '<strong>Your calories and protein are set for you, not by this page.</strong> I build them from '
-      + 'these answers together with what you are actually eating now, and they land in your '
-      + 'dashboard. A calculator cannot see your last two weeks of food, your labs, or the '
-      + 'conversation we have already had, and I am not going to hand you a number that argues '
-      + 'with the one I set.'
-    : targetNote(t, dec, FLAGS);
+  /* THE READ (Jayme Dec 10): no calories/protein/carbs/fat down here, the numbers live once, at the top.
+     This is where their answers put them, what is really in the way, and the best next step. */
+  renderLiveRead(dec, FLAGS);
+  $('live-note').innerHTML = FLAGS.suppressNumbers ? targetNote(t, dec, FLAGS) : '';
   renderTeaser();
   updateLock();
   renderTrajectory();
@@ -3062,6 +3037,26 @@ function updateSubmit(){
   queueSave();
 }
 
+/* Best next step, one line, matched to the same priority order as the constraint. */
+function bestNextStep(){
+  const P = PLAN || decidePhase();
+  if (P.route === 'adapted') return 'Track one honest week at what you eat now, with no changes. Then we find your true maintenance before any deficit.';
+  if (S.track === 'never')  return 'Track one normal week, honestly. No changes yet, just look. Everything else is built on that.';
+  if (S.track === 'cage')   return 'On Sunday, plan your two free meals for the week. Hit your protein floor at every other meal and let the rest go.';
+  if (S.obstacle === 'busy') return 'Hit your protein floor on your hardest day this week. Build the plan around that day, not your best one.';
+  if (P.route === 'build')  return 'Commit to the full phase: eat to your starting numbers every day and lift. No hedging halfway.';
+  if (P.route === 'hold')   return 'Eat at your starting numbers for 30 days and learn what maintenance feels like.';
+  return 'This week: hit your protein floor and 600 g of fruit and vegetables every day, at your starting calories.';
+}
+function renderLiveRead(dec, F){
+  const box = $('live-read'); if (!box) return;
+  const c = buildConstraint();
+  box.innerHTML = '<p style="margin:0 0 6px"><strong>' + esc(c.title) + '</strong></p>'
+    + '<p style="margin:0 0 14px">' + esc(c.body[0] || '') + '</p>'
+    + '<p style="margin:0"><span style="display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Your best next step</span>'
+    + esc(bestNextStep()) + '</p>';
+}
+
 /* ===================== THE CONSTRAINT (naming the real problem) ===================== */
 function buildConstraint(){
   const P = PLAN || decidePhase();
@@ -3303,6 +3298,7 @@ $('intake-form').addEventListener('submit', async e => {
   const me = {email:p.email, name:p.name, ts:p.ts, input:systemInputFromState(),
               hold: stop ? 'kidney' : (quiet ? 'quiet' : '')};
   saveMe(me);
+  await saveIntakeToAccount(p, me.hold);
   await runRitual();
   /* Opened from the dashboard (Everfit vault -> /my/ -> "Build your nutrition system"):
      go back to the dashboard, which shows "your nutrition system is in the works". */
@@ -3312,6 +3308,34 @@ $('intake-form').addEventListener('submit', async e => {
 
 /* ===================== YOUR SYSTEM: data + render ===================== */
 const ME_KEY = 'lp_nutrition_me_v1';
+/* SUPABASE IS THE SOURCE (Jayme Dec 10): the dashboard reads a member's starting numbers from their
+   own nutrition_intake row, never from the Google Sheet. Only when a member is signed in on this
+   device AND the intake email is theirs (so filling one in for someone else never lands on your
+   account). Signed out = nothing written here; the doorway copy still reaches Jayme. A hold (kidney
+   or ED answers) saves the answers with no numbers. */
+function saveIntakeToAccount(p, hold){
+  return new Promise(resolve => {
+    if (!window.LPAuth || !LPAuth.silent) return resolve(false);
+    LPAuth.silent(async ctx => {
+      try {
+        if (!ctx || String(ctx.user.email || '').toLowerCase() !== String(p.email || '').toLowerCase()) return resolve(false);
+        const t = targetsForPlan(), gw = num('gw') || num('cw');
+        if (gw) t.water = Math.round(gw / 2);
+        const held = !!hold;
+        const row = {
+          client_id: ctx.access.client.id, email: p.email, status: held ? 'hold' : 'intake',
+          calories: held ? null : t.calories, protein: held ? null : t.protein,
+          carb_target: held ? null : t.carbs, fat: held ? null : t.fat,
+          phase: p.phase || null, meals_per_day: String(t.frequency || ''), eating_style: activeStyle() || null,
+          data: { targets: held ? null : t, hold: hold || '', phaseLabel: p.phaseLabel || '', route: p.route || '', source: 'nutrition-intake' }
+        };
+        const r = await ctx.sb.from('nutrition_intake').insert(row);
+        if (r.error) console.warn('nutrition_intake', r.error.message);
+        resolve(!r.error);
+      } catch (e) { console.warn('nutrition_intake', e); resolve(false); }
+    });
+  });
+}
 function saveMe(me){ try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch(e){} }
 function loadMe(){ try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch(e){ return null; } }
 const listOf = v => Array.isArray(v) ? v : String(v || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -3423,11 +3447,10 @@ async function openMine(me, fresh){
   if (CONFIG.coachSetsNumbers){
     $('ms-hello').textContent = first ? first + ', your answers are in.' : 'Your answers are in.';
     showWait(fresh
-      ? 'That is everything I need. I set your calories and protein myself, from these answers plus '
-        + 'what you are actually eating now, and they show up in your dashboard. Nothing else is '
-        + 'required from you right now.'
-      : 'I have your answers. Your calories and protein live in your dashboard, and that is the one '
-        + 'place to look for them. If anything has changed, update your answers below.');
+      ? 'That is everything I need. Your starting numbers are in your dashboard now. I review them '
+        + 'against what you are actually eating and adjust them with you from there.'
+      : 'I have your answers. Your numbers live in your dashboard, and that is the one place to look '
+        + 'for them. If anything has changed, update your answers below.');
     return;
   }
 

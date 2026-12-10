@@ -174,6 +174,21 @@
       sb.auth.getSession().then(function(r){ if(r.data && r.data.session) afterSignIn(); else signInScreen(''); });
     }
   };
+  /* SILENT (Dec 10): a page that works signed out (the intake) asks "is a member signed in on this
+     device?" with no sign-in screen. cb({sb, access, user}) or cb(null). */
+  LPAuth.silent = function(cb){
+    var done=false, fin=function(x){ if(!done){ done=true; cb(x); } };
+    setTimeout(function(){ fin(null); }, 6000);
+    try{
+      if(!window.supabase || !window.supabase.createClient) return fin(null);
+      var sb=window.supabase.createClient(SB_URL, SB_KEY, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'lp-auth' } });
+      sb.auth.getSession().then(function(r){
+        var ses=r&&r.data&&r.data.session; if(!ses) return fin(null);
+        sb.rpc('my_access').then(function(a){ var access=(a&&a.data)||{};
+          fin(access.client ? {sb:sb, access:access, user:ses.user} : null); }, function(){ fin(null); });
+      }, function(){ fin(null); });
+    }catch(e){ fin(null); }
+  };
   /* A member's daily numbers. Jayme sets them per client as plan.targets
      {calories, protein, produce?, water?, meals?, frequency?} on their latest nutrition plan.
      No guessing from meal lists: if targets aren't set, this returns null and pages say so. */
