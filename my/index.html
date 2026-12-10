@@ -799,7 +799,7 @@ window.MY_BOOT=function(LIVE){
        saved to Supabase (nutrition_intake) by the intake page. Supabase only, never the Google Sheet. */
     var T0=LPAuth.targets(access.plan), Tsrc=T0?'coach':'';
     var intakeP = T0 ? Promise.resolve() : sb.from('nutrition_intake').select('calories,protein,status,data,created_at')
-      .order('created_at',{ascending:false}).limit(1).then(function(r){
+      .eq('client_id', (access.client||{}).id).order('created_at',{ascending:false}).limit(1).then(function(r){
         var row=r&&r.data&&r.data[0], tg=row&&row.data&&row.data.targets;
         if(row && row.status!=='hold' && tg){ T0=LPAuth.targets({targets:tg}); if(T0) Tsrc='intake'; }
       }, function(){});
