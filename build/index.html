@@ -1033,7 +1033,7 @@ footer{background:rgba(0,0,0,.35);border-top:1px solid var(--olive-dim)}
           <div class="tile"><div class="v" id="sp-work">-</div><div class="l">The work</div></div>
           <div class="tile"><div class="v" id="sp-time">-</div><div class="l">Weeks of fat loss</div></div>
           <div class="tile"><div class="v" id="sp-seasons">-</div><div class="l" id="sp-seasons-l">Lean seasons</div></div>
-          <div class="tile"><div class="v" id="sp-int">×13</div><div class="l">The intensity</div></div>
+          <div class="tile"><div class="v" id="sp-int">×12</div><div class="l">The intensity</div></div>
         </div>
         <div class="note" id="sp-note"></div>
       </div>
@@ -1849,8 +1849,8 @@ footer{background:rgba(0,0,0,.35);border-top:1px solid var(--olive-dim)}
 <!-- shared math: ONE source of truth with the dashboards -->
 <!-- bump ?v= whenever nutrition-engine.js changes, so returning visitors never run a stale engine -->
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
-<script src="../recipe-data.js?v=6"></script>
-<script src="../nutrition-engine.js?v=76"></script>
+<script src="../recipe-data.js?v=7"></script>
+<script src="../nutrition-engine.js?v=82"></script>
 <script>
 /* =================== CONFIG — EDIT THIS BLOCK =================== */
 const CONFIG = {
@@ -2710,7 +2710,7 @@ function renderTrajectory(){
 /* ===================== THE SEASON PLAN =====================
    The three variables of deficit planning, from her numbers: THE WORK (lb to lose), THE TIMELINE
    (weeks of fat loss at the same honest pace the projection above uses, so the two never disagree)
-   and THE INTENSITY (goal weight x13, one step to x12, never deeper). The rule it teaches: the
+   and THE INTENSITY (goal weight x12, one step to x11, never deeper than x10). The rule it teaches: the
    intensity has a ceiling, so when the math does not fit, the timeline moves, not the deficit.
    The season count is the honest case for the CNS: every season runs at a different number.
    Math lives in seasonPlan() in the engine. Hidden for Strong, Sustain and the ED flag. */

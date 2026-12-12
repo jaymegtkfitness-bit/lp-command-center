@@ -42,7 +42,7 @@ a{color:inherit;text-decoration:none}
 .tab.on{color:var(--ink);border-bottom-color:var(--olive)}
 
 /* page titles */
-.h1{font-size:26px;font-weight:900;letter-spacing:-.01em;margin:22px 0 4px}
+.h1{font-size:26px;font-weight:900;letter-spacing:-.01em;margin:22px 0 4px;text-transform:uppercase}
 .sub{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.45}
 .sec{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
 
@@ -186,9 +186,48 @@ a{color:inherit;text-decoration:none}
 .ptot{text-align:center;font-size:13px;font-weight:800;color:var(--ink);padding:12px 0 2px}
 .plock{display:none;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--gold-tx);text-align:center;background:var(--gold-soft);border-radius:10px;padding:10px}
 
+/* GREETING + APP SIZING (Jayme Dec 10): bigger logo, "Welcome, name", larger type on a phone. */
+.hero-top{background:var(--bg)}
+.hero-top .top-in{padding:18px 16px 6px}
+.hero-top .brand img{height:38px}
+.hello{margin:18px 0 6px}
+.hello-date{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--olive)}
+.hello-hi{font-size:30px;font-weight:900;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
+.top .top-in{padding-top:4px}
+.top .tabs{margin-top:0}
+@media (max-width:640px){
+  .hero-top .brand img{height:42px}
+  .hello-hi{font-size:32px}
+  .tab{font-size:15.5px}
+  .h1{font-size:29px}
+  .sub{font-size:15.5px}
+  .sec{font-size:13px}
+  .card{padding:18px;border-radius:20px}
+  .t{font-size:16.5px}
+  .d{font-size:14.5px}
+  .stat{border-radius:18px;padding:16px}
+  .stat .k{font-size:12.5px}
+  .stat .v{font-size:28px}
+  .who{font-size:14px}
+}
 .who .signout{font-size:11px;font-weight:700;color:var(--muted);text-decoration:underline;margin-left:8px}
 .mbopen{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border:2px solid var(--olive);border-radius:16px;padding:14px 16px;margin:4px 0 16px}
 .mbopen:active{background:var(--olive-soft)}
+/* TODAY'S MEALS (Jayme Dec 10): read-only copy of today's day from the nutrition system */
+.tm{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.tm details{border-top:1px solid var(--line)} .tm details:first-child{border-top:0}
+.tm summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.tm summary::-webkit-details-marker{display:none}
+.tm .sl{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--olive)}
+.tm .nm{font-size:15px;font-weight:800;margin-top:2px}
+.tm .mc{font-size:13px;color:var(--muted);margin-top:2px}
+.tm .cv{margin-left:auto;color:var(--muted);transition:transform .15s} .tm details[open] .cv{transform:rotate(90deg)}
+.tm ul{list-style:none;margin:0;padding:0 16px 14px} .tm li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-top:1px dashed var(--line)}
+.tm li span:last-child{color:var(--muted);font-weight:700;white-space:nowrap}
+.tm .lo{font-size:12.5px;color:var(--gold-tx);margin-top:2px}
+.tmday{font-size:13px;color:var(--muted);font-weight:600;margin:-4px 0 10px}
+.mbopen.alt{border-color:var(--line)} .mbopen.alt .mbi{background:var(--gold-soft)}
+@media (max-width:640px){ .tm .nm{font-size:16.5px} .tm li{font-size:15px} }
 .mbopen .mbi{width:44px;height:44px;border-radius:12px;background:var(--olive);display:grid;place-items:center;font-size:22px;flex:none}
 .mbopen .grow{flex:1;min-width:0}
 .mbopen .mbt{display:block;font-size:16px;font-weight:900;color:var(--olive)}
@@ -198,12 +237,19 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 
-<header class="top">
+<header class="hero-top">
   <div class="top-in">
     <div class="brand">
       <img src="../logo.png" alt="Legacy Performance">
-      <div class="who"><span id="whoName">Jayme</span><span class="tier" id="tierChip">Wellness</span></div>
+      <div class="who"><span class="tier" id="tierChip">Wellness</span></div>
     </div>
+    <!-- Greeting (Jayme Dec 10): framed like the Everfit home screen. -->
+    <div class="hello"><div class="hello-date" id="helloDate"></div><div class="hello-hi" id="helloHi">Welcome, <span id="whoName">Jayme</span></div></div>
+    <script>document.getElementById('helloDate').textContent='Today, '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});</script>
+  </div>
+</header>
+<header class="top">
+  <div class="top-in">
     <nav class="tabs" role="tablist">
       <button class="tab on" data-tab="start">Onboarding</button>
       <button class="tab" data-tab="nutrition">Nutrition</button>
@@ -725,7 +771,8 @@ window.MY_BOOT=function(LIVE){
   if(LIVE){
     var c=LIVE.client||{}, T=LIVE.T, esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})};
     $('#demo').hidden=true;
-    $('#whoName').textContent=(String(c.name||'').trim().split(/\s+/)[0])||'Welcome';
+    var fn=(String(c.name||'').trim().split(/\s+/)[0])||'';
+    $('#helloHi').textContent=fn?'Welcome, '+fn:'Welcome';
     var so=document.createElement('a'); so.href='#'; so.textContent='Sign out'; so.className='signout';
     so.onclick=function(e){e.preventDefault(); LIVE.signOut();}; $('.who').appendChild(so);
     /* their numbers, or an honest "not set yet" */
@@ -733,7 +780,7 @@ window.MY_BOOT=function(LIVE){
       var k=st.querySelector('.k').textContent, v=st.querySelector('.v');
       if(k==='Calories') v.innerHTML=T?T.cal.toLocaleString():'—';
       if(k==='Protein')  v.innerHTML=T?T.pro+'<small>g</small>':'—';
-      if(k==='Produce')  v.innerHTML=T&&T.produce?T.produce+'<small>g</small>':'600<small>g+</small>';
+      if(k==='Produce')  v.innerHTML=T&&T.produce?(+T.produce).toLocaleString()+'<small>g</small>':'600<small>g+</small>';
       if(k==='Water')    v.innerHTML=T&&T.water?T.water+'<small>oz</small>':'—';
     });
     if(!T){
@@ -747,6 +794,31 @@ window.MY_BOOT=function(LIVE){
     /* the built view: drop the sample phase + sample meals, keep the Meal Builder */
     var ph=$('#nutOpen .phase'); if(c.phase){ ph.querySelector('.pt').textContent=c.phase; ph.querySelector('.pd').textContent='Your current phase. Your check-ins decide the next move.'; var b=ph.querySelector('.bar'); if(b) b.remove(); } else ph.remove();
     var secs=$$('#nutOpen .sec'); secs.forEach(function(sc){ if(sc.textContent==='Your meals' || sc.textContent==='Tools'){ var nx=sc.nextElementSibling; if(nx) nx.remove(); sc.remove(); } });
+    /* TODAY'S MEALS (Jayme Dec 10): Done-For-You sees today's meals right here, read only. Editing lives in
+       the nutrition system, which writes this snapshot every time My meals shows. Device-local for now. */
+    var mbBtn='<a class="mbopen alt" href="../nutrition-system/?build=bowl"><span class="mbi">🥣</span><span class="grow"><span class="mbt">Open the Meal Builder</span><span class="mbd">Build a bowl, overnight oats or a yogurt bowl</span></span><span class="mba">›</span></a>';
+    (function(){
+      var tgt=$$('#nutOpen .sec').filter(function(x){return /today/i.test(x.textContent)})[0];
+      var grid=tgt&&tgt.nextElementSibling; if(!grid) return;
+      var snap=null; try{ snap=JSON.parse(localStorage.getItem('lp_today_meals_v1_'+c.id)||'null'); }catch(e){}
+      var box=document.createElement('div'), h='<div class="sec">Today\'s meals</div>';
+      if(snap && snap.days && snap.days.length && !snap.diy){
+        var day0=new Date(snap.builtAt||snap.at); day0.setHours(0,0,0,0); var now=new Date(); now.setHours(0,0,0,0);
+        var di=Math.max(0,Math.round((now-day0)/864e5))%snap.days.length, meals=snap.days[di];
+        var tot=meals.reduce(function(a,m){a.c+=m.cal;a.p+=m.p;return a},{c:0,p:0});
+        h+='<div class="tmday">Day '+(di+1)+' of '+snap.days.length+' · '+tot.c.toLocaleString()+' cal · '+tot.p+'g protein</div><div class="tm">'
+          +meals.map(function(m){ return '<details><summary><div class="grow"><div class="sl">'+esc(m.slot)+'</div><div class="nm">'+esc(m.name)+'</div>'
+            +'<div class="mc">'+m.cal.toLocaleString()+' cal · '+m.p+'g protein</div>'+(m.lo?'<div class="lo">'+esc(m.lo)+'</div>':'')+'</div><span class="cv">›</span></summary>'
+            +'<ul>'+(m.items||[]).map(function(it){return '<li><span>'+esc(it.n)+'</span><span>'+esc(it.q)+'</span></li>'}).join('')+'</ul></details>'; }).join('')+'</div>';
+      } else {
+        h+='<div class="card"><div class="t">Your meals show up here</div><div class="d" style="margin-top:4px">Open your Legacy Nutrition System and tap <b>Build my meals</b>. Today\'s meals land right here, ready to read.</div></div>';
+      }
+      box.innerHTML=h+mbBtn; grid.parentNode.insertBefore(box, grid.nextSibling);
+    })();
+    /* DIY (starter view) opens the nutrition system too, in DIY mode */
+    var st0=$('#nutStarter .grid'); if(st0){ var db=document.createElement('div');
+      db.innerHTML='<div style="height:14px"></div><a class="mbopen" href="../nutrition-system/"><span class="mbi">🍽️</span><span class="grow"><span class="mbt">Open my Legacy Nutrition System</span><span class="mbd">Build your meals and your grocery list</span></span><span class="mba">›</span></a>'+mbBtn;
+      st0.parentNode.insertBefore(db, st0.nextSibling); }
     var tools=document.createElement('div'); tools.innerHTML='<div class="sec">Tools</div><div class="card">'
       +'<a class="row" href="../power-food-list/"><div class="ico">🥦</div><div class="grow"><div class="t">Power Food List</div><div class="d">The foods that do the heavy lifting</div></div><div class="chev">›</div></a>'
       +'<a class="row" href="../nutrition/?from=my"><div class="ico">📝</div><div class="grow"><div class="t">Update my intake</div><div class="d">Something changed? Tell me here</div></div><div class="chev">›</div></a></div>';
@@ -774,15 +846,15 @@ window.MY_BOOT=function(LIVE){
 (function(){
   var q=new URLSearchParams(location.search);
   if(q.get('demo')==='1'){ window.MY_BOOT(null); return; }
-  var main=document.querySelector('main'), top=document.querySelector('header.top');
-  document.getElementById('demo').hidden=true; main.style.visibility='hidden'; top.style.visibility='hidden';
+  var main=document.querySelector('main'), top=document.querySelector('header.top'), hero=document.querySelector('header.hero-top');
+  document.getElementById('demo').hidden=true; main.style.visibility='hidden'; top.style.visibility='hidden'; hero.style.visibility='hidden';
   LPAuth.start({title:'your dashboard', logo:'../logo.png', onReady:function(sb, access, user){
     var P=access.plans||[], A=access.addons||[], F=access.features||[], in_=function(x,a){return a.indexOf(x)>=0};
     var plan = (in_('coaching',P)||in_('install',P)||in_('b4m',P)) ? 'coaching'
              : (in_('wellness',P)||in_('membership_97',P)) ? 'wellness'
              : in_('lite',P) ? 'lite'
              : (in_('nutrition_system',P)||in_('nutrition_system',A)) ? 'nutrition' : null;
-    main.style.visibility=''; top.style.visibility='';
+    main.style.visibility=''; top.style.visibility=''; hero.style.visibility='';
     if(!plan){
       main.innerHTML='<section><h1 class="h1">Almost there</h1><p class="sub">We found your account, but no active plan on it yet. If you just bought, give it a minute and reload. Still stuck? Message Jayme and he will sort it out.</p><a class="btn" href="#" id="mySo">Sign out</a></section>';
       document.getElementById('mySo').onclick=function(e){e.preventDefault(); LPAuth.signOut();};

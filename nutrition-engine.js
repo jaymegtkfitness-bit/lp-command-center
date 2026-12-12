@@ -55,7 +55,7 @@ function estimateGoalWeight(w){
    Lean was 15/14/13/12 in CALCULATION_ENGINE.md; Jayme compressed it to 13/12/11 so the
    bottom of Lean lands one step above reverse territory. */
 var PHASE_MULT={
-  "Lean":         [13,12,11],
+  "Lean":         [12,11,10],      // Dec 12 2026 (Jayme): x12 with two free meals built in; 11, then 10 rarely needed
   "Strong":       [15,16,17],
   "Sustain":      [15,15,15],
   "Long":         [15,15,15],      // legacy alias for Sustain
@@ -130,8 +130,8 @@ function computePFS(w, track, phaseNum){
 /* ===== THE SEASON PLAN — the three variables of deficit planning (added 2026-09-18) =====
    Every deficit is built from three things: THE WORK (lb to lose), THE TIMELINE (how long it
    honestly takes) and THE INTENSITY (how deep the deficit runs). The work is fixed, so timeline and
-   intensity trade against each other. LP's rule: the intensity has a ceiling (Lean x13, one step to
-   x12), so when the math does not fit, the TIMELINE moves, never the deficit.
+   intensity trade against each other. LP's rule: the intensity has a ceiling (Lean x12, one step to
+   x11), so when the math does not fit, the TIMELINE moves, never the deficit.
    Rate = the method in legacy-nutrition-system CALCULATION_ENGINE s14, per phase:
      weekly lb = (TDEE - that phase's target + extraKcal) x 7 / 3500,  weeks = work / weekly lb
    clamped to the weekly-review band (nutrition-system-manager ADJUSTMENT_TREE): under 0.3 lb/wk is a
@@ -1072,7 +1072,7 @@ function recipeOption(r, target, sel, slot){
     if(g[3]==='vg' && glp1On(sel)) sc*=GLP1.vegFactor;   /* GLP-1: vegetables 20% smaller */
     var q=recipeQty(g[0]*sc, g[1], g[2]);
     if(g[1]!=='taste') items.push(recipeLine(q, g[1], g[2], g[4]));
-    parts.push({n:g[2], units:q, u:g[1], gpe:g[4]||0, whole:!g[1]||g[1]==='ea', sec:RECIPE_SEC[g[3]]||'Fats, nuts and extras', recipe:r.id});
+    parts.push({n:g[2], units:q, u:g[1], gpe:g[4]||0, whole:!g[1]||g[1]==='ea', sec:RECIPE_SEC[g[3]]||'Fats, nuts and extras', recipe:r.id, st:g[5]||''});
   });
   var gap=tCal-tot.kcal;
   if(gap > tCal*0.05 && r.sides && r.sides.length){
@@ -1125,7 +1125,7 @@ function recipeCandidates(slotKind, sel, k, used, slotName, seed){
   var fams=picks.map(proteinFamily);
   var AL=sel.allergies||[], STY=styleList(sel.style);
   var wantVegan=STY.indexOf('vegan')>=0, wantVeg=wantVegan||STY.indexOf('vegetarian')>=0;
-  return RECIPE_LIBRARY.map(function(r, i){ return {r:r, i:i}; })
+  return RECIPE_LIBRARY.map(function(r, i){ return {r:r, i:i}; }).filter(function(x){ return !x.r.hide; })   /* hide:1 = macros not verified (Dec 12 audit) */
     .filter(function(x){ return x.r.slot===slotKind; })
     /* HARD SAFETY GATE for the Wellness Vault pool (recipes carry authoritative `ax` allergens +
        `v` diet flag from the vault's own tags): never offer a recipe that contains a flagged
@@ -1698,7 +1698,7 @@ function generateCompanions(sel, count, name){
     var score=idx - 5*foods.filter(function(x){ return mine.indexOf(x.f.n)>=0; }).length;
     return {b:b, foods:foods, score:score};
   }).filter(Boolean).sort(function(a,b){ return a.score-b.score; }).slice(0, want);
-  var recipeSnacks=(typeof RECIPE_LIBRARY==='undefined'?[]:RECIPE_LIBRARY).filter(function(r){ return r.slot==='snack'; }).map(function(r){
+  var recipeSnacks=(typeof RECIPE_LIBRARY==='undefined'?[]:RECIPE_LIBRARY).filter(function(r){ return r.slot==='snack' && !r.hide; }).map(function(r){
     if(DIS && (r.ing||[]).some(function(g){ return g[4]!=='ps' && !dislikesOk(DIS, String(g[2])); })) return null;   // no disliked ingredient in a snack recipe
     /* strict: a snack recipe cannot bring a starch she did not pick (white beans in the tuna dip) */
     if(sel.strict && (sel.carb||[]).length){
@@ -1881,6 +1881,18 @@ function generateMealOptions(it, sel, name){
   var split=mealSplitPct(S.meals, sel.mealPct);
   var n=sel.optionsPerSlot||OPTIONS_PER_SLOT;
 
+  /* 3 MEALS: DINNER LEANS BALANCED (Jayme 2026-12-10). Calories stay on the split. Dinner gives up ~15% of
+     its carbs for the same calories in fat, and breakfast + lunch take those carbs back (less fat), so the
+     first two meals run carb-led and dinner runs balanced. Not low carb, not high fat. Off with
+     sel.carbTiming==='even'. Workout timing is a 4-meal (Done-For-You) feature, never 3. Genetics can
+     override this later. */
+  var adj=S.names.map(function(){ return {c:0, f:0}; });
+  if(S.meals===3 && sel.carbTiming!=='even' && !sel.mealPct){
+    var di=S.names.indexOf('Dinner'); if(di<0) di=S.names.length-1;
+    var wd=split[di]||split[split.length-1], dc=Math.round(base.carbs*wd.e*0.15);
+    adj[di]={c:-dc, f:dc*4/9};
+    S.names.forEach(function(nm,k){ if(k!==di) adj[k]={c:dc/2, f:-(dc/2)*4/9}; });
+  }
   var usedRecipes={};
   var slots=S.names.map(function(nm,k){
     var w=split[k]||split[split.length-1];
@@ -1888,8 +1900,8 @@ function generateMealOptions(it, sel, name){
        Breakfast and Snack draw breakfast-style foods; a Snack pulls from the snack recipes. */
     var slot=(nm==='Breakfast'||nm==='Snack')?'am':'pm', rslot=(nm==='Snack')?'snack':slot;
     var target={protein:Math.round(base.protein*w.pro),
-                carbs:Math.round(base.carbs*w.e),
-                fat:Math.round(base.fat*w.e)};
+                carbs:Math.max(0,Math.round(base.carbs*w.e+adj[k].c)),
+                fat:Math.max(0,Math.round(base.fat*w.e+adj[k].f))};
     /* Options inside a slot must be genuinely DIFFERENT or the deck is a lie. Re-roll the seed
        until the item list is one we have not already produced for this slot. */
     var P=poolFor('protein', sel.protein, slot),
@@ -1921,8 +1933,8 @@ function generateMealOptions(it, sel, name){
     if(!noRx && !options.some(function(o){ return o.recipe; })){
       /* Still no recipe (her proteins match none at this meal, like a steak-only list at breakfast):
          any recipe for this meal that her style and allergies allow. */
-      var anyR=rc.length ? rc : (typeof RECIPE_LIBRARY!=='undefined' ? RECIPE_LIBRARY.filter(function(r){ return r.slot===rslot; }) : []);
-      if(rc.length && !rc.some(function(r){ return recipeOption(r, target, sel, slot); })) anyR=RECIPE_LIBRARY.filter(function(r){ return r.slot===rslot; });
+      var anyR=rc.length ? rc : (typeof RECIPE_LIBRARY!=='undefined' ? RECIPE_LIBRARY.filter(function(r){ return r.slot===rslot && !r.hide; }) : []);
+      if(rc.length && !rc.some(function(r){ return recipeOption(r, target, sel, slot); })) anyR=RECIPE_LIBRARY.filter(function(r){ return r.slot===rslot && !r.hide; });
       anyR.some(function(r){
         if(options.length>=n) return true;
         var ro=recipeOption(r, target, sel, slot); if(!ro) return false;
@@ -2926,7 +2938,7 @@ function prepGuide(deck, opts){
    restaurant orders) and saves it as a PDF. Callers pass the member's inputs and open the link.
    inp = {name, cal, pro, carbG, fatG, phase, freq, shake, style, allergies[], protein[], carb[], fat[], veg[], restaurants[]} */
 /* ===== THE MACRO FREEDOM FRAMEWORK =====
-   Two free meals a week are built into the Lean number (goal weight x 13). A free meal REPLACES a
+   Two free meals a week are built into the Lean number (goal weight x 12, Dec 12 2026). A free meal REPLACES a
    meal, it never adds on top. Want more than two? Every extra free meal costs 100 calories a day
    for that week, and the plan is rebuilt at the lower number, so the portions come down with it.
    On a free meal the only target is 600 to 800 calories. Protein and produce still count that day. */

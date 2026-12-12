@@ -416,8 +416,8 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 <div class="sheetbg" id="sheetBg" hidden><div class="sheet" id="sheet"></div></div>
 
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
-<script src="../recipe-data.js?v=6"></script>
-<script src="../nutrition-engine.js?v=80"></script>
+<script src="../recipe-data.js?v=7"></script>
+<script src="../nutrition-engine.js?v=82"></script>
 <script>
 window.MB_BOOT=function(){
   var $=function(s,r){return (r||document).querySelector(s)};
@@ -651,6 +651,14 @@ window.MB_BOOT=function(){
       +(gos.length?bySlot(gos):'<div class="empty">None yet. Build a bowl, a jar of overnight oats or a yogurt bowl in the Meal Builder and tap <b>Save as a go-to meal</b>.</div>')
       +'<div class="dayh"><h3>My saved recipes</h3><span>'+recs.length+'</span></div><div class="bsub" style="margin:-4px 0 10px">Meals from the recipe library. Tap ♡ on any meal in your plan.</div>'
       +(recs.length?bySlot(recs):'<div class="empty">None yet. Tap ♡ on a meal in My meals to keep the recipe.</div>');
+    /* TODAY'S MEALS on the dashboard (Jayme Dec 10): a read-only snapshot of exactly what My meals shows,
+       kept on this device for my/ to read. Editing stays here. */
+    try{
+      var snap={v:1, at:Date.now(), builtAt:ST.builtAt||Date.now(), diy:DIY, days:days.map(function(meals){ return meals.map(function(x){
+        var m=x.meal; return {slot:m.slot, name:m.name, cal:r0(m.cal), p:r0(m.p), lo:x.leftover||'',
+          items:(m.parts||[]).map(function(pt){ return pt.swap?{n:pt.swap.name,q:pt.swap.qty}:{n:pt.n,q:partText(pt,m.scale)}; })}; }); })};
+      localStorage.setItem('lp_today_meals_v1'+SUFFIX, JSON.stringify(ST.built?snap:{v:1,days:[]}));
+    }catch(e){}
     $('#planWrap').innerHTML=days.map(function(meals,d){
       var tot=meals.reduce(function(a,x){a.cal+=x.meal.cal;a.p+=x.meal.p;return a},{cal:0,p:0});
       return '<div class="dayh"><h3>Day '+(d+1)+'</h3><span>'+r0(tot.cal)+' cal · '+r0(tot.p)+'g protein</span></div><div class="tiles">'
@@ -807,6 +815,15 @@ window.MB_BOOT=function(){
       if(pt.swap) return cleanQty(pt.swap.qty);
       if(pt.u==='taste' || !(pt.units>0.05) || /^water$/i.test(pt.n)) return null;
       var nm=String(pt.n).replace(/\s*\(raw\)/,', raw'), g=partGrams(pt,sc);
+      /* SAY THE STATE (Jayme's Dec 10 Cronometer test): "40 g white rice" read as cooked or dry is a 3x
+         difference. Core foods carry it in their USDA source; recipe meat and fish are weighed raw. */
+      if(pt.st && !/\b(raw|cooked|dry|uncooked)\b/i.test(nm)) nm+=', '+pt.st;   /* recipe grains: state set by the Dec 12 USDA audit */
+      if(!/\b(raw|cooked|dry|uncooked|canned|baked|boiled)\b/i.test(nm)){
+        var fd=(typeof swapFind==='function')&&swapFind(pt.n), src=fd&&fd.food&&fd.food.src||'';
+        if(/cooked|boiled|baked|roasted|grilled/i.test(src)) nm+=', cooked';
+        else if(/\bdry\b|uncooked/i.test(src)) nm+=', dry';
+        else if(!fd && /beef|chicken|turkey|pork|fish|salmon|\bcod\b|tilapia|shrimp|prawn|steak|sirloin|bison|lamb|scallop|tuna fillet/i.test(nm) && !/canned|rotisserie|smoked|deli|jerky|sausage|bacon|broth|stock|roast(ed)? turkey/i.test(nm)) nm+=', raw';
+      }
       if(g!=null) return Math.round(g)+' g '+nm;
       return (Math.round(pt.units*sc*4)/4)+' '+(pt.u||'')+' '+nm;
     }).filter(Boolean);
@@ -1473,7 +1490,7 @@ window.MB_BOOT=function(){
   $('#cook').addEventListener('change',function(){ST.cook=this.value; save(); DECK=null;});
   $('#units').addEventListener('change',function(){ST.units=this.value; save();});
 
-  $('#buildBtn').addEventListener('click',function(){ ST.built=true; ST.picks={}; ST.mods={}; ST.useMeal={}; save(); DECK=null; build(); show('meals'); toast('Your meals are built'); });
+  $('#buildBtn').addEventListener('click',function(){ ST.built=true; ST.builtAt=Date.now(); ST.picks={}; ST.mods={}; ST.useMeal={}; save(); DECK=null; build(); show('meals'); toast('Your meals are built'); });
   $('#shuffleBtn').addEventListener('click',function(){ ST.seed=(+ST.seed||0)+1; ST.picks={}; ST.mods={}; ST.useMeal={}; save(); DECK=null; build(); renderMeals(); toast('New meals, same numbers'); });
 
   /* ---------- go ---------- */
@@ -1494,11 +1511,32 @@ window.MB_BOOT=function(){
   document.getElementById('demoNote').hidden=true;
   function num(o,keys){ for(var i=0;i<keys.length;i++){ var k=keys[i].split('.'), v=o; for(var j=0;j<k.length&&v!=null;j++) v=v[k[j]]; if(+v>0) return +v; } return 0; }
   LPAuth.start({
-    feature:'meal_builder', title:'your Legacy Nutrition System', logo:'../logo.png',
+    title:'your Legacy Nutrition System', logo:'../logo.png',
     lockedTitle:'The Meal Builder comes with the Legacy Nutrition System',
     lockedText:'Every meal built from the foods you actually eat, 1,400+ recipes, swaps, and your grocery list.',
     onReady:function(sb, access){
+      /* WHO GETS WHAT (Jayme Dec 10): the meal_builder feature = Done-For-You (full). Any other active plan
+         or add-on = DIY (MB_MODE 'lite'). No plan at all = nothing to open yet. */
+      var F=access.features||[], P=access.plans||[], A=access.addons||[];
+      if(F.indexOf('meal_builder')<0){
+        if(!P.length && !A.length){
+          document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;font-family:Montserrat,system-ui,sans-serif;text-align:center">'
+            +'<img src="../logo.png" alt="Legacy Performance" style="height:34px"><h1 style="font-size:22px;margin:18px 0 8px">Almost there</h1>'
+            +'<p style="color:#3d3f3b;line-height:1.5">We found your account, but there is no active plan on it yet. If you just joined, give it a minute and reload. Still stuck? Message Jayme.</p>'
+            +'<a href="../my/" style="color:#4A5C3E;font-weight:800">‹ My dashboard</a></div>';
+          return;
+        }
+        window.MB_MODE='lite';
+      }
       var plan=access.plan||{}, c=access.client||{};
+      /* No coach-set numbers yet: use the member's own latest intake (Supabase nutrition_intake). Full system only;
+         DIY members set their own numbers. */
+      var hasT=plan.targets&&(+plan.targets.calories>0);
+      var intakeP=(hasT||window.MB_MODE==='lite') ? Promise.resolve() : sb.from('nutrition_intake').select('status,data,created_at')
+        .eq('client_id', c.id).order('created_at',{ascending:false}).limit(1).then(function(r){
+          var row=r&&r.data&&r.data[0]; if(row && row.status!=='hold' && row.data && row.data.targets) plan={targets:row.data.targets};
+        }, function(){});
+      intakeP.then(function(){
       window.MB_MEMBER={id:c.id, name:c.name, sex:c.sex,
         cal:num(plan,['calories','cal','pfs.calories','targets.calories']), pro:num(plan,['protein','pro','pfs.protein','targets.protein']),
         carb:num(plan,['carbs','carb','carbTarget','pfs.carbs','targets.carbs','targets.carb','targets.carbTarget']), fat:num(plan,['fat','pfs.fat','targets.fat']),
@@ -1514,17 +1552,21 @@ window.MB_BOOT=function(){
         if(r.error){ window.MB_SB=null; console.warn('saved_meals not available yet:', r.error.message); return; }
         window.MB_SAVED=(r.data||[]).map(function(x){ var d=x.data||{}; d.id=d.id||x.id; return d; });
       });
+      /* DIY: basic meals only, no recipe library to load (the database would refuse it anyway). */
+      if(window.MB_MODE==='lite'){ savedP.then(function(){ window.MB_BOOT(); }); return; }
       /* the full library, 1,000 rows a page */
       var all=[];
       (function page(from){
-        sb.from('recipes').select('data').order('id').range(from, from+999).then(function(r){
+        sb.from('recipes').select('data').eq('active',true).order('id').range(from, from+999).then(function(r){
           if(r.error){ console.error(r.error); savedP.then(function(){ window.MB_BOOT(); }); return; }
           all=all.concat((r.data||[]).map(function(x){return x.data}));
           if(r.data && r.data.length===1000) return page(from+1000);
+          all=all.filter(function(x){ return x && !x.hide; });
           if(all.length) window.RECIPE_LIBRARY=all;
           savedP.then(function(){ window.MB_BOOT(); });
         });
       })(0);
+      });
     }
   });
 })();
