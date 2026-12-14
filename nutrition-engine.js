@@ -27,7 +27,7 @@ function macrosFrom(cal, protein, sex){
    quality and more. We do not chase it. We start in the range, check in weekly, and the data adjusts.
    Steps are layered on top only for the speed estimates (goalTimeline). */
 function maintMult(){ return 15; }
-function maintRange(){ return 'between your ideal weight × 15 and your current weight × 15'; }
+function maintRange(){ return 'your goal weight × 15'; }   /* Dec 14 2026 (Jayme): maintenance = goal weight x15 everywhere */
 function computeTDEE(w){
   var g=+w.goalweight;
   if(!(g>0) && typeof estimateGoalWeight==='function') g=estimateGoalWeight(w);
@@ -120,7 +120,11 @@ function computePFS(w, track, phaseNum){
   var n=Math.min(3, Math.max(1, Math.round(+phaseNum||1)));
   var mult=ladder[n-1];
   var ppl=PROTEIN_PER_LB[track]||1.0;
-  var base=macrosFrom(Math.round(gbw*mult), Math.round(gbw*ppl), w.sex);
+  /* Dec 14 2026 (Jayme): Strong protein = 0.8 g per lb of IDEAL weight (Hamwi, from height); every other
+     phase uses goal weight. No height on file -> goal weight. */
+  var protBase=gbw, h=+w.height;
+  if(track==='Strong' && isFinite(h) && h>0) protBase=estimateGoalWeight({height:h, sex:w.sex});
+  var base=macrosFrom(Math.round(gbw*mult), Math.round(protBase*ppl), w.sex);
   var tdee=computeTDEE(w);
   base.tdee=tdee; base.delta=base.calories-tdee;
   base.phase=track; base.phaseNum=n; base.multiplier=mult; base.goalweight=gbw;
@@ -283,16 +287,13 @@ function reverseRead(thisCal, lastCal, weightDelta, hitProtein){
 
 /* ===== MAINTENANCE FIRST — the first 30 days (Jayme 2026-10-17; legacy-coach/references/maintenance-first.md)
    Everyone starts at GOAL-WEIGHT MAINTENANCE for month one: the job is skills (tracking, protein,
-   steps, sleep, the check-in), not a number. The target is goal weight x 13/14/15 by how far they are
-   from goal; the climb is anchored on the MEASURED tracking-week average (never the recall) and steps
+   steps, sleep, the check-in), not a number. The target is goal weight x 15 (Dec 14 2026; was 13/14/15
+   by pounds to lose); the climb is anchored on the MEASURED tracking-week average (never the recall) and steps
    ~1 multiplier/week up to that target. SUPERSEDES reverseStart/reverseRead for the first-30-days path.
    No separate deficit before the Assign call. ===== */
 function monthOneMult(currentWeight, goalWeight){
-  var lose=(+currentWeight||0)-(+goalWeight||0);
-  if(lose>=50) return 15;
-  if(lose>=25) return 14;
-  if(lose>=5)  return 13;
-  return 15;                                      // <5 lb to lose / at goal / gain goal
+  return 15;   /* Dec 14 2026 (Jayme): maintenance = goal weight x15 for everyone; the old 13/14/15-by-pounds-to-lose tiers are retired.
+                 Below x12 climbs to x12 (3 steps, mapped on the roadmap call), then on toward x15. */
 }
 function monthOneTarget(currentWeight, goalWeight){
   return Math.round((+goalWeight||0)*monthOneMult(currentWeight, goalWeight));

@@ -132,7 +132,7 @@
     <p>Your real maintenance sits somewhere between your goal weight times 15 and your current weight times 15. Where you land depends on how much you move, how much muscle you carry, the quality of your food and a dozen other things no formula can see. We do not chase the exact number. We start inside the range, check in weekly, and let your own data move it.</p>
     <h2>The four phases</h2>
     <ul>
-      <li><strong>Lean (×13, then 12, then 11).</strong> Fat loss. You only step down when the scale has stopped setting new lows for long enough that it is not noise.</li>
+      <li><strong>Lean (×12, then 11, then 10).</strong> Fat loss. You only step down when the scale has stopped setting new lows for long enough that it is not noise.</li>
       <li><strong>Strong (×15, then 16, then 17).</strong> Building muscle. You eat at or above maintenance so training has something to build with.</li>
       <li><strong>Sustain (×15).</strong> The hinge. Holding, recovering, and letting your body settle before the next season.</li>
       <li><strong>Reverse (×10, then 12, then 13).</strong> For anyone already eating at or under ten times their goal weight. You do not cut from there. You climb first.</li>
@@ -159,7 +159,7 @@
   </footer>
 </main>
 
-<script src="../../nutrition-engine.js?v=82"></script>
+<script src="../../nutrition-engine.js?v=83"></script>
 <script src="../tools.js?v=2"></script>
 <script>
 /* ===== calories TOOL ===== every number below comes from a nutrition-engine.js function */
@@ -179,13 +179,13 @@ LPT.bind(function(){
     return '<tr'+((rev&&p[0]==='Reverse Diet')?' class="on"':'')+'><td><b style="color:#fff">'+p[1]+'</b><br><small style="color:#9f998e">'+p[2]+'</small></td><td class="n">×'+t.multiplier+'</td><td class="n">'+LPT.fmt(t.calories)+'</td><td class="n">'+t.protein+'<small> g</small></td><td class="hide-sm">'+vs+'</td></tr>';
   }).join('');
   var html='<div class="label">Your maintenance</div><div class="big"><b>'+LPT.fmt(computeTDEE(w))+'</b><em>calories a day</em></div>'+
-    '<p class="sub">Your range: <b style="color:var(--gold)">'+LPT.fmt(r.low)+' to '+LPT.fmt(r.high)+'</b>. That is '+maintRange()+'.</p>';
+    '<p class="sub">That is '+maintRange()+'.</p>';
   if(!(gw>0)) html+='<p class="note">No goal weight entered, so we estimated one from your height: <b>'+g+' lb</b>. Change it any time.</p>';
   html+='<table class="t"><thead><tr><th>Phase</th><th>×</th><th>Calories</th><th>Protein</th><th class="hide-sm">vs maintenance</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  html+='<p class="note">Every target is your goal weight ('+g+' lb) × the phase multiplier. Step '+step+' shown. Lean steps down 13, 12, 11. Strong climbs 15, 16, 17. Reverse climbs 10, 12, 13.</p>';
+  html+='<p class="note">Every target is your goal weight ('+g+' lb) × the phase multiplier. Step '+step+' shown. Lean steps down 12, 11, 10. Strong climbs 15, 16, 17. Reverse climbs 10, 12, 13.</p>';
   if(k!=null){
     if(rev) html+='<p class="note"><b>You eat about ×'+k+' of your goal weight.</b> That is at or under ×10, reverse territory. Cutting further from here usually stalls and costs muscle. The Reverse phase comes first.</p>';
-    else if(k<15) html+='<p class="note"><b>You eat about ×'+k+' of your goal weight.</b> That is already under maintenance, so your body has room to respond. Lean starts at ×13.</p>';
+    else if(k<15) html+='<p class="note"><b>You eat about ×'+k+' of your goal weight.</b> That is already under maintenance, so your body has room to respond. Lean starts at ×12.</p>';
     else html+='<p class="note"><b>You eat about ×'+k+' of your goal weight.</b> That is at or above maintenance for your goal body.</p>';
   }
   var tb=(h>0&&age>0)?textbookTDEE({sex:sex,weight:cw,height:h,age:age}, LPT.$('act').value):null;
