@@ -394,8 +394,8 @@ a{color:inherit;text-decoration:none}
 <!-- ============ LP COACH ============ (the chat itself is not built yet; this is the room it goes in) -->
 <section id="t-coach" hidden>
   <h1 class="h1">LP Coach</h1>
-  <p class="sub">An AI coach trained on how I teach. Ask it about your food, your training or your week.</p>
-  <div class="card"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not me typing. Need me? Message me in the app.</div></div>
+  <p class="sub">An AI coach trained by Jayme, so you don't have to wait for a response. Ask about your food, your training or your week.</p>
+  <div class="card"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
 </section>
 
 <!-- ============ WELLNESS ============ -->
@@ -409,6 +409,14 @@ a{color:inherit;text-decoration:none}
     <div class="card">
       <a class="row" href="#"><div class="ico">🩸</div><div class="grow"><div class="t">Comprehensive blood panel</div><div class="d">At-home kit or lab draw. Results land in your labs, below.</div></div><span class="pill">Member price</span></a>
       <a class="row" href="#"><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test. Your report shapes your nutrition and training.</div></div><span class="pill">Member price</span></a>
+    </div>
+
+    <div class="sec">Your genetic results</div>
+    <div class="upload" id="upGen">
+      <div class="t">Add your genetic report</div>
+      <div class="d" style="margin-bottom:12px">Download the PDF from your test, then add it here. Jayme reads it first, then your results shape your plan.</div>
+      <a class="btn" href="#" data-up="genetics">Upload my PDF</a>
+      <div class="d" data-upmsg style="margin-top:10px" role="status"></div>
     </div>
 
     <div class="sec">Support</div>
@@ -701,7 +709,19 @@ window.MY_BOOT=function(LIVE){
        ['fruit','🍎','Fruit','1 to 2 pieces',['20 g carbs','about 80 cal','3 to 4 g fiber'],[['Whole fruit','5 oz · 150 g'],['Berries','1 cup · 150 g']]],
        ['veg','🥦','Vegetables','1 fist',['6 g carbs','about 30 cal','2 to 3 g fiber'],[['Raw','3½ oz · 100 g'],['Cooked','2½ oz · 75 g']]]
      ],
-     d:'For when you eat above maintenance to build. Same protein. Half the plate is carbs and fruit to fuel training. Fat stays at the minimum.'}
+     d:'For when you eat above maintenance to build. Same protein. Half the plate is carbs and fruit to fuel training. Fat stays at the minimum.'},
+    /* Lower carb (Jayme, Dec 16). Same calories as Balanced: carbs 40 -> 20 g, fruit 13 -> 10 g, fat 15 -> 26 g. */
+    {n:'Steady',w:'Lower carb',kcal:'about 600 calories a meal',
+     seg:[['veg',150,'VEGGIES','2 fists'],['fruit',45,'FRUIT','small'],['protein',105,'PROTEIN','2 palms'],['carbs',60,'CARBS','½ hand']],
+     fat:'2 thumbs',
+     rows:[
+       ['protein','🍗','Protein','2 palms',['45 g protein','about 200 cal'],[['Cooked','5 oz · 150 g'],['Raw','7 oz · 200 g']]],
+       ['fat','🥑','Fat','2 thumbs',['26 g fat','about 235 cal'],[['Oil or butter','2 tbsp · 26 g'],['Avocado','6 oz · 175 g']]],
+       ['carbs','🍠','Carbs','½ cupped hand',['20 g carbs','about 90 cal'],[['Cooked','2½ oz · 70 g'],['Dry','1 oz · 25 g']]],
+       ['fruit','🍎','Fruit','a small handful',['10 g carbs','about 40 cal','about 2 g fiber'],[['Whole fruit','2½ oz · 75 g'],['Berries','½ cup · 75 g']]],
+       ['veg','🥦','Vegetables','2 fists',['12 g carbs','about 60 cal','about 5 g fiber'],[['Raw','7 oz · 200 g'],['Cooked','5 oz · 150 g']]]
+     ],
+     d:'Fewer carbs, a little more fat, same protein. Fewer carbs at a meal means a smaller rise in blood sugar after you eat. Pick it when you want steadier meals or you are watching your blood sugar. On blood sugar medicine? Talk to your provider before you cut carbs.'}
   ];
   var COLSOFT={protein:'#F3E4E0',fat:'#E1EAF1',carbs:'#F6F0E0',fruit:'#FBEBD9',veg:'#E8F0E3'};
   function plateRows(pl){
@@ -753,14 +773,17 @@ window.MY_BOOT=function(LIVE){
     var meals=T.plateMeals||T.meals||4, pm=(T.pro-(T.shake?30:0)-sn*sPro)/meals, cm=(T.cal-(T.shake?150:0)-sn*sCal)/meals, fp=pm/45;
     var extra=sn?' · plus '+(sn>1?sn+' snacks':'a snack')+' of about '+sCal+' cal and '+sPro+' g protein'+(sn>1?' each':''):'';
     return BASE_PLATES.map(function(pl){
-      var perf=pl.n==='Performance', base=perf?425:375, fo=Math.max(0.5,Math.min(2.5,(cm-pm*4.44-30)/base));
+      var perf=pl.n==='Performance', low=pl.n==='Steady', vegK=low?60:30;
+      /* Steady is sized off the same budget as Balanced, so switching plates never changes the day's calories. */
+      var fo=Math.max(0.5,Math.min(2.5,(cm-pm*4.44-30)/(perf?425:375)));
       var fatG=(perf?10:15)*fo, carbG=(perf?55:40)*fo, fruitC=(perf?20:13)*fo, fruitG=(perf?150:100)*fo;
+      if(low){ carbG=20*fo; fruitC=10*fo; fruitG=75*fo; fatG=(375*fo-30-carbG*4.6-fruitC*4.2)/9; }
       var oil=fatG/14>=0.9?frac(fatG/14,0.5)+' tbsp':Math.max(1,Math.round(fatG/4.7))+' tsp';
-      var kP=r5(pm*4.44), kF=r5(fatG*9), kC=r5(carbG*4.6), kFr=r5(fruitC*4.2), tot=kP+kF+kC+kFr+30;
+      var kP=r5(pm*4.44), kF=r5(fatG*9), kC=r5(carbG*4.6), kFr=r5(fruitC*4.2), tot=kP+kF+kC+kFr+vegK;
       var rows=[
         ['protein','🍗','Protein',pl.rows[0][3],[Math.round(pm)+' g protein','about '+kP+' cal'],[['Cooked',wt(150*fp)],['Raw',wt(200*fp)]]],
-        ['fat','🥑','Fat',pl.rows[1][3],[Math.round(fatG)+' g fat','about '+kF+' cal'],[['Oil or butter',oil+' · '+Math.round(fatG)+' g'],['Avocado',wt((perf?70:100)*fo)]]],
-        ['carbs','🍠','Carbs',pl.rows[2][3],[Math.round(carbG)+' g carbs','about '+kC+' cal'],[['Cooked',wt((perf?200:145)*fo)],['Dry',wt((perf?70:50)*fo)]]],
+        ['fat','🥑','Fat',pl.rows[1][3],[Math.round(fatG)+' g fat','about '+kF+' cal'],[['Oil or butter',oil+' · '+Math.round(fatG)+' g'],['Avocado',wt(low?fatG*6.67:(perf?70:100)*fo)]]],
+        ['carbs','🍠','Carbs',pl.rows[2][3],[Math.round(carbG)+' g carbs','about '+kC+' cal'],[['Cooked',wt((perf?200:low?72:145)*fo)],['Dry',wt((perf?70:low?25:50)*fo)]]],
         ['fruit','🍎','Fruit',pl.rows[3][3],[Math.round(fruitC)+' g carbs','about '+kFr+' cal',pl.rows[3][4][2]],[['Whole fruit',wt(fruitG)],['Berries',frac(fruitG/135,0.25)+' cup · '+r5(fruitG)+' g']]],
         pl.rows[4]
       ];
@@ -828,11 +851,14 @@ window.MY_BOOT=function(LIVE){
   function curFreq(){ var T=myT(); return (T.plateMeals||T.meals)+(T.shake?' + shake':''); }
   function setFreq(f){ var T=myT(), x=MEAL_FREQUENCY[f]; if(!x) return; T.plateMeals=x.meals; T.meals=x.meals; T.shake=x.shake;
     PLATES=sized(T); drawPlates(); drawFreq(); drawFoods(); if(LIVE&&LIVE.T){ setSnack(sk); } }
-  function drawFreq(){ $('#frqC').innerHTML=FREQUENCY_ORDER.map(function(f){return '<button type="button" data-f="'+f+'"'+(f===curFreq()?' class="on"':'')+'>'+f+'</button>'}).join(''); }
+  /* Basic version keeps it to two choices (Jayme, Dec 16). Everyone else keeps all four. */
+  var FREQS=((LIVE?LIVE.plan:plan)==='lite')?['2 + shake','3']:FREQUENCY_ORDER;
+  function drawFreq(){ $('#frqC').innerHTML=FREQS.map(function(f){return '<button type="button" data-f="'+f+'"'+(f===curFreq()?' class="on"':'')+'>'+f+'</button>'}).join(''); }
   if(typeof MEAL_FREQUENCY!=='undefined' && !(LIVE&&!LIVE.T)){
     $('#frq').hidden=false;
     $('#frqC').addEventListener('click',function(e){ var b=e.target.closest('[data-f]'); if(!b) return; setFreq(b.dataset.f); if(LIVE&&LIVE.saveFreq) LIVE.saveFreq(b.dataset.f); });
-    if(LIVE&&LIVE.freq) setFreq(LIVE.freq); else if(!LIVE) setFreq('4'); else drawFreq();
+    var f0=(LIVE&&LIVE.freq)||(LIVE?curFreq():'3'); if(FREQS.indexOf(f0)<0) f0=(LIVE&&!LIVE.freq&&FREQS.length>2)?'':'3';
+    if(f0) setFreq(f0); else drawFreq();
   }
   drawFoods();
 
@@ -847,6 +873,22 @@ window.MY_BOOT=function(LIVE){
 
   /* ---------- tabs ---------- */
   function onboardingDone(){ return !!ck._done || q.get('onboarding')==='done'; }
+  /* ---------- results upload (PDF only) ----------
+     Goes to the private client-uploads bucket under <client_id>/<kind>/. Only the member and staff can open it. */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-up]'); if(!b) return; e.preventDefault();
+    if(b.closest('.ro')) return;   /* look-only plans get the sheet instead */
+    var msg=b.parentNode.querySelector('[data-upmsg]'), inp=document.createElement('input'); inp.type='file'; inp.accept='application/pdf,.pdf';
+    inp.onchange=function(){ var f=inp.files[0]; if(!f) return;
+      if(!/\.pdf$/i.test(f.name)){ msg.textContent='That is not a PDF. Download the PDF of your report and try again.'; return; }
+      if(f.size>20*1024*1024){ msg.textContent='That file is over 20 MB. Send it to Jayme in the app instead.'; return; }
+      if(!LIVE||!LIVE.upload){ msg.textContent='Preview only. Nothing was uploaded.'; return; }
+      msg.textContent='Uploading...';
+      LIVE.upload(b.dataset.up,f).then(function(x){ msg.textContent=(x&&x.error)?'That did not go through. Try again, or message Jayme in the app.':'Got it. Jayme will read it first, then go over it with you.'; },
+        function(){ msg.textContent='That did not go through. Try again, or message Jayme in the app.'; });
+    };
+    inp.click();
+  });
   function show(t){
     if(t!=='start' && $('#ckDone')) $('#ckDone').remove();
     if(t==='start' && onboardingDone() && !$('#ckDone')) t='nutrition';
@@ -923,7 +965,7 @@ window.MY_BOOT=function(LIVE){
     /* her real labs: one row per marker per draw (lab_results), newest value + trend + history */
     if(LIVE.labs && LIVE.labs.length) renderLiveLabs(LIVE.labs, LIVE.markers||{});
     /* links that aren't live yet don't pretend to be */
-    if(has(2)) $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
+    if(has(2)) $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.dataset.up) return; if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
     if(window.console) console.log('LP dashboard: live', {plan:plan, nut:nut, targets:T, archetype:LIVE.archetype&&LIVE.archetype.name});
   }
   apply();
@@ -971,6 +1013,7 @@ window.MY_BOOT=function(LIVE){
       window.MY_BOOT({plan:plan, nut:mb?'system':'starter', T:T0, Tsrc:Tsrc, client:access.client||{},
         labs:labs||[], markers:markers||{}, archetype:meta.archetype||null,
         ck:meta.onboarding||{}, saveCk:function(ck){ sb.auth.updateUser({data:{onboarding:ck}}); },
+        upload:function(kind,f){ return sb.storage.from('client-uploads').upload((access.client||{}).id+'/'+kind+'/'+Date.now()+'.pdf', f, {contentType:'application/pdf',upsert:false}); },
         freq:meta.mealFreq||null, saveFreq:function(f){ sb.auth.updateUser({data:{mealFreq:f}}); },
         snack:meta.snack||null, saveSnack:function(k){ sb.auth.updateUser({data:{snack:k}}); }, signOut:LPAuth.signOut});
     }); }
