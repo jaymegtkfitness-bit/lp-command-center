@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Legacy Performance Dashboard</title>
+<title>Legacy Nutrition</title>
+<!-- Opens full screen from a phone's home screen, with its own name and icon. -->
+<link rel="manifest" href="../nutrition-app.webmanifest">
+<meta name="theme-color" content="#F6F8F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LP Nutrition">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <!--
@@ -37,8 +44,9 @@ a{color:inherit;text-decoration:none}
 .who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--body)}
 .tier{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:var(--olive-soft);color:var(--olive)}
 .tier.std{background:#EFEFEC;color:var(--muted)}
-.tabs{display:flex;gap:4px;margin-top:12px}
-.tab{flex:1;appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:10px 0 12px;border-bottom:2.5px solid transparent;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;white-space:nowrap;appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:10px 0 12px;border-bottom:2.5px solid transparent;cursor:pointer}
 .tab.on{color:var(--ink);border-bottom-color:var(--olive)}
 
 /* page titles */
@@ -165,6 +173,15 @@ a{color:inherit;text-decoration:none}
 /* Legacy Nutrition System card */
 .nscard{display:block;margin-top:14px;background:var(--gold-soft);border:2px solid var(--gold);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(193,173,114,.25)}
 .nslabel{display:inline-block;font-size:15px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#1C1C1C;background:var(--gold);padding:6px 12px;border-radius:8px;margin-bottom:12px}
+.pflrow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.pflrow b{font-weight:700} .pflrow span{color:var(--body);text-align:right;font-weight:700} .pflrow small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.pflt{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-tx);margin:16px 0 6px}
+.pflmore{display:inline-block;margin-top:14px;font-size:13.5px;font-weight:800;color:var(--olive)}
+.lk .ico,.lk .grow{opacity:.6}
+.ro .upload .btn{opacity:.45}
+.up .btn{margin-top:14px} .up .d{margin-top:6px}
+.pcard.match{border:2px solid var(--gold)}
+.gm{display:inline-block;background:var(--gold-soft);color:var(--gold-tx);font-size:12px;font-weight:800;border-radius:999px;padding:5px 12px;margin-bottom:10px}
 /* locked step sheet */
 .sheetbg{position:fixed;inset:0;background:rgba(28,28,28,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheetbg[hidden]{display:none}
@@ -198,7 +215,7 @@ a{color:inherit;text-decoration:none}
 @media (max-width:640px){
   .hero-top .brand img{height:42px}
   .hello-hi{font-size:32px}
-  .tab{font-size:15.5px}
+  .tab{font-size:13.5px}
   .h1{font-size:29px}
   .sub{font-size:15.5px}
   .sec{font-size:13px}
@@ -233,6 +250,17 @@ a{color:inherit;text-decoration:none}
 .mbopen .mbt{display:block;font-size:16px;font-weight:900;color:var(--olive)}
 .mbopen .mbd{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .mbopen .mba{font-size:26px;font-weight:400;color:var(--olive)}
+
+/* bottom menu, like an app */
+.top{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:8;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.top .top-in{padding:0 6px}
+.top .tabs{gap:0;overflow:visible}
+.top .tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:10.5px;border:0}
+.top .tab[hidden]{display:none}
+.top .tab.on{color:var(--olive)}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.demo{bottom:calc(74px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -241,7 +269,7 @@ a{color:inherit;text-decoration:none}
   <div class="top-in">
     <div class="brand">
       <img src="../logo.png" alt="Legacy Performance">
-      <div class="who"><span class="tier" id="tierChip">Wellness</span></div>
+      <div class="who"><span class="tier" id="tierChip">Member</span></div>
     </div>
     <!-- Greeting (Jayme Dec 10): framed like the Everfit home screen. -->
     <div class="hello"><div class="hello-date" id="helloDate"></div><div class="hello-hi" id="helloHi">Welcome, <span id="whoName">Jayme</span></div></div>
@@ -251,10 +279,11 @@ a{color:inherit;text-decoration:none}
 <header class="top">
   <div class="top-in">
     <nav class="tabs" role="tablist">
-      <button class="tab on" data-tab="start">Onboarding</button>
-      <button class="tab" data-tab="nutrition">Nutrition</button>
-      <button class="tab" data-tab="wellness">Wellness</button>
-      <button class="tab" data-tab="labs">Labs</button>
+      <button class="tab on" data-tab="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10"/></svg><span>Start</span></button>
+      <button class="tab" data-tab="nutrition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 1-3 4-3 7 0 2 1 3 3 3v8"/></svg><span>Nutrition</span></button>
+      <button class="tab" data-tab="meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg><span>Meals</span></button>
+      <button class="tab" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>LP Coach</span></button>
+      <button class="tab" data-tab="wellness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Wellness</span></button>
     </nav>
   </div>
 </header>
@@ -283,7 +312,7 @@ a{color:inherit;text-decoration:none}
       <div class="step"><span class="dot">2</span>I review it and build your system</div>
       <div class="step"><span class="dot">3</span>Your system shows up right here</div>
     </div>
-    <div class="card"><a class="row" href="#" data-go="labs"><div class="ico">🩸</div><div class="grow"><div class="t">While you wait: add your labs</div><div class="d">Upload your latest blood work so it's ready when we talk.</div></div><div class="chev">›</div></a></div>
+    <div class="card" id="workLabs"><a class="row" href="#" data-go="labs"><div class="ico">🩸</div><div class="grow"><div class="t">While you wait: add your labs</div><div class="d">Upload your latest blood work so it's ready when we talk.</div></div><div class="chev">›</div></a></div>
   </div>
 
   <div id="nutStarter" hidden>
@@ -296,12 +325,21 @@ a{color:inherit;text-decoration:none}
       <div class="stat"><div class="k">Water</div><div class="v">100<small>oz</small></div></div>
     </div>
     <div id="plate">
-      <div class="sec">Build every plate like this</div>
+      <div class="sec">The 5-ingredient meal</div>
+      <div class="snk" style="margin:0 0 14px" id="frq" hidden><div class="snk-t">Meals a day</div><div class="snk-c" id="frqC"></div></div>
       <div class="plates" id="plates"></div>
       <div class="pdots" id="pdots"></div>
       <div class="snk" id="snk" hidden><div class="snk-t">Your snacks</div><div class="snk-c" id="snkC"></div><div class="snk-d" id="snkD"></div></div>
     </div>
-    <div class="card" style="margin-top:14px"><a class="row" href="../power-food-list/"><div class="ico">🥗</div><div class="grow"><div class="t">The Power Food List</div><div class="d">The best foods to build every meal from.</div></div><div class="chev">›</div></a></div>
+    <div id="pfl">
+      <div class="sec">Your Power Food List</div>
+      <div class="card">
+        <div class="d" id="pflD" style="margin:0 0 10px"></div>
+        <div class="snk-c" id="pflC"></div>
+        <div id="pflL"></div>
+        <a class="pflmore" href="../power-food-list/">How the tiers work ›</a>
+      </div>
+    </div>
     <a class="nscard" id="nsCard" href="#" data-ns>
       <div class="nslabel">Legacy Nutrition System</div>
       <div class="t" style="font-size:18px">Want every meal built for you?</div>
@@ -334,18 +372,6 @@ a{color:inherit;text-decoration:none}
       <div class="stat"><div class="k">Water</div><div class="v">100<small>oz</small></div></div>
     </div>
 
-    <div class="sec">Your meals</div>
-    <div class="card">
-      <div class="row meal"><div class="ico">🍳</div><div class="grow"><div class="t">Breakfast</div><div class="d">3 options · about 600 cal</div></div><div class="chev">›</div></div>
-      <div class="opts"><div class="opt"><b>Egg + turkey sausage scramble</b>, berries</div><div class="opt"><b>Greek yogurt bowl</b>, granola, banana</div><div class="opt"><b>Protein shake</b> + oats</div></div>
-      <div class="row meal"><div class="ico">🥗</div><div class="grow"><div class="t">Lunch</div><div class="d">3 options · about 700 cal</div></div><div class="chev">›</div></div>
-      <div class="opts"><div class="opt"><b>Chicken rice bowl</b>, peppers, salsa</div><div class="opt"><b>Turkey wrap</b>, side salad</div><div class="opt"><b>Eating out:</b> Chipotle double-chicken bowl</div></div>
-      <div class="row meal"><div class="ico">🍽️</div><div class="grow"><div class="t">Dinner</div><div class="d">3 options · about 750 cal</div></div><div class="chev">›</div></div>
-      <div class="opts"><div class="opt"><b>Salmon</b>, potatoes, green beans</div><div class="opt"><b>Lean beef tacos</b>, slaw</div><div class="opt"><b>Sheet-pan chicken</b> + veggies</div></div>
-      <div class="row meal"><div class="ico">🍎</div><div class="grow"><div class="t">Snacks</div><div class="d">Fill the gap · about 350 cal</div></div><div class="chev">›</div></div>
-      <div class="opts"><div class="opt"><b>Protein shake</b></div><div class="opt"><b>Cottage cheese</b> + fruit</div><div class="opt"><b>Jerky</b> + an apple</div></div>
-    </div>
-
     <div class="sec">Tools</div>
     <div class="card">
       <a class="row" href="#"><div class="ico">🧮</div><div class="grow"><div class="t">Open the full system</div><div class="d">Swap foods, build a day, see every option</div></div><div class="chev">›</div></a>
@@ -366,9 +392,100 @@ a{color:inherit;text-decoration:none}
       <div class="price">Already bought a meal plan? Your answers carry over. No new forms.</div>
     </div>
   </div>
+
 </section>
 
-<!-- ============ LABS ============ -->
+<!-- ============ MEALS ============ (Jayme, Dec 16) One list, same order for everyone. Open with the nutrition
+     system, visible but locked without it. -->
+<section id="t-meals" hidden>
+  <h1 class="h1">Meals</h1>
+  <p class="sub" id="mealsSub"></p>
+  <div id="mealsToday">
+    <div class="sec">Today's meals</div>
+    <div class="card">
+      <div class="row meal"><div class="ico">🍳</div><div class="grow"><div class="t">Breakfast</div><div class="d">3 options · about 600 cal</div></div><div class="chev">›</div></div>
+      <div class="opts"><div class="opt"><b>Egg + turkey sausage scramble</b>, berries</div><div class="opt"><b>Greek yogurt bowl</b>, granola, banana</div><div class="opt"><b>Protein shake</b> + oats</div></div>
+      <div class="row meal"><div class="ico">🥗</div><div class="grow"><div class="t">Lunch</div><div class="d">3 options · about 700 cal</div></div><div class="chev">›</div></div>
+      <div class="opts"><div class="opt"><b>Chicken rice bowl</b>, peppers, salsa</div><div class="opt"><b>Turkey wrap</b>, side salad</div><div class="opt"><b>Eating out:</b> Chipotle double-chicken bowl</div></div>
+      <div class="row meal"><div class="ico">🍽️</div><div class="grow"><div class="t">Dinner</div><div class="d">3 options · about 750 cal</div></div><div class="chev">›</div></div>
+      <div class="opts"><div class="opt"><b>Salmon</b>, potatoes, green beans</div><div class="opt"><b>Lean beef tacos</b>, slaw</div><div class="opt"><b>Sheet-pan chicken</b> + veggies</div></div>
+      <div class="row meal"><div class="ico">🍎</div><div class="grow"><div class="t">Snacks</div><div class="d">Fill the gap · about 350 cal</div></div><div class="chev">›</div></div>
+      <div class="opts"><div class="opt"><b>Protein shake</b></div><div class="opt"><b>Cottage cheese</b> + fruit</div><div class="opt"><b>Jerky</b> + an apple</div></div>
+    </div>
+
+  </div>
+  <div class="sec">Build</div>
+  <div class="card" id="mealsBuild"></div>
+  <div id="mealsShop"></div>
+  <div class="sec" id="mealsFreeT">Open to everyone</div>
+  <div class="card"><a class="row" href="../power-food-list/"><div class="ico">🥦</div><div class="grow"><div class="t">Power Food List</div><div class="d">The foods that do the heavy lifting</div></div><div class="chev">›</div></a></div>
+</section>
+
+<!-- ============ LP COACH ============ (the chat itself is not built yet; this is the room it goes in) -->
+<section id="t-coach" hidden>
+  <h1 class="h1">LP Coach</h1>
+  <p class="sub">An AI coach trained by Jayme, so you don't have to wait for a response. Ask about your food, your training or your week.</p>
+  <div class="card" id="coachLocked" hidden><div class="t">🔒 Comes with the membership</div><div class="d" style="margin-top:6px">The LP Coach is part of the Legacy Performance membership, $39 a month. Want in? Message Jayme.</div></div>
+  <div class="card" id="coachOpen"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
+</section>
+
+<!-- ============ BUILT 4 MORE ============ (Jayme, Dec 16: replaces Wellness. One membership, one-time upgrades.)
+     No prices here on purpose: the page holds the live price, so it can't go stale in two places. -->
+<section id="t-b4m" hidden>
+  <h1 class="h1">Built 4 More</h1>
+  <p class="sub">One-time upgrades, for when you want more.</p>
+
+  <div class="card up">
+    <div class="t">Built 4 More</div>
+    <div class="d">A 12-week program. Short lessons, about 5 to 15 minutes, that solve the problems you actually face with food.</div>
+    <a class="btn" href="https://legacyperformance.co/built-4-more" target="_blank" rel="noopener">See Built 4 More</a>
+    <a class="pflmore" href="https://www.skool.com/legacy-performance/classroom/989d5271" target="_blank" rel="noopener">Already in? Open your lessons ›</a>
+  </div>
+
+  <div class="card up" id="upNS">
+    <div class="t">The Nutrition System</div>
+    <div class="d">Your meals built from the foods you eat and sized to your numbers. Opens the meal plan generator, the meal builder and overnight oats.</div>
+    <a class="btn ghost" href="#" data-nslock="system">Ask about the Nutrition System</a>
+  </div>
+
+  <div class="card up" id="upBoth" style="background:var(--gold-soft);border-color:#ece2c3">
+    <div class="pill gold">Both together</div>
+    <div class="t" style="margin-top:10px">The Done For You Legacy Install</div>
+    <div class="d" style="color:var(--body)">Built 4 More and your own Nutrition System, plus one month of one-to-one with Jayme to set it all up.</div>
+    <a class="btn" href="https://legacyperformance.co/built-4-more" target="_blank" rel="noopener">See how both work</a>
+  </div>
+</section>
+
+<!-- ============ WELLNESS ============ (labs, genetics, testing: an area, not a paid tier) -->
+<section id="t-wellness" hidden>
+  <h1 class="h1">Wellness</h1>
+  <p class="sub">Your labs, your genetic report and testing.</p>
+  <div class="card" id="moreLabs" hidden><a class="row" href="#" data-go="labs"><div class="ico">🩸</div><div class="grow"><div class="t">Your labs</div><div class="d">Every draw in one place.</div></div><div class="chev">›</div></a></div>
+  <div id="genBox">
+    <div class="sec">Your genetic report</div>
+    <div class="upload" id="upGen">
+      <div class="t">Add your genetic report</div>
+      <div class="d" style="margin-bottom:12px">Download the PDF from your test, then add it here. Jayme reads it first. Then your 3 plates become 5, with your match marked.</div>
+      <a class="btn" href="#" data-up="genetics">Upload my PDF</a>
+      <div class="d" data-upmsg style="margin-top:10px" role="status"></div>
+      <a class="pflmore" id="genAsk" href="#" data-gentest>Don't have a test yet? ›</a>
+    </div>
+  </div>
+
+  <!-- Jayme, Dec 16: every $39 member can get these. No separate wellness tier. -->
+  <div id="supBox">
+    <div class="sec">Testing and support</div>
+    <div class="card">
+      <div class="row"><div class="ico">🩸</div><div class="grow"><div class="t">Blood work</div><div class="d">An at-home kit or a lab draw.</div></div></div>
+      <div class="row"><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test that shapes your plates.</div></div></div>
+      <div class="row"><div class="ico">⚕️</div><div class="grow"><div class="t">Provider-guided support</div><div class="d">Starts with a licensed provider, who decides what's right for you.</div></div></div>
+      <div class="d" style="margin-top:12px">Open to every member and paid for separately. Want one? Message Jayme in the app.</div>
+    </div>
+    <p class="fine">Eligibility, prescriptions and dosing are decided only by the licensed provider group. Results vary.</p>
+  </div>
+</section>
+
+<!-- ============ LABS ============ (own tab, only for plans that already include labs) -->
 <section id="t-labs" hidden>
   <div id="labsOpen">
     <h1 class="h1">Your labs</h1>
@@ -385,37 +502,9 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="card" id="markerList" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0"></div>
 
-    <p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. The ranges are your lab's own. Your provider reads your labs and makes every medical decision.</p>
+    <p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. The ranges are your lab's own. Take any medical questions about your labs to your doctor.</p>
   </div>
   <div id="labsLocked" hidden></div>
-</section>
-
-<!-- ============ WELLNESS ============ -->
-<section id="t-wellness" hidden>
-  <div id="wellOpen">
-    <h1 class="h1">Wellness</h1>
-    <p class="sub">Testing and support at member pricing, plus a direct line to book a consult.</p>
-
-    <div class="sec">Testing</div>
-    <div class="card">
-      <a class="row" href="#"><div class="ico">🩸</div><div class="grow"><div class="t">Comprehensive blood panel</div><div class="d">At-home kit or lab draw. Results land in your Labs tab.</div></div><span class="pill">Member price</span></a>
-      <a class="row" href="#"><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test. Your report shapes your nutrition and training.</div></div><span class="pill">Member price</span></a>
-    </div>
-
-    <div class="sec">Support</div>
-    <div class="card">
-      <a class="row" href="#"><div class="ico">💊</div><div class="grow"><div class="t">Supplements</div><div class="d">The foundational stack, at member pricing.</div></div><div class="chev">›</div></a>
-      <a class="row" href="#"><div class="ico">⚕️</div><div class="grow"><div class="t">Provider-guided protocols</div><div class="d">Start with a licensed provider consult. Your provider decides what's right for you.</div></div><span class="pill">Member price</span></a>
-    </div>
-
-    <div class="card" style="background:var(--gold-soft);border-color:#ece2c3">
-      <div class="t">Turn your results into a plan</div>
-      <div class="d" style="margin:6px 0 14px;color:var(--body)">Information is one step. What separates people who get results is how they apply it. I'll read your labs with you and build the plan.</div>
-      <a class="btn" href="#">Book a consult</a>
-    </div>
-    <p class="fine">Eligibility, prescriptions and dosing are decided only by the licensed provider group. Every client is unique, and results vary.</p>
-  </div>
-  <div id="wellLocked" hidden></div>
 </section>
 
 </main>
@@ -427,6 +516,7 @@ a{color:inherit;text-decoration:none}
   <div class="row2"><span style="padding:6px 4px;color:#999">Nutrition:</span><button data-n="starter">Starter</button><button data-n="works">In the works</button><button data-n="system">System built</button></div>
 </div>
 
+<script src="../nutrition-engine.js"></script>
 <script>
 /* LIVE = null in ?demo=1 preview; otherwise the signed-in member (see the boot script at the bottom). */
 window.MY_BOOT=function(LIVE){
@@ -502,23 +592,16 @@ window.MY_BOOT=function(LIVE){
           +'<div class="mx"><b>History</b><div class="do">'+m.hist.slice().reverse().map(function(h){return '<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span>'+fmtD(h.drawn_on)+'</span><b>'+(h.value!=null?esc(h.value)+' '+esc(h.unit||''):esc(h.value_text))+'</b></div>'}).join('')+'</div></div></div>';
       }).join('<div style="border-top:1px solid var(--line);margin:12px 0"></div>')+'</div>';
     });
-    html+='<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. "In range" and "above" or "below" are your lab\'s own flags. Your provider reads your labs and makes every medical decision.</p>';
+    html+='<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. "In range" and "above" or "below" are your lab\'s own flags. Take any medical questions about your labs to your doctor.</p>';
     $('#labsOpen').innerHTML=html;
     $$('#labsOpen .marker').forEach(function(el){el.addEventListener('click',function(){el.classList.toggle('open')})});
   }
-
-  /* ---------- upgrade card (Standard) ---------- */
-  var UPG='<div class="card lock"><div class="big">🔒</div><div class="t">Part of Legacy Performance Wellness</div>'
-    +'<div class="d">Your labs, your trends, and what to do about them, in one place.</div>'
-    +'<ul><li>Upload every lab and see your trend lines</li><li>What each number means, and what to do next</li><li>Blood work, genetics and supplements at member pricing</li><li>Book a consult with me</li><li>Your food portions mapped to your goal</li></ul>'
-    +'<a class="btn" href="#">Upgrade to Wellness</a><div class="price">$97 a month</div></div>';
-  $('#labsLocked').innerHTML=UPG; $('#wellLocked').innerHTML=UPG;
 
   /* ---------- plan + nutrition state ----------
      PLAN (what they bought; from the Roster Tier column, set by the GHL purchase tag):
        nutrition = bought the Legacy Nutrition System outright (no membership)
        lite      = Join Legacy Performance, Standard ($39.99)
-       wellness  = Legacy Performance Wellness ($97)
+       wellness  = the old $97 membership. Not sold any more; members who have it keep their labs
        coaching  = Legacy Performance Coaching (1:1)
      NUT (nutrition tab state):
        starter = starting numbers + plates (no custom system)
@@ -528,7 +611,7 @@ window.MY_BOOT=function(LIVE){
   var CALL_URL = 'https://legacyperformance.co/onboarding-call';   /* GHL onboarding call; TODO embed the calendar widget */
   var AGREEMENT_URL = '';  /* TODO: GHL Documents & Contracts link, one per plan */
   var RANK={nutrition:0,lite:1,wellness:2,coaching:3};
-  var PLAN_NAME={nutrition:'Nutrition System',lite:'Lite',wellness:'Wellness',coaching:'Coaching'};
+  var PLAN_NAME={nutrition:'Nutrition System',lite:'Member',wellness:'Member',coaching:'Coaching'};
   var q=new URLSearchParams(location.search);
   var legacy=q.get('tier');  /* old ?tier= links still work */
   var plan=q.get('plan')||(legacy==='lite'?'lite':'wellness');
@@ -537,16 +620,31 @@ window.MY_BOOT=function(LIVE){
   function has(n){return RANK[plan]>=n}
   if(LIVE){ plan=LIVE.plan; nut=LIVE.nut; }
 
+  function renderMealsTab(){
+    var open=(nut==='system' || (nut==='starter' && plan!=='lite')), NS='../nutrition-system/';
+    var row=function(ic,t,d,href,key){ return '<a class="row'+(open?'':' lk')+'" href="'+(open?href:'#')+'"'+(open?'':' data-nslock="'+key+'"')+'><div class="ico">'+ic+'</div><div class="grow"><div class="t">'+t+'</div><div class="d">'+d+'</div></div><span class="chev">'+(open?'›':'🔒')+'</span></a>'; };
+    $('#mealsSub').textContent= open ? 'Your week, your tools and your grocery list.'
+      : nut==='works' ? 'Jayme is building your system. These open when it is ready.'
+      : 'These come with the Legacy Nutrition System. Your starting plates are on the Nutrition tab.';
+    $('#mealsToday').hidden=!open;
+    $('#mealsShop').innerHTML= open ? '<div class="sec">Shop</div><div class="card">'+row('🛒','Grocery list','Everything your week needs, in one list.',NS+'?v=groceries','plan')+'</div>' : '';
+    $('#mealsBuild').innerHTML=row('📅','Meal plan generator','Your meals for the week, built from foods you eat.',NS+'?v=meals','plan')
+      +row('🍽️','Meal builder','Pick your foods. It sizes the meal for you.',NS+'?build=bowl','builder')
+      +row('🥣','Overnight oats','A jar built to your numbers.',NS+'?build=oats','oats');
+  }
   function apply(){
     var well=has(2);
     $('#nutOpen').hidden=(nut!=='system');
-    $('#nutWorks').hidden=(nut!=='works');
+    $('#nutWorks').hidden=(nut!=='works'); $('#workLabs').hidden=!has(2);
     $('#nutStarter').hidden=(nut!=='starter');
     $('#nutLocked').hidden=true;
     $('#plates').classList.toggle('lite',!well);
     $('#nsCard').hidden=(nut==='system');
-    $('#labsOpen').hidden=!well; $('#labsLocked').hidden=well;
-    $('#wellOpen').hidden=!well; $('#wellLocked').hidden=well;
+    $('#moreLabs').hidden=!well;
+    $('#genBox').classList.toggle('ro',!(genOwned||well)); $('#genAsk').hidden=genOwned; $('#supBox').hidden=!has(1);
+    $('#upNS').hidden=(nut==='system'); $('#upBoth').hidden=(nut==='system');
+    $('#coachOpen').hidden=!has(1); $('#coachLocked').hidden=has(1);
+    renderMealsTab();
     var chip=$('#tierChip'); chip.textContent=PLAN_NAME[plan]; chip.className='tier'+(well?'':' std');
     $$('#demo [data-p]').forEach(function(b){b.classList.toggle('on',b.dataset.p===plan)});
     $$('#demo [data-n]').forEach(function(b){b.classList.toggle('on',b.dataset.n===nut)});
@@ -563,10 +661,8 @@ window.MY_BOOT=function(LIVE){
   var hasIntake=false; try{ hasIntake=!!localStorage.getItem('lp_nutrition_me_v1'); }catch(e){}
   if(q.get('intake')==='done') hasIntake=true;
   var GATES={
-    1:{name:'Join Legacy Performance',price:'$39.99 a month',
+    1:{name:'Join Legacy Performance',price:'$39 a month',
        pts:['The Legacy Performance app: training, check-ins and messaging','The community program and leaderboards','The resource vault: recipes, guides and tools'],cta:'Join Legacy Performance'},
-    2:{name:'Legacy Performance Wellness',price:'$97 a month',
-       pts:['Upload every lab and see your trend lines','What each number means, and what to do next','Blood work, genetics and supplements at member pricing','Your food portions mapped to your goal'],cta:'Upgrade to Wellness'},
     3:{name:'Legacy Performance Coaching',price:'1:1 with Jayme',
        pts:['Your BMW assessment: Body, Move, Work','I watch how you move and build your training around it','A plan built for you, and adjusted with you every week'],cta:'Apply for coaching'}
   };
@@ -580,10 +676,10 @@ window.MY_BOOT=function(LIVE){
     {k:'intake',ic:'🧮', t:'Build your nutrition system', d:'About 10 minutes. Your answers tell me how to set your numbers.', need:0, href:'../nutrition/?from=my', auto:function(){return hasIntake}},
     {k:'bmw',   ic:'🏋️', t:'Do your BMW assessment', d:'Body, Move, Work. In the app: Vault, then Workouts, then BMW Assessment.', ld:'Body, Move, Work. Tap to see what it is.', need:3},
     {k:'labs',  ic:'🩸', t:'Upload your labs', d:'Your blood work, so we can read the trend.', ld:'See your trend lines and what to do next. Tap to see more.', need:2, go:'labs'}
-  ];
+  ].filter(function(x){return x.k!=='labs'||has(2)});
   function renderChecklist(){
     var done=0, open=0;
-    $('#ckList').innerHTML=STEPS.map(function(st){
+    $('#ckList').innerHTML=STEPS.filter(function(x){return has(2)||x.k!=='labs'}).map(function(st){
       var locked=!has(st.need), isDone=!locked && (ck[st.k] || (st.auto && st.auto()));
       if(!locked) open++;
       if(isDone) done++;
@@ -616,14 +712,27 @@ window.MY_BOOT=function(LIVE){
       +'<div class="pill gold">Part of '+g.name+'</div>'
       +'<div class="t" style="font-size:19px;margin-top:10px">'+(st?st.t:g.name)+'</div>'
       +'<ul>'+g.pts.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'
-      +'<a class="btn" href="#">'+g.cta+'</a><div class="d" style="text-align:center;margin-top:8px">'+g.price+'</div>';
+      +(g.cta?'<a class="btn" href="#">'+g.cta+'</a><div class="d" style="text-align:center;margin-top:8px">'+g.price+'</div>':'<div class="d">Not open yet.</div>');
     $('#sheetBg').hidden=false;
   }
+  function sheet(tag,title,body,extra){
+    $('#sheet').innerHTML='<button class="x" aria-label="Close">×</button><div class="pill gold">'+tag+'</div><div class="t" style="font-size:19px;margin:10px 0 8px">'+title+'</div><div class="d" style="color:var(--body);font-size:14.5px;margin-bottom:14px">'+body+'</div>'+(extra||'');
+    $('#sheetBg').hidden=false;
+  }
+  var NSL={plan:['Meal plan generator','It builds your meals for the week from foods you actually eat, sized to your numbers.'],
+    builder:['Meal builder','Pick your foods and it sizes the meal to your numbers.'],
+    oats:['Overnight oats','Pick your flavors and it builds the jar to your numbers.']};
+  function nsSheet(k){ var x=NSL[k]||['Your custom nutrition system','Every meal built from the foods you eat, your favorite restaurants and your real schedule.'];
+    sheet('Part of the nutrition system',x[0],x[1]+' Want it? Message Jayme in the app.', NS_CHECKOUT?'<a class="btn" href="'+NS_CHECKOUT+'">Get my nutrition system</a>':''); }
+  function genSheet(){ sheet('Genetic test','Find your starting plate','A one-time test. Your 3 plates become 5, your match is marked, and Jayme reads your report first. Any member can add it. Want it? Message Jayme in the app.'); }
   $('#sheetBg').addEventListener('click',function(e){ if(e.target.id==='sheetBg'||e.target.classList.contains('x')) $('#sheetBg').hidden=true; });
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('[data-go]'); if(a){ e.preventDefault(); show(a.dataset.go); return; }
     var g=e.target.closest&&e.target.closest('[data-gate]'); if(g){ e.preventDefault(); openGate(+g.dataset.gate,g.dataset.step); return; }
-    var n=e.target.closest&&e.target.closest('[data-ns]'); if(n && !NS_CHECKOUT){ e.preventDefault(); alert('Preview: the Nutrition System checkout is not built yet.'); }
+    var n=e.target.closest&&e.target.closest('[data-ns],[data-nslock]'); if(n && (n.dataset.nslock || !NS_CHECKOUT)){ e.preventDefault(); nsSheet(n.dataset.nslock); return; }
+    var ro=e.target.closest&&e.target.closest('.ro a'); if(e.target.closest&&e.target.closest('[data-gowell]')){ e.preventDefault(); show('wellness'); $('#upGen').scrollIntoView({block:'center'}); return; }
+    if(e.target.closest&&e.target.closest('[data-gentest]')){ e.preventDefault(); genSheet(); return; }
+    if(ro){ e.preventDefault(); genSheet(); }
   });
   if(NS_CHECKOUT) $('#nsCard').href=NS_CHECKOUT;
 
@@ -657,8 +766,51 @@ window.MY_BOOT=function(LIVE){
        ['fruit','🍎','Fruit','1 to 2 pieces',['20 g carbs','about 80 cal','3 to 4 g fiber'],[['Whole fruit','5 oz · 150 g'],['Berries','1 cup · 150 g']]],
        ['veg','🥦','Vegetables','1 fist',['6 g carbs','about 30 cal','2 to 3 g fiber'],[['Raw','3½ oz · 100 g'],['Cooked','2½ oz · 75 g']]]
      ],
-     d:'For when you eat above maintenance to build. Same protein. Half the plate is carbs and fruit to fuel training. Fat stays at the minimum.'}
+     d:'For when you eat above maintenance to build. Same protein. Half the plate is carbs and fruit to fuel training. Fat stays at the minimum.'},
+    /* Lower carb (Jayme, Dec 16). Same calories as Balanced: carbs 40 -> 20 g, fruit 13 -> 10 g, fat 15 -> 26 g. */
+    {n:'Steady',w:'Lower carb',kcal:'about 600 calories a meal',
+     seg:[['veg',150,'VEGGIES','2 fists'],['fruit',45,'FRUIT','small'],['protein',105,'PROTEIN','2 palms'],['carbs',60,'CARBS','½ hand']],
+     fat:'2 thumbs',
+     rows:[
+       ['protein','🍗','Protein','2 palms',['45 g protein','about 200 cal'],[['Cooked','5 oz · 150 g'],['Raw','7 oz · 200 g']]],
+       ['fat','🥑','Fat','2 thumbs',['26 g fat','about 235 cal'],[['Oil or butter','2 tbsp · 26 g'],['Avocado','6 oz · 175 g']]],
+       ['carbs','🍠','Carbs','½ cupped hand',['20 g carbs','about 90 cal'],[['Cooked','2½ oz · 70 g'],['Dry','1 oz · 25 g']]],
+       ['fruit','🍎','Fruit','a small handful',['10 g carbs','about 40 cal','about 2 g fiber'],[['Whole fruit','2½ oz · 75 g'],['Berries','½ cup · 75 g']]],
+       ['veg','🥦','Vegetables','2 fists',['12 g carbs','about 60 cal','about 5 g fiber'],[['Raw','7 oz · 200 g'],['Cooked','5 oz · 150 g']]]
+     ],
+     d:'Fewer carbs, a little more fat, same protein. Fewer carbs at a meal means a smaller rise in blood sugar after you eat. Pick it when you want steadier meals or you are watching your blood sugar. On blood sugar medicine? Talk to your provider before you cut carbs.'},
+    /* Genetic plates (Jayme, Dec 16): with genetic results in, 3 plates become 5, one per archetype.
+       DRAFT portions. Same calories and protein as Balanced; genetics only moves carbs, fruit and fat. */
+    {n:'Fiber',w:'Most veggies',gen:1,kcal:'about 600 calories a meal',
+     seg:[['veg',150,'VEGGIES','2 fists'],['fruit',60,'FRUIT','1–2'],['protein',90,'PROTEIN','2 palms'],['carbs',60,'CARBS','small']],
+     fat:'1 thumb',
+     rows:[
+       ['protein','🍗','Protein','2 palms',['45 g protein','about 200 cal'],[['Cooked','5 oz · 150 g'],['Raw','7 oz · 200 g']]],
+       ['fat','🥑','Fat','1 thumb',['15 g fat','about 130 cal'],[['Oil or butter','1 tbsp · 15 g'],['Avocado','3½ oz · 100 g']]],
+       ['carbs','🍠','Carbs','1 small cupped hand',['30 g carbs','about 140 cal'],[['Cooked','4 oz · 110 g'],['Dry','1½ oz · 40 g']]],
+       ['fruit','🍎','Fruit','1 to 2 pieces',['18 g carbs','about 75 cal','3 to 4 g fiber'],[['Whole fruit','5 oz · 140 g'],['Berries','1 cup · 140 g']]],
+       ['veg','🥦','Vegetables','2 fists',['12 g carbs','about 60 cal','about 5 g fiber'],[['Raw','7 oz · 200 g'],['Cooked','5 oz · 150 g']]]
+     ],
+     d:'More than half the plate is veggies and fruit. Pick whole carbs like potatoes, oats and beans, and measure your fats.'},
+    {n:'Flex',w:'A bit of both',gen:1,kcal:'about 600 calories a meal',
+     seg:[['veg',90,'VEGGIES','1 fist'],['fruit',90,'FRUIT','1 small piece'],['protein',105,'PROTEIN','2 palms'],['carbs',75,'CARBS','small hand']],
+     fat:'1½ thumbs',
+     rows:[
+       ['protein','🍗','Protein','2 palms',['45 g protein','about 200 cal'],[['Cooked','5 oz · 150 g'],['Raw','7 oz · 200 g']]],
+       ['fat','🥑','Fat','1½ thumbs',['20 g fat','about 180 cal'],[['Oil or butter','1½ tbsp · 20 g'],['Avocado','4½ oz · 135 g']]],
+       ['carbs','🍠','Carbs','1 small cupped hand',['30 g carbs','about 140 cal'],[['Cooked','4 oz · 110 g'],['Dry','1½ oz · 40 g']]],
+       ['fruit','🍎','Fruit','1 small piece',['13 g carbs','about 55 cal','2 to 3 g fiber'],[['Whole fruit','3½ oz · 100 g'],['Berries','¾ cup · 100 g']]],
+       ['veg','🥦','Vegetables','1 fist',['6 g carbs','about 30 cal','2 to 3 g fiber'],[['Raw','3½ oz · 100 g'],['Cooked','2½ oz · 75 g']]]
+     ],
+     d:'Carbs and fat share the work. Good for days when your meals change and you want room to swap.'}
   ];
+  /* archetype key (report-schema.md) to plate. This reads the GENETIC result, never the intake lean. */
+  var GEN_PLATE={balanced:'Balanced',fuelled:'Performance',steady:'Steady',sensitive:'Fiber',high:'Flex'};
+  var genKey=LIVE?(LIVE.genKey||''):(q.get('gen')||''), genOwned=LIVE?!!LIVE.genOwned:!!genKey, genMatch=GEN_PLATE[genKey]||'';
+  function shown(){
+    var l=PLATES.filter(function(p){return genMatch||!p.gen});
+    return genMatch?l.filter(function(p){return p.n===genMatch}).concat(l.filter(function(p){return p.n!==genMatch})):l;
+  }
   var COLSOFT={protein:'#F3E4E0',fat:'#E1EAF1',carbs:'#F6F0E0',fruit:'#FBEBD9',veg:'#E8F0E3'};
   function plateRows(pl){
     return '<div class="prows">'+pl.rows.map(function(r){
@@ -709,18 +861,21 @@ window.MY_BOOT=function(LIVE){
     var meals=T.plateMeals||T.meals||4, pm=(T.pro-(T.shake?30:0)-sn*sPro)/meals, cm=(T.cal-(T.shake?150:0)-sn*sCal)/meals, fp=pm/45;
     var extra=sn?' · plus '+(sn>1?sn+' snacks':'a snack')+' of about '+sCal+' cal and '+sPro+' g protein'+(sn>1?' each':''):'';
     return BASE_PLATES.map(function(pl){
-      var perf=pl.n==='Performance', base=perf?425:375, fo=Math.max(0.5,Math.min(2.5,(cm-pm*4.44-30)/base));
+      var perf=pl.n==='Performance', low={Steady:[20,10,75,60],Fiber:[30,18,140,60],Flex:[30,13,100,30]}[pl.n], vegK=low?low[3]:30;
+      /* Steady is sized off the same budget as Balanced, so switching plates never changes the day's calories. */
+      var fo=Math.max(0.5,Math.min(2.5,(cm-pm*4.44-30)/(perf?425:375)));
       var fatG=(perf?10:15)*fo, carbG=(perf?55:40)*fo, fruitC=(perf?20:13)*fo, fruitG=(perf?150:100)*fo;
+      if(low){ carbG=low[0]*fo; fruitC=low[1]*fo; fruitG=low[2]*fo; fatG=(375*fo-(vegK-30)-carbG*4.6-fruitC*4.2)/9; }
       var oil=fatG/14>=0.9?frac(fatG/14,0.5)+' tbsp':Math.max(1,Math.round(fatG/4.7))+' tsp';
-      var kP=r5(pm*4.44), kF=r5(fatG*9), kC=r5(carbG*4.6), kFr=r5(fruitC*4.2), tot=kP+kF+kC+kFr+30;
+      var kP=r5(pm*4.44), kF=r5(fatG*9), kC=r5(carbG*4.6), kFr=r5(fruitC*4.2), tot=kP+kF+kC+kFr+vegK;
       var rows=[
         ['protein','🍗','Protein',pl.rows[0][3],[Math.round(pm)+' g protein','about '+kP+' cal'],[['Cooked',wt(150*fp)],['Raw',wt(200*fp)]]],
-        ['fat','🥑','Fat',pl.rows[1][3],[Math.round(fatG)+' g fat','about '+kF+' cal'],[['Oil or butter',oil+' · '+Math.round(fatG)+' g'],['Avocado',wt((perf?70:100)*fo)]]],
-        ['carbs','🍠','Carbs',pl.rows[2][3],[Math.round(carbG)+' g carbs','about '+kC+' cal'],[['Cooked',wt((perf?200:145)*fo)],['Dry',wt((perf?70:50)*fo)]]],
+        ['fat','🥑','Fat',pl.rows[1][3],[Math.round(fatG)+' g fat','about '+kF+' cal'],[['Oil or butter',oil+' · '+Math.round(fatG)+' g'],['Avocado',wt(low?fatG*6.67:(perf?70:100)*fo)]]],
+        ['carbs','🍠','Carbs',pl.rows[2][3],[Math.round(carbG)+' g carbs','about '+kC+' cal'],[['Cooked',wt((perf?200:low?low[0]*3.62:145)*fo)],['Dry',wt((perf?70:low?low[0]*1.25:50)*fo)]]],
         ['fruit','🍎','Fruit',pl.rows[3][3],[Math.round(fruitC)+' g carbs','about '+kFr+' cal',pl.rows[3][4][2]],[['Whole fruit',wt(fruitG)],['Berries',frac(fruitG/135,0.25)+' cup · '+r5(fruitG)+' g']]],
         pl.rows[4]
       ];
-      return {n:pl.n,w:pl.w,seg:pl.seg,fat:pl.fat,d:pl.d,rows:rows,kcal:'about '+r5(tot)+' calories a meal'+extra};
+      return {n:pl.n,gen:pl.gen,w:pl.w,seg:pl.seg,fat:pl.fat,d:pl.d,rows:rows,kcal:'about '+r5(tot)+' calories a meal'+extra};
     });
   }
   var BASE_PLATES=PLATES;
@@ -731,7 +886,7 @@ window.MY_BOOT=function(LIVE){
     var setSnack=function(k){
       var o=SNACKS.filter(function(x){return x[0]===k})[0]||SNACKS[2]; sk=o[0];
       LIVE.T.snacks=o[2]; LIVE.T.snackPct=o[3];
-      PLATES=sized(LIVE.T); drawPlates();
+      PLATES=sized(LIVE.T); drawPlates(); if(typeof drawFoods==='function' && pcat) drawFoods();
       $$('#snkC button').forEach(function(b){b.classList.toggle('on',b.dataset.k===sk)});
       $('#snkD').textContent=o[2]?(o[2]>1?'Two snacks':'Your snack')+' of about '+r5(LIVE.T.cal*o[3])+' cal and '+Math.round(LIVE.T.pro*o[3])+' g protein'+(o[2]>1?' each':'')+'. Your plates shrink to make room. A shake and an apple, Greek yogurt, jerky, or cottage cheese and fruit all work.':'No snack. All of your food goes on your plates.';
     };
@@ -740,13 +895,65 @@ window.MY_BOOT=function(LIVE){
     $$('#snkC button').forEach(function(b){b.addEventListener('click',function(){ setSnack(b.dataset.k); if(LIVE.saveSnack) LIVE.saveSnack(sk); })});
   }
   function drawPlates(){
-  $('#plates').innerHTML=PLATES.map(function(pl){
-      return '<div class="pcard"><div class="ph"><span class="pn">'+pl.n+' plate</span><span class="pw">'+pl.w+'</span></div>'+plateSVG(pl)+'<div class="pd">'+pl.d+'</div>'+plateRows(pl)+'</div>';
+  $('#plates').innerHTML=shown().map(function(pl){
+      var hit=pl.n===genMatch;
+      return '<div class="pcard'+(hit?' match':'')+'">'+(hit?'<div class="gm">🧬 Your genetic match</div>':'')
+        +'<div class="ph"><span class="pn">'+pl.n+' plate</span><span class="pw">'+(genMatch&&pl.n==='Balanced'?'Everyday':pl.w)+'</span></div>'
+        +(hit?'<div class="pd" style="color:var(--body)">Your genetic report points here. Start with it, then your check-ins show us if it fits.</div>':'')+plateSVG(pl)+'<div class="pd">'+pl.d+'</div>'+plateRows(pl)+'</div>';
     }).join('')
-    +'<div class="pcard gen"><div class="pn">Higher carb or lower carb?</div><div class="pd" style="color:var(--body)">Some bodies run better on more carbs, some on more fat. Your genetics answer which one is you, so you stop guessing.</div><a class="btn" href="#">See the genetic test</a></div>';
-  $('#pdots').innerHTML=PLATES.concat([0]).map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('');
+    +(genMatch?'':genOwned
+      ?'<div class="pcard gen"><div class="pn">Two more plates are coming</div><div class="pd" style="color:var(--body)">Add your genetic report under Wellness. Once Jayme reads it, your 3 plates become 5 and your match is marked.</div><a class="btn" href="#" data-gowell>Add my report</a></div>'
+      :'<div class="pcard gen"><div class="pn">Want to know where to start?</div><div class="pd" style="color:var(--body)">Take the genetic test and your 3 plates become 5, with the one your report points to marked for you.</div><a class="btn" href="#" data-gentest>See the genetic test</a></div>');
+  $('#pdots').innerHTML=$$('#plates .pcard').map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('');
   }
   if(LIVE && LIVE.T) setSnack(sk); else drawPlates();
+
+  /* ---------- Power Food List, sized to them (Jayme, Dec 16) ----------
+     One portion = that food covering its slot in ONE meal, from the same numbers as the Balanced plate.
+     Foods, tiers and rounding come from nutrition-engine.js. */
+  var CATS=[['protein','Protein'],['carb','Carbs'],['fruit','Fruit'],['fat','Fat'],['veg','Veggies']], pcat='protein', DEMO_T={cal:2405,pro:185,meals:4,plateMeals:4,snacks:0,shake:false};
+  var TN={1:'Tier 1 · build here first',2:'Tier 2 · mind the portion',3:'Tier 3 · save room for these'};
+  function myT(){ return (LIVE&&LIVE.T)||DEMO_T; }
+  function slotG(k){ var r=(PLATES.filter(function(p){return p.n===(genMatch||'Balanced')})[0]).rows.filter(function(x){return x[0]===(k==='carb'?'carbs':k)})[0]; return r?parseFloat(r[4][0]):0; }
+  function drawFoods(){
+    if(typeof FOOD_DB==='undefined' || (LIVE&&!LIVE.T)){ $('#pfl').hidden=true; return; }
+    $('#pflC').innerHTML=CATS.map(function(c){return '<button type="button" data-c="'+c[0]+'"'+(c[0]===pcat?' class="on"':'')+'>'+c[1]+'</button>'}).join('');
+    if(pcat==='veg'){
+      $('#pflD').textContent='Fill at least one fist at every meal. More is fine.';
+      $('#pflL').innerHTML='<div class="pflrow" style="display:block;line-height:1.7">'+FOOD_DB.veg.map(function(v){return v.n||v}).join(', ')+'</div>'; return;
+    }
+    var g=slotG(pcat), fruit=FOOD_DB.fruit.map(function(f){return f.n}), lab={protein:'protein',carb:'carbs',fruit:'carbs from fruit',fat:'fat'}[pcat];
+    $('#pflD').textContent='Pick one for each meal. Every portion here is about '+Math.round(g)+' g of '+lab+', sized to your numbers.';
+    var foods=FOOD_DB[pcat].filter(function(f){return pcat!=='carb'||fruit.indexOf(f.n)<0});
+    $('#pflL').innerHTML=[1,2,3].map(function(t){
+      var l=foods.filter(function(f){return (f.t||1)===t}); if(!l.length) return '';
+      return '<div class="pflt">'+TN[t]+'</div>'+l.map(function(f){
+        var want=unitsFor(f,g), u=Math.min(want,f.max||want), got=displayUnits(f,u)*f.g, short=got<g*0.8;
+        return '<div class="pflrow"><b>'+f.n.charAt(0).toUpperCase()+f.n.slice(1)+'</b><span>'+qtyOnly(f,u)+(short?'<small>covers '+Math.round(got)+' g, add another food</small>':'')+'</span></div>';
+      }).join('');
+    }).join('');
+  }
+  function qtyOnly(f,u){
+    var q=displayUnits(f,u);
+    if(f.u==='oz') return rawCookOK(f.n,f.k) ? fracText(ozRawFromCooked(q))+' oz raw<small>about '+fracText(ozCookedFromRaw(ozRawFromCooked(q)))+' oz cooked</small>' : fracText(Math.round(q*2)/2)+' oz';
+    var gr=f.gpu?'<small>'+Math.round(q*f.gpu)+' g</small>':'';
+    if(f.u==='g') return q+' g';
+    return fracText(q)+(f.u?' '+pluralUnit(f.u,q):(f.desc?' '+f.desc:''))+gr;
+  }
+  $('#pflC').addEventListener('click',function(e){ var b=e.target.closest('[data-c]'); if(b){ pcat=b.dataset.c; drawFoods(); } });
+  function curFreq(){ var T=myT(); return (T.plateMeals||T.meals)+(T.shake?' + shake':''); }
+  function setFreq(f){ var T=myT(), x=MEAL_FREQUENCY[f]; if(!x) return; T.plateMeals=x.meals; T.meals=x.meals; T.shake=x.shake;
+    PLATES=sized(T); drawPlates(); drawFreq(); drawFoods(); if(LIVE&&LIVE.T){ setSnack(sk); } }
+  /* Basic version keeps it to two choices (Jayme, Dec 16). Everyone else keeps all four. */
+  var FREQS=((LIVE?LIVE.plan:plan)==='lite')?['2 + shake','3']:FREQUENCY_ORDER;
+  function drawFreq(){ $('#frqC').innerHTML=FREQS.map(function(f){return '<button type="button" data-f="'+f+'"'+(f===curFreq()?' class="on"':'')+'>'+f+'</button>'}).join(''); }
+  if(typeof MEAL_FREQUENCY!=='undefined' && !(LIVE&&!LIVE.T)){
+    $('#frq').hidden=false;
+    $('#frqC').addEventListener('click',function(e){ var b=e.target.closest('[data-f]'); if(!b) return; setFreq(b.dataset.f); if(LIVE&&LIVE.saveFreq) LIVE.saveFreq(b.dataset.f); });
+    var f0=(LIVE&&LIVE.freq)||(LIVE?curFreq():'3'); if(FREQS.indexOf(f0)<0) f0=(LIVE&&!LIVE.freq&&FREQS.length>2)?'':'3';
+    if(f0) setFreq(f0); else drawFreq();
+  }
+  drawFoods();
 
   function syncPlate(){
     var el=$('#plates'), w=el.firstElementChild.offsetWidth+12, i=Math.round(el.scrollLeft/w);
@@ -759,12 +966,32 @@ window.MY_BOOT=function(LIVE){
 
   /* ---------- tabs ---------- */
   function onboardingDone(){ return !!ck._done || q.get('onboarding')==='done'; }
+  /* ---------- results upload (PDF only) ----------
+     Goes to the private client-uploads bucket under <client_id>/<kind>/. Only the member and staff can open it. */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-up]'); if(!b) return; e.preventDefault();
+    if(b.closest('.ro')) return;   /* look-only plans get the sheet instead */
+    var msg=b.parentNode.querySelector('[data-upmsg]'), inp=document.createElement('input'); inp.type='file'; inp.accept='application/pdf,.pdf';
+    inp.onchange=function(){ var f=inp.files[0]; if(!f) return;
+      if(!/\.pdf$/i.test(f.name)){ msg.textContent='That is not a PDF. Download the PDF of your report and try again.'; return; }
+      if(f.size>20*1024*1024){ msg.textContent='That file is over 20 MB. Send it to Jayme in the app instead.'; return; }
+      if(!LIVE||!LIVE.upload){ msg.textContent='Preview only. Nothing was uploaded.'; return; }
+      msg.textContent='Uploading...';
+      LIVE.upload(b.dataset.up,f).then(function(x){ msg.textContent=(x&&x.error)?'That did not go through. Try again, or message Jayme in the app.':'Got it. Jayme will read it first, then go over it with you.'; },
+        function(){ msg.textContent='That did not go through. Try again, or message Jayme in the app.'; });
+    };
+    inp.click();
+  });
   function show(t){
     if(t!=='start' && $('#ckDone')) $('#ckDone').remove();
     if(t==='start' && onboardingDone() && !$('#ckDone')) t='nutrition';
     var tb=$('.tab[data-tab="start"]'); if(tb) tb.hidden=onboardingDone() && !$('#ckDone');
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
-    ['start','nutrition','labs','wellness'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
+    if(t==='more') t='wellness';            /* old links and app buttons */
+    if(t==='labs' && !has(2)) t='nutrition';
+    if(['start','nutrition','meals','coach','b4m','wellness','labs'].indexOf(t)<0) t='nutrition';
+    $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===(t==='labs'?'wellness':t==='b4m'?'nutrition':t))});
+    ['start','nutrition','meals','coach','b4m','wellness','labs'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
     window.scrollTo(0,0);
   }
   $$('.tab').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab)})});
@@ -793,7 +1020,7 @@ window.MY_BOOT=function(LIVE){
     }
     /* the built view: drop the sample phase + sample meals, keep the Meal Builder */
     var ph=$('#nutOpen .phase'); if(c.phase){ ph.querySelector('.pt').textContent=c.phase; ph.querySelector('.pd').textContent='Your current phase. Your check-ins decide the next move.'; var b=ph.querySelector('.bar'); if(b) b.remove(); } else ph.remove();
-    var secs=$$('#nutOpen .sec'); secs.forEach(function(sc){ if(sc.textContent==='Your meals' || sc.textContent==='Tools'){ var nx=sc.nextElementSibling; if(nx) nx.remove(); sc.remove(); } });
+    var secs=$$('#nutOpen .sec'); secs.forEach(function(sc){ if(sc.textContent==='Tools'){ var nx=sc.nextElementSibling; if(nx) nx.remove(); sc.remove(); } });
     /* TODAY'S MEALS (Jayme Dec 10): Done-For-You sees today's meals right here, read only. Editing lives in
        the nutrition system, which writes this snapshot every time My meals shows. Device-local for now. */
     var mbBtn='<a class="mbopen alt" href="../nutrition-system/?build=bowl"><span class="mbi">🥣</span><span class="grow"><span class="mbt">Open the Meal Builder</span><span class="mbd">Build a bowl, overnight oats or a yogurt bowl</span></span><span class="mba">›</span></a>';
@@ -806,17 +1033,17 @@ window.MY_BOOT=function(LIVE){
         var day0=new Date(snap.builtAt||snap.at); day0.setHours(0,0,0,0); var now=new Date(); now.setHours(0,0,0,0);
         var di=Math.max(0,Math.round((now-day0)/864e5))%snap.days.length, meals=snap.days[di];
         var tot=meals.reduce(function(a,m){a.c+=m.cal;a.p+=m.p;return a},{c:0,p:0});
-        h+='<div class="tmday">Day '+(di+1)+' of '+snap.days.length+' · '+tot.c.toLocaleString()+' cal · '+tot.p+'g protein</div><div class="tm">'
+        h+='<div class="tmday">'+(snap.week?['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][di]:'Day '+(di+1)+' of '+snap.days.length)+' · '+tot.c.toLocaleString()+' cal · '+tot.p+'g protein</div><div class="tm">'
           +meals.map(function(m){ return '<details><summary><div class="grow"><div class="sl">'+esc(m.slot)+'</div><div class="nm">'+esc(m.name)+'</div>'
             +'<div class="mc">'+m.cal.toLocaleString()+' cal · '+m.p+'g protein</div>'+(m.lo?'<div class="lo">'+esc(m.lo)+'</div>':'')+'</div><span class="cv">›</span></summary>'
             +'<ul>'+(m.items||[]).map(function(it){return '<li><span>'+esc(it.n)+'</span><span>'+esc(it.q)+'</span></li>'}).join('')+'</ul></details>'; }).join('')+'</div>';
       } else {
         h+='<div class="card"><div class="t">Your meals show up here</div><div class="d" style="margin-top:4px">Open your Legacy Nutrition System and tap <b>Build my meals</b>. Today\'s meals land right here, ready to read.</div></div>';
       }
-      box.innerHTML=h+mbBtn; grid.parentNode.insertBefore(box, grid.nextSibling);
+      box.innerHTML=h; $('#mealsToday').innerHTML=''; $('#mealsToday').appendChild(box);
     })();
     /* DIY (starter view) opens the nutrition system too, in DIY mode */
-    var st0=$('#nutStarter .grid'); if(st0){ var db=document.createElement('div');
+    var st0=$('#nutStarter .grid'); if(st0 && plan!=='lite'){ var db=document.createElement('div');
       db.innerHTML='<div style="height:14px"></div><a class="mbopen" href="../nutrition-system/"><span class="mbi">🍽️</span><span class="grow"><span class="mbt">Open my Legacy Nutrition System</span><span class="mbd">Build your meals and your grocery list</span></span><span class="mba">›</span></a>'+mbBtn;
       st0.parentNode.insertBefore(db, st0.nextSibling); }
     var tools=document.createElement('div'); tools.innerHTML='<div class="sec">Tools</div><div class="card">'
@@ -825,13 +1052,12 @@ window.MY_BOOT=function(LIVE){
     $('#nutOpen').appendChild(tools);
     if(T){ var pw=$('#plate'); $('#nutOpen').insertBefore(pw, tools); }
     /* labs: no sample data on a real account */
-    $('#labsOpen').innerHTML='<h1 class="h1">Your labs</h1><p class="sub">Every draw in one place, so you can see the trend, what it means, and what to do next.</p>'
+    if(has(2)) $('#labsOpen').innerHTML='<h1 class="h1">Your labs</h1><p class="sub">Every draw in one place, so you can see the trend, what it means, and what to do next.</p>'
       +'<div class="card"><div class="t">No labs on file yet</div><div class="d" style="margin-top:6px">Send your latest blood work to Jayme in the app, or bring it to your call. Your trend lines show up here once they are in.</div></div>'
-      +'<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. Your provider reads your labs and makes every medical decision.</p>';
+      +'<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. Take any medical questions about your labs to your doctor.</p>';
     /* her real labs: one row per marker per draw (lab_results), newest value + trend + history */
     if(LIVE.labs && LIVE.labs.length) renderLiveLabs(LIVE.labs, LIVE.markers||{});
     /* links that aren't live yet don't pretend to be */
-    $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
     if(window.console) console.log('LP dashboard: live', {plan:plan, nut:nut, targets:T, archetype:LIVE.archetype&&LIVE.archetype.name});
   }
   apply();
@@ -875,10 +1101,18 @@ window.MY_BOOT=function(LIVE){
         var row=r&&r.data&&r.data[0], tg=row&&row.data&&row.data.targets;
         if(row && row.status!=='hold' && tg){ T0=LPAuth.targets({targets:tg}); if(T0) Tsrc='intake'; }
       }, function(){});
-    function boot(labs, markers){ intakeP.then(function(){
+    /* Genetic result: only with the genetics feature, and only once Jayme approves the report. */
+    var genOwned=in_('genetics',A)||in_('genetics',F), genKey='';
+    var genP=!genOwned?Promise.resolve():sb.from('wellness_genetics').select('data,created_at').eq('client_id',(access.client||{}).id)
+      .order('created_at',{ascending:false}).limit(1).then(function(r){ var d=r&&r.data&&r.data[0]&&r.data[0].data;
+        if(d&&d.approved===true&&d.archetype) genKey=d.archetype.key||''; }, function(){});
+    function boot(labs, markers){ Promise.all([intakeP,genP]).then(function(){
       window.MY_BOOT({plan:plan, nut:mb?'system':'starter', T:T0, Tsrc:Tsrc, client:access.client||{},
+        genOwned:genOwned, genKey:genKey,
         labs:labs||[], markers:markers||{}, archetype:meta.archetype||null,
         ck:meta.onboarding||{}, saveCk:function(ck){ sb.auth.updateUser({data:{onboarding:ck}}); },
+        upload:function(kind,f){ return sb.storage.from('client-uploads').upload((access.client||{}).id+'/'+kind+'/'+Date.now()+'.pdf', f, {contentType:'application/pdf',upsert:false}); },
+        freq:meta.mealFreq||null, saveFreq:function(f){ sb.auth.updateUser({data:{mealFreq:f}}); },
         snack:meta.snack||null, saveSnack:function(k){ sb.auth.updateUser({data:{snack:k}}); }, signOut:LPAuth.signOut});
     }); }
     /* labs only for plans that include them (Wellness and up); the database enforces it too */
