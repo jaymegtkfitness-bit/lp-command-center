@@ -405,6 +405,18 @@ a{color:inherit;text-decoration:none}
       <a class="pflmore" id="genAsk" href="#" data-gentest>Don't have a test yet? ›</a>
     </div>
   </div>
+
+  <!-- Jayme, Dec 16: every $39 member can get these. No separate wellness tier. -->
+  <div id="supBox">
+    <div class="sec">Testing and support</div>
+    <div class="card">
+      <div class="row"><div class="ico">🩸</div><div class="grow"><div class="t">Blood work</div><div class="d">An at-home kit or a lab draw.</div></div></div>
+      <div class="row"><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test that shapes your plates.</div></div></div>
+      <div class="row"><div class="ico">⚕️</div><div class="grow"><div class="t">Provider-guided support</div><div class="d">Starts with a licensed provider, who decides what's right for you.</div></div></div>
+      <div class="d" style="margin-top:12px">Open to every member and paid for separately. Want one? Message Jayme in the app.</div>
+    </div>
+    <p class="fine">Eligibility, prescriptions and dosing are decided only by the licensed provider group. Results vary.</p>
+  </div>
 </section>
 
 <!-- ============ LP COACH ============ (the chat itself is not built yet; this is the room it goes in) -->
@@ -586,7 +598,7 @@ window.MY_BOOT=function(LIVE){
     $('#plates').classList.toggle('lite',!well);
     $('#nsCard').hidden=(nut==='system');
     $('.tab[data-tab="labs"]').hidden=!well;
-    $('#genBox').classList.toggle('ro',!(genOwned||well)); $('#genAsk').hidden=genOwned;
+    $('#genBox').classList.toggle('ro',!(genOwned||well)); $('#genAsk').hidden=genOwned; $('#supBox').hidden=!has(1);
     $('#upNS').hidden=(nut==='system'); $('#upBoth').hidden=(nut==='system');
     $('#coachOpen').hidden=!has(1); $('#coachLocked').hidden=has(1);
     $('#nsTools').hidden=(nut!=='starter'||plan!=='lite');
