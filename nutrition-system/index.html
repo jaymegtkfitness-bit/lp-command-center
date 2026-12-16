@@ -1526,6 +1526,8 @@ window.MB_BOOT=function(){
             +'<a href="../my/" style="color:#4A5C3E;font-weight:800">‹ My dashboard</a></div>';
           return;
         }
+        /* $39 membership on its own (Jayme, Dec 16): the builders come with the nutrition system. */
+        if(P.length===1 && P[0]==='lite' && !A.length){ location.replace('../my/?tab=nutrition'); return; }
         window.MB_MODE='lite';
       }
       var plan=access.plan||{}, c=access.client||{};
