@@ -148,6 +148,11 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .mtypes{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .mtypes .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 .mtypes .mrow b{font-size:13.5px}
+#togWeek.on .box{background:#4A5C3E;border-color:#4A5C3E;color:#fff}
+.wday{border-top:1px solid var(--line)}.wday summary{display:grid;grid-template-columns:44px 1fr 16px;gap:10px;align-items:start;padding:12px 2px;cursor:pointer;list-style:none;font-size:13.5px}
+.wday summary::-webkit-details-marker{display:none}.wday summary:after{content:'›';font-size:18px;font-weight:800;line-height:1;transition:transform .15s}.wday[open] summary:after{transform:rotate(90deg)}
+.wday summary i{font-style:normal;font-weight:700}.wday summary span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.wbody{padding:0 0 14px}.wbody .mrow{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:10px;padding:5px 0}.wbody .mrow b{font-size:13.5px}.wbody .sel{width:100%;min-width:0}
 .info{border:0;background:none;color:var(--olive);font-weight:800;font-size:15px;cursor:pointer;padding:0 4px}
 .lockcard{position:relative;overflow:hidden;cursor:pointer}
 .lockcard .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;filter:blur(2.5px);opacity:.75;margin-top:8px}
@@ -310,6 +315,15 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
         <p class="sub">How many meals, and how your day is split across them.</p>
         <span class="lbl">Meals a day</span>
         <div class="pills" id="freqPills" style="margin-bottom:12px"></div>
+        <div id="trainBox" hidden style="margin-bottom:12px"><span class="lbl">When do you train?</span><div class="pills" id="trainPills"></div><div class="check" id="trainNote" style="margin-top:6px"></div></div>
+        <div id="shakeBox" hidden style="margin-bottom:12px"><span class="lbl">Your protein shake</span>
+          <div class="pills" id="shakePills"></div>
+          <div class="check" id="shakeNote" style="margin-top:6px"></div>
+          <details id="powBox" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;padding:8px 0">Use my own protein powder</summary>
+            <p class="sub" style="margin:0 0 8px">Copy one scoop off the label. Every shake is sized from it.</p>
+            <div class="fields f3"><div><span class="lbl">Scoop, g</span><input class="in" id="pwG" inputmode="decimal"></div><div><span class="lbl">Calories</span><input class="in" id="pwCal" inputmode="decimal"></div><div><span class="lbl">Protein g</span><input class="in" id="pwP" inputmode="decimal"></div></div>
+            <div class="fields f3" style="margin-top:10px"><div><span class="lbl">Carbs g</span><input class="in" id="pwC" inputmode="decimal"></div><div><span class="lbl">Fat g</span><input class="in" id="pwF" inputmode="decimal"></div><div style="align-self:end"><button class="btn ghost sm" id="pwClear" style="width:100%">Clear</button></div></div>
+            <div class="check" id="pwNote"></div></details></div>
         <table class="meals" id="mealTbl"></table>
         <div class="check" id="pctCheck"></div>
         <div class="mtypes" id="mTypes"></div>
@@ -337,6 +351,12 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
         </div>
       </div>
 
+      <div class="card" id="weekCard" hidden>
+        <h2>Your week</h2><p class="sub">Give each day its own meals. Tap a day to change it.</p>
+        <div class="tog" id="togWeek"><span class="box">✓</span><div><b>Plan Monday to Sunday</b><span>Off: the same day repeats for your prep days.</span></div></div>
+        <div id="weekRows"></div><div class="check" id="weekNote"></div>
+      </div>
+
       <!-- DIY sees the week view locked (Jayme Dec 10: DIY plans one day, Done-For-You plans the week). -->
       <div class="card lockcard" id="weekLock" data-lock="week" hidden>
         <h2>Your week</h2><p class="sub">Plan the week, not just the day.</p>
@@ -344,6 +364,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
         <div class="lockov"><b>🔒 Done-For-You Nutrition System</b><span>Set each day on its own and pick your free-meal days.</span></div>
       </div>
     </div>
+    <button class="btn" data-build style="width:100%;margin-top:16px">Build my meals</button>
   </section>
 
   <!-- ===================== MY MEALS ===================== -->
@@ -370,6 +391,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
       <button class="btn ghost sm" id="gClear">Clear checks</button>
     </div>
     <div class="seg gmode" id="gMode"><button data-gm="shop" class="on">🛒 Shopping list</button><button data-gm="prep">🔪 Meal prep</button></div>
+    <div class="pills" id="gRange" hidden style="margin-bottom:12px"><button class="pill" data-gr="all">Whole week</button><button class="pill" data-gr="a">Mon to Wed</button><button class="pill" data-gr="b">Thu to Sun</button></div>
     <div id="gPrep" hidden></div>
     <div class="gsteps" id="gSteps"><ol><li><b>Check off what you already have.</b> Look in the fridge and pantry first.</li><li><b>Buy the rest.</b> Anything not checked goes in the cart.</li></ol></div>
     <div class="card" id="gList"></div>
@@ -388,7 +410,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
           <div class="fields" style="grid-template-columns:1fr 1fr"><div><span class="lbl">Calories left</span><input class="in" id="gapCal" inputmode="numeric"></div>
           <div><span class="lbl"><i class="dot" style="background:var(--red)"></i>Protein left (g)</span><input class="in" id="gapPro" inputmode="numeric"></div></div>
         </div>
-        <p class="sub" style="margin:12px 0 0">Pick up to 3 of each. We split the portion between them. ♥ favorites sit on top, then Tier 1, 2 and 3 from your Power Food List.</p>
+        <p class="sub" style="margin:12px 0 0"><b>Only pick what you want in this meal.</b> Everything you tap goes in the bowl. Pick up to 3 of each and we split the portion between them. ♥ favorites sit on top, then Tier 1, 2 and 3 from your Power Food List.</p>
         <div class="grp"><span class="lbl"><i class="dot" style="background:var(--red)"></i>Protein</span><div class="pills" id="bP"></div></div>
         <div class="grp"><span class="lbl"><i class="dot" style="background:var(--gold)"></i>Carb <em class="opt" id="bCopt">optional</em></span><div class="pills" id="bC"></div></div>
         <div class="grp"><span class="lbl"><i class="dot" style="background:var(--fruit)"></i>Fruit <em class="opt">optional</em></span><div class="pills" id="bFr"></div></div>
@@ -402,7 +424,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
         <div class="grp"><span class="lbl">For which meal</span><div class="pills" id="oSlot"></div></div>
         <div class="grp"><span class="lbl">Jar style</span><div class="pills" id="oShape"></div><p class="sub" id="oShapeD" style="margin:8px 0 0"></p></div>
         <div class="grp" id="oThickG"><span class="lbl">Thickness</span><div class="pills" id="oK"></div></div>
-        <div class="grp"><span class="lbl"><i class="dot" style="background:var(--red)"></i>Protein</span><div class="pills" id="oP"></div></div>
+        <div class="grp"><span class="lbl"><i class="dot" style="background:var(--red)"></i>Protein <em class="opt">pick up to 2</em></span><div class="pills" id="oP"></div></div>
         <div class="grp"><span class="lbl"><i class="dot" style="background:var(--blue)"></i>Seed or nut butter <em class="opt">optional</em></span><div class="pills" id="oF"></div></div>
         <div class="grp"><span class="lbl"><i class="dot" style="background:var(--fruit)"></i>Fruit <em class="opt">optional</em></span><div class="pills" id="oFr"></div></div>
         <div class="grp"><span class="lbl">💧 Liquid</span><div class="pills" id="oL"></div>
@@ -417,7 +439,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=7"></script>
-<script src="../nutrition-engine.js?v=83"></script>
+<script src="../nutrition-engine.js?v=85"></script>
 <script>
 window.MB_BOOT=function(){
   var $=function(s,r){return (r||document).querySelector(s)};
@@ -445,7 +467,7 @@ window.MB_BOOT=function(){
   if(MB && MB.carb>0 && MB.fat>0 && !q.get('cal')){ M0.carbs=Math.round(MB.carb); M0.fat=Math.round(MB.fat); }
   var PS0=produceSplit(M0.calories,'Lean',{});
   var DEF={cal:M0.calories, pro:M0.protein, carb:M0.carbs, fat:M0.fat, fib:fiberTarget(M0.calories), fruit:PS0.fruit, veg:PS0.veg,
-    per:'day', flex:0, names:null, freq:'3 + shake', shakeG:30, split:'auto', pct:[], style:'', allergies:[], dislikes:[],
+    per:'day', flex:0, names:null, freq:'3 + shake', shakeG:30, powder:null, split:'auto', pct:[], style:'', allergies:[], dislikes:[],
     days:3, cook:'any', units:'g', missing:[], favs:[], hide:[], coec:true, abund:true, seed:0, saved:[], mods:{}, picks:{}, useSaved:{}, useMeal:{}, built:false};
   var ST; try{ ST=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ ST=Object.assign({},DEF); }
   if(q.get('cal')){ ST.cal=M0.calories; ST.pro=M0.protein; ST.carb=M0.carbs; ST.fat=M0.fat; }
@@ -505,6 +527,24 @@ window.MB_BOOT=function(){
   function mealsCount(){ return mealsPerDay(ST.freq); }
   /* Which meal is which (Jayme 2026-11-25). Only used when it matches today's meal count. */
   var MEAL_KINDS=DIY?['Breakfast','Lunch','Dinner']:['Breakfast','Lunch','Dinner','Snack'];
+  var WORKOUT_KINDS=['Pre-workout','Post-workout'];
+  /* WHEN DO YOU TRAIN? (4 meals, Done-For-You). Sets all four names at once. */
+  var TRAIN=[['','No workout timing',['Breakfast','Lunch','Dinner','Snack']],
+    ['am','Morning',['Pre-workout','Post-workout','Lunch','Dinner']],
+    ['mid','Midday',['Breakfast','Pre-workout','Post-workout','Dinner']],
+    ['pm','Evening',['Breakfast','Lunch','Pre-workout','Post-workout']]];
+  /* THE SHAKE (Jayme, Dec 16 call). Protein grams are hers to set; a powder label makes the calories exact.
+     What the shake carries comes off the day first, so the meals move when the shake does. */
+  function shakeInfo(){
+    var g=+ST.shakeG||30, w=ST.powder;
+    if(w && w.p>0){ var k=g/w.p; return {own:true, grams:w.g*k, cal:w.cal*k, p:g, c:(w.c||0)*k, f:(w.f||0)*k}; }
+    var plant=/vegan/.test(ST.style)||ST.allergies.indexOf('dairy')>=0, fd=(swapFind(plant?'plant protein powder':'whey protein powder')||{}).food;
+    return {own:false, grams:fd?g/fd.p:g*1.27, cal:shakeCalories(g), p:g, c:0, f:0, nm:plant?'plant protein powder':'whey protein powder'};
+  }
+  function hasShake(){ return /shake/.test(ST.freq); }
+  function scaleQty(q,k){ if(Math.abs(k-1)<0.02) return q;
+    return String(q).replace(/(\d+(?:\.\d+)?)?([¼½¾])?(?=\s)/g,function(m,d,f){ if(!m) return m;
+      var v=((+d||0)+({'¼':.25,'½':.5,'¾':.75}[f]||0))*k; return String(v>=20?Math.round(v):Math.max(.5,Math.round(v*2)/2)); }); }
   function mealNames(){ var n=mealsCount(); return (ST.names && ST.names.length===n) ? ST.names.slice() : null; }
   function flexed(){
     /* Flex room comes out of carbs and fat. Protein never moves. */
@@ -520,20 +560,65 @@ window.MB_BOOT=function(){
     var starred={}; (ST.favs||[]).forEach(function(n){ var c=catOf(n); if(c) (starred[c]=starred[c]||[]).push(n); });
     var dis=[dislikeStr()].concat(ST.hide||[]).filter(Boolean).join(', ');
     return {protein:[],carb:[],fruit:[],fat:[],veg:[],style:ST.style,allergies:ST.allergies,dislikes:dis,starred:starred,
-      frequency:ST.freq, shakeGrams:ST.shakeG, mealNames:mealNames(), appliances:have.length===APPLIANCES.length?null:have,
+      frequency:ST.freq, shakeGrams:ST.shakeG, shakeCal:hasShake()?shakeInfo().cal:null, mealNames:mealNames(), appliances:have.length===APPLIANCES.length?null:have,
       mealPct:(ST.split==='custom'&&ST.pct.length)?ST.pct:null, abundance:ST.abund?'abundance':'rich',
       produce:{fruit:ST.fruit, veg:ST.veg}, seed:String(ST.seed),
       noRecipes:DIY, basicSlots:DIY?null:ST.basic.slice()};
   }
   var DECK=null;
-  function build(){
-    var F=flexed();
-    DECK=generateMealOptions({pfs:{calories:F.calories,protein:F.protein,carbs:F.carbs,fat:F.fat}}, selObj(), 'LP Meal Builder');
+  function build(){ DECKS={}; DECK=makeDeck(); return DECK; }
+  /* o: {freq, names, slotTargets, shakeG, basic} for one day of the week; empty = Setup's own day */
+  function makeDeck(o){
+    o=o||{}; var keepG=ST.shakeG, freq=o.freq||ST.freq, sk=/shake/.test(freq), D;
+    if(o.shakeG) ST.shakeG=o.shakeG;
+    var F=flexed(), SH=sk?shakeInfo():null, sel=selObj(); ST.shakeG=keepG;
+    sel.frequency=freq; sel.shakeGrams=o.shakeG||ST.shakeG; sel.shakeCal=SH?SH.cal:null; if(o.freq) sel.mealNames=o.names||null;
+    if(o.freq && o.freq!==ST.freq) sel.mealPct=null;
+    if(o.basic && !DIY) sel.basicSlots=o.basic; if(o.slotTargets) sel.slotTargets=o.slotTargets;
+    D=generateMealOptions({pfs:{calories:F.calories,protein:F.protein,carbs:Math.max(0,F.carbs-(SH?SH.c:0)),fat:Math.max(0,F.fat-(SH?SH.f:0))}}, sel, 'LP Meal Builder');
+    if(SH) D.slots.forEach(function(s){ if(!/shake/i.test(s.name)) return;
+      s.target={protein:SH.p, carbs:Math.round(SH.c), fat:Math.round(SH.f), calories:Math.round(SH.cal)};
+      s.options=[{name:SH.own?'My protein shake':'Protein shake', cal:SH.cal, protein:SH.p, carbs:SH.c, fat:SH.f, nocook:true, parts:[{n:SH.own?'my protein powder':SH.nm, units:SH.grams, u:'g'}]}]; });
     /* Max cook time: no prep-time data on every recipe yet, so quick picks (no-cook) lead when it is short. */
-    if(ST.cook==='15'||ST.cook==='30'){
-      DECK.slots.forEach(function(s){ s.options.sort(function(a,b){return (b.nocook?1:0)-(a.nocook?1:0)}); });
+    if(ST.cook==='15'||ST.cook==='30') D.slots.forEach(function(s){ s.options.sort(function(a,b){return (b.nocook?1:0)-(a.nocook?1:0)}); });
+    return D;
+  }
+  /* ===== THE WEEK (Dec 10 design, built Dec 16). Mon to Sun down the page. Each day has its own meals a day, and
+     each meal is a plan meal, a basic meal, a free meal, eating out, or a meal she saved. ST.fix[key] holds the
+     free and eating-out ones; the rest of that day is resized around them so the day still lands. ===== */
+  var WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], DECKS={};
+  if(!ST.fix) ST.fix={};
+  function weekOn(){ return !DIY && !!ST.weekOn; }
+  function pre(){ return weekOn()?'w':'d'; }
+  function nDays(){ return weekOn()?7:ST.days; }
+  function dayName(d){ return weekOn()?WD[d]:'Day '+(d+1); }
+  function dayCfg(d){ if(!weekOn()) return null; ST.week=ST.week||{}; return ST.week[d]=ST.week[d]||{}; }
+  function dayFreq(d){ var w=dayCfg(d); return (w&&w.freq)||ST.freq; }
+  function dayNames(d){ var w=dayCfg(d), f=dayFreq(d), n=mealsPerDay(f);
+    if(n===4) return ((w&&w.train!=null)?TRAIN.filter(function(t){return t[0]===w.train})[0][2]:(mealNames()&&mealNames().length===4?mealNames():TRAIN[0][2])).slice();
+    return (mealNames()&&mealNames().length===n)?mealNames():(n===2?['Lunch','Dinner']:['Breakfast','Lunch','Dinner']); }
+  function dayBasic(d){ var w=dayCfg(d), k=(w&&w.k)||{}; return dayNames(d).filter(function(n){ return k[n]?k[n]==='basic':ST.basic.indexOf(n)>=0; }); }
+  function fixOf(d,n){ return ST.fix[pre()+d+'|'+n]||null; }
+  function freeInfo(){ var c=0; for(var d=0;d<nDays();d++) dayNames(d).forEach(function(n){ var f=fixOf(d,n); if(f&&f.free) c++; }); return c; }
+  function deckFor(d){
+    var fx={}, any=false; dayNames(d).forEach(function(n){ var f=fixOf(d,n); if(f){ fx[n]=f; any=true; } });
+    if(!weekOn() && !any){ if(!DECK) build(); return DECK; }
+    var o={freq:dayFreq(d), names:dayNames(d), basic:dayBasic(d)}, sig=JSON.stringify([o,fx]); if(DECKS[sig]) return DECKS[sig];
+    var s0=JSON.stringify(o), D=DECKS[s0]=DECKS[s0]||makeDeck(o);
+    if(any){
+      var F=flexed(), free=Object.keys(fx).filter(function(n){return fx[n].free}).length, sh=/shake/.test(o.freq), open=D.slots.filter(function(s){return !/shake/i.test(s.name)&&!fx[s.name]});
+      if(free&&sh) o.shakeG=Math.min(75,ST.shakeG*2);                 // Dec 10 rule: the shake doubles on a free-meal day
+      var g0=ST.shakeG; if(o.shakeG) ST.shakeG=o.shakeG; var S=sh?shakeInfo():{cal:0,p:0,c:0,f:0}; ST.shakeG=g0;
+      var P=(free?Math.round(ST.pro*0.8):F.protein)-S.p, C=F.carbs-S.c, T=F.fat-S.f;
+      Object.keys(fx).forEach(function(n){ var m=fx[n].meal; if(m){ P-=m.p; C-=m.c; T-=m.f; } });
+      if(C<0){ T+=C*4/9; C=0; } if(T<0){ C=Math.max(0,C+T*9/4); T=0; }
+      /* free meal: 600 to 800 calories of the day are its own, out of carbs and fat first */
+      if(free){ var cf=C*4+T*9, left=Math.max(0,F.calories-700*free-S.cal-P*4-Object.keys(fx).reduce(function(a,n){return a+(fx[n].meal?fx[n].meal.cal:0)},0)), k=cf>0?Math.min(1,left/cf):0; C*=k; T*=k; }
+      var sum=function(m){ return open.reduce(function(a,s){return a+(s.target[m]||0)},0)||1; }, sp=sum('protein'), sc=sum('carbs'), sf=sum('fat'); o.slotTargets={};
+      open.forEach(function(s){ o.slotTargets[s.name]={protein:Math.round(Math.max(15,Math.min(75,P*s.target.protein/sp))), carbs:Math.round(Math.max(10,C*s.target.carbs/sc)), fat:Math.round(Math.max(3,T*s.target.fat/sf))}; });
+      D=makeDeck(o);
     }
-    return DECK;
+    return DECKS[sig]=D;
   }
 
   /* ---------- formatting ---------- */
@@ -549,6 +634,7 @@ window.MB_BOOT=function(){
   }
   function partText(p, sc){
     sc=sc||1;
+    if(p.u==='out') return p.q||'1';
     if(p.u==='taste' || !(p.units>0.05)) return 'to taste';
     if(p.u==='ea'){ var n=Math.max(1,Math.round(p.units*sc*2)/2); return n+(p.gpe?' ('+fmtGrams(n*p.gpe)+')':''); }
     var g=partGrams(p,sc); if(g!=null) return fmtGrams(g);
@@ -572,16 +658,23 @@ window.MB_BOOT=function(){
   function applyMods(m, mod){
     mod=mod||{}; var sc=mod.scale||1, out=JSON.parse(JSON.stringify(m));
     out.scale=sc; out.cal*=sc; out.p*=sc; out.c*=sc; out.f*=sc;
-    out.parts.forEach(function(pt){ var s=(mod.swaps||{})[pt.n]; if(s){ pt.swap=s; out.cal+=s.dk*sc; out.p+=s.dp*sc; out.c+=s.dc*sc; out.f+=s.df*sc; } });
+    out.parts.forEach(function(pt){ var s=(mod.swaps||{})[pt.n]; if(s){ pt.swap=sc===1?s:Object.assign({},s,{qty:scaleQty(s.qty,sc)}); out.cal+=s.dk*sc; out.p+=s.dp*sc; out.c+=s.dc*sc; out.f+=s.df*sc; } });
     return out;
   }
+  /* SAVED MEALS FOLLOW HER NUMBERS (Dec 16 call): each one remembers the calories that meal was built for.
+     When that number changes, or it moves to a bigger or smaller meal, the portions move with it. Older
+     saves have no number on file and stay as saved. */
+  function slotCal(name){ if(!DECK) build(); var s=DECK.slots.filter(function(x){return x.name===name})[0]; if(!s) return 0; var t=s.target; return t.calories||Math.round((t.protein||0)*4+(t.carbs||0)*4+(t.fat||0)*9); }
+  function fitted(it, slot, tc){ var m=JSON.parse(JSON.stringify(it.meal)), now=tc||slotCal(slot||m.slot), k=(it.tgt>0&&now>0)?Math.max(.5,Math.min(2,now/it.tgt)):1;
+    if(m.out||Math.abs(k-1)<0.02) k=1; m.cal*=k; m.p*=k; m.c*=k; m.f*=k; m.parts.forEach(function(pt){pt.units*=k}); m.fit=k; return m; }
   function mealTile(m, key, opts){
-    opts=opts||{};
+    opts=opts||{}; var isSh=/shake/i.test(m.slot)&&!opts.savedId&&!m.out;
+    if(m.free) return '<div class="meal" data-key="'+esc(key)+'"><div class="top"><div><div class="slot">'+esc(m.slot)+'</div><div class="nm">Free meal</div></div></div><div class="how">Pick a real protein. Have a fruit or veggie, even on the drive there. Stop at about 80% full. Nothing to count. Your other meals today already made room.</div><div class="acts"><button class="btn ghost sm" data-change="'+esc(key)+'">↻ Change meal</button></div></div>';
     var isSaved=ST.saved.some(function(s){return s.id===key || (opts.savedId && s.id===opts.savedId)});
     var lines=m.parts.map(function(pt,i){
       var label=pt.swap? '<span class="swapped">'+esc(pt.swap.name)+'</span>' : esc(pt.n);
       var qty=pt.swap? esc(pt.swap.qty) : esc(partText(pt,m.scale));
-      var canSwap=!!(typeof swapFind==='function' && swapFind(pt.n));
+      var canSwap=!isSh && !m.out && !!(typeof swapFind==='function' && swapFind(pt.n));
       return '<li><span>'+label+'</span><span><span class="q">'+qty+'</span>'+(canSwap?'<button class="sw" data-swap="'+i+'" data-key="'+esc(key)+'">Swap</button>':'')+'</span></li>';
     }).join('');
     return '<div class="meal" data-key="'+esc(key)+'">'
@@ -591,11 +684,12 @@ window.MB_BOOT=function(){
       +(m.subs?'<div class="lo">Swapped for you: '+m.subs.map(function(x){return esc(String(x.to).toLowerCase())+' for '+esc(String(x.from).toLowerCase())}).join(', ')+'</div>':'')
       +macroChips(m)
       +'<ul class="ings">'+lines+'</ul>'
+      +(opts.cook&&opts.cook.length?'<div class="lo"><b>Cook once, eat twice.</b> Cook this much tonight, then pack tomorrow\'s lunch:<br>'+opts.cook.map(function(c){return esc(c.t)+' '+esc(c.n)+' ('+esc(c.a)+' tonight, '+esc(c.b)+' for lunch)'}).join('<br>')+'</div>':'')
       +(m.how?'<div class="how">'+esc(m.how)+'</div>':'')
-      +'<div class="acts"><span class="por"><button data-por="-" data-key="'+esc(key)+'">−</button><span>'+Math.round((m.scale||1)*100)+'%</span><button data-por="+" data-key="'+esc(key)+'">+</button></span>'
+      +'<div class="acts">'+(m.out?'':'<span class="por"><button data-por="-" data-key="'+esc(key)+'">−</button><span>'+(isSh?r0(m.p)+'g':Math.round((m.scale||1)*100)+'%')+'</span><button data-por="+" data-key="'+esc(key)+'">+</button></span>')
       +(opts.change?'<button class="btn ghost sm" data-change="'+esc(key)+'">↻ Change meal</button>':'')
-      +'<button class="btn ghost sm" data-resize="'+esc(key)+'">⇅ Resize</button>'
-      +'<button class="btn ghost sm" data-crono="'+esc(key)+'">＋ Cronometer</button>'
+      +(isSh||m.out?'':'<button class="btn ghost sm" data-resize="'+esc(key)+'">⇅ Resize</button>')
+      +(m.parts.length?'<button class="btn ghost sm" data-crono="'+esc(key)+'">＋ Cronometer</button>':'')
       +(opts.remove?'<button class="btn ghost sm" data-remove="'+esc(key)+'">Remove</button>':'')
       +'</div></div>';
   }
@@ -604,23 +698,29 @@ window.MB_BOOT=function(){
   var CUR={};   // key -> {base snapshot, mod source}
   function planDays(){
     if(!DECK) build();
-    var slots=DECK.slots, days=[];
-    for(var d=0; d<ST.days; d++){
-      var meals=[];
+    var days=[], pk=pre();
+    for(var d=0; d<nDays(); d++){
+      var slots=deckFor(d).slots, meals=[];
       slots.forEach(function(s){
+        var key=pk+d+'|'+s.name, fx=fixOf(d,s.name);
+        if(fx){ var fm=fx.free?{free:1,name:'Free meal',cal:0,p:0,c:0,f:0,parts:[]}:JSON.parse(JSON.stringify(fx.meal)); fm.slot=s.name; CUR[key]=fm;
+          meals.push({key:key, meal:fx.free?fm:applyMods(fm,{}), leftover:'', another:true, fixed:true, tag:fx.free?'':fm.label}); return; }
         if(!s.options.length) return;
-        var key='d'+d+'|'+s.name;
         var idx=ST.picks[key]; if(idx==null) idx=d%s.options.length;
-        var base=snapFromOption(s.options[idx%s.options.length], s.name), leftover='';
-        if(ST.coec && /lunch/i.test(s.name) && d>0){
-          var dn=slots.filter(function(x){return /dinner/i.test(x.name)})[0];
-          if(dn && dn.options.length){
-            var dk='d'+(d-1)+'|'+dn.name, di=ST.picks[dk]; if(di==null) di=(d-1)%dn.options.length;
-            var lb=snapFromOption(dn.options[di%dn.options.length], s.name);
-            /* same food, sized to lunch's numbers */
-            var ratio=(s.target.protein||1)/(dn.target.protein||1);
+        var base=snapFromOption(s.options[idx%s.options.length], s.name), leftover='', lmod=null;
+        if(ST.coec && /lunch/i.test(s.name) && d>0 && !ownLunch(d,s.name)){
+          var dn=deckFor(d-1).slots.filter(function(x){return /dinner/i.test(x.name)})[0], hd=(days[d-1]||[]).filter(function(x){return /dinner/i.test(x.meal.slot)})[0];
+          if(dn && hd && !hd.fixed && dn.options.length){
+            /* her real dinner: same pick, saved meal or swaps she put there */
+            var dx=days[d-1].filter(function(x){return /dinner/i.test(x.meal.slot)})[0]; if(!dx) return;
+            var lb=JSON.parse(JSON.stringify(CUR[dx.key])); lb.slot=s.name;
+            var ratio=(s.target.protein||1)/(dn.target.protein||1);   /* same food, sized to lunch's numbers */
+            if(slots.some(function(x){return fixOf(d,x.name)}) && lb.cal>0) ratio=Math.max(.4,Math.min(ratio,((s.target.protein||0)*4+(s.target.carbs||0)*4+(s.target.fat||0)*9)/lb.cal));   // a day with a big meal out gets a lighter lunch
             lb.cal*=ratio; lb.p*=ratio; lb.c*=ratio; lb.f*=ratio; lb.parts.forEach(function(pt){pt.units*=ratio});
-            base=lb; key=key+'|lo'; leftover='Leftovers from Day '+d+' dinner. Cook a double batch then.';
+            var dsw=((ST.mods[dx.key]||dx.mod||{}).swaps)||{}, lk=key+'|lo', lm=JSON.parse(JSON.stringify(ST.mods[lk]||{})); lm.swaps=lm.swaps||{};
+            Object.keys(dsw).forEach(function(n){ if(lm.swaps[n]) return; var w=dsw[n]; lm.swaps[n]={name:w.name, qty:scaleQty(w.qty,ratio), dk:w.dk*ratio, dp:w.dp*ratio, dc:w.dc*ratio, df:w.df*ratio}; });
+            lmod=lm; dx.feeds=d+1;
+            base=lb; key=key+'|lo'; leftover='Leftovers from '+(weekOn()?dayName(d-1)+'\'s':dayName(d-1))+' dinner. Already cooked.';
           }
         }
         /* MIX AND MATCH (Dec 9 call): a meal copied in from another day (lunch and dinner trade freely) */
@@ -628,41 +728,57 @@ window.MB_BOOT=function(){
         if(um){ base=JSON.parse(JSON.stringify(um.meal)); base.slot=s.name; CUR[key]=base;
           meals.push({key:key, meal:applyMods(base, ST.mods[key]), leftover:'', another:true, tag:um.tag}); return; }
         var sv=!leftover && ST.useSaved[key] ? ST.saved.filter(function(x){return x.id===ST.useSaved[key]})[0] : null;
-        if(sv){ base=JSON.parse(JSON.stringify(sv.meal)); base.slot=s.name; CUR[key]=base;
-          meals.push({key:key, meal:applyMods(base, ST.mods[key]||sv.mod), leftover:'', another:true, tag:sType(sv)==='goto'?'Go-to meal':'Saved recipe', fromSaved:true}); return; }
+        if(sv){ base=fitted(sv, s.name, Math.round((s.target.protein||0)*4+(s.target.carbs||0)*4+(s.target.fat||0)*9)); base.slot=s.name; CUR[key]=base;
+          meals.push({key:key, meal:applyMods(base, ST.mods[key]||sv.mod), mod:ST.mods[key]||sv.mod, leftover:'', another:true, tag:sType(sv)==='goto'?'Go-to meal':'Saved recipe', fromSaved:true}); return; }
         CUR[key]=base;
-        meals.push({key:key, meal:applyMods(base, ST.mods[key]), leftover:leftover, another:!leftover && s.options.length>1 && !/shake/i.test(s.name)});
+        meals.push({key:key, meal:applyMods(base, lmod||ST.mods[key]), leftover:leftover, another:!leftover && s.options.length>1 && !/shake/i.test(s.name)});
       });
       days.push(meals);
     }
+    /* what to cook tonight = tonight's plate + tomorrow's lunch */
+    days.forEach(function(meals,d){ meals.forEach(function(x){ if(!x.feeds) return; var lo=days[d+1].filter(function(y){return y.leftover})[0]; if(!lo) return;
+      x.cook=x.meal.parts.map(function(pt,i){ var q=lo.meal.parts[i]; if(!q||pt.swap||q.swap||pt.u==='taste') return null; 
+        if(pt.u==='ea'){ var n1=Math.max(1,Math.round(pt.units*(x.meal.scale||1)*2)/2), n2=Math.max(1,Math.round(q.units*(lo.meal.scale||1)*2)/2); return {n:pt.n,t:String(n1+n2),a:String(n1),b:String(n2)}; }
+        var a=partGrams(pt,x.meal.scale||1), b=partGrams(q,lo.meal.scale||1); if(a==null||b==null||a+b<20) return null;
+        var st=ST.units==='oz'?14.175:5; a=Math.round(a/st)*st; b=Math.round(b/st)*st;   /* round first, so the two plates add up to the total */
+        return {n:pt.n,t:fmtGrams(a+b),a:fmtGrams(a),b:fmtGrams(b)}; }).filter(Boolean); }); });
     return days;
   }
+  /* week plans count from this Monday, so the dashboard always lands on today's weekday */
+  function monday(){ var t=new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate()-((t.getDay()+6)%7)); return t.getTime(); }
+  var SF='';
+  function labelOf(x){ return x.meal.label||(x.type==='out'?'Eating out':'My own meals'); }
   function renderMeals(){
     if(!ST.built){ $('#planWrap').innerHTML='<div class="empty">Set your numbers and preferences, then tap <b>Build my meals</b>.<br><br><button class="btn" data-go="setup">Go to Setup</button></div>'; }
     var days=ST.built?planDays():[];
-    function stile(s){ CUR['s|'+s.id]=s.meal; return mealTile(applyMods(s.meal, s.mod), 's|'+s.id, {remove:true, savedId:s.id, tag:sType(s)==='goto'?'Go-to meal':'Recipe'}); }
+    function stile(s){ var fm=fitted(s); CUR['s|'+s.id]=fm; return mealTile(applyMods(fm, s.mod), 's|'+s.id, {remove:true, savedId:s.id, tag:s.meal.label||(sType(s)==='goto'?'Go-to meal':s.type==='recipe'?'Recipe':'My own meal')}); }
     var gos=ST.saved.filter(function(s){return sType(s)==='goto'}), recs=ST.saved.filter(function(s){return sType(s)==='recipe'});
-    var kinds=['Breakfast','Lunch','Dinner','Snack'];
+    var kinds=['Breakfast','Lunch','Dinner','Snack','Pre-workout','Post-workout'];
+    var mine=ST.saved.filter(function(s){return s.type==='out'||s.type==='own'}), labs=[]; mine.forEach(function(x){ var l=labelOf(x); if(labs.indexOf(l)<0) labs.push(l); }); labs.sort();
+    if(SF && SF!=='goto' && SF!=='recipe' && labs.indexOf(SF)<0) SF='';
+    var chips='<div style="margin:0 0 14px"><button class="btn sm" data-own="1">＋ Add a meal</button></div><div class="pills" style="margin-bottom:14px">'+[['','All'],['goto','Go-to'],['recipe','Recipes']].concat(labs.map(function(l){return [l,l]})).map(function(x){return '<button class="pill'+(SF===x[0]?' on':'')+'" data-sf="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
+    function mineHTML(){ return labs.filter(function(l){return !SF||SF===l}).map(function(l){ var li=mine.filter(function(x){return labelOf(x)===l}); return '<div class="dayh"><h3>'+esc(l)+'</h3><span>'+li.length+'</span></div><div class="tiles">'+li.map(stile).join('')+'</div>'; }).join(''); }
     function bySlot(list){ var h=''; kinds.concat(['Other']).forEach(function(k){ var l=list.filter(function(s){ var sl=s.meal.slot||''; return k==='Other'?kinds.indexOf(sl)<0:sl===k; });
       if(l.length) h+='<div class="subh">'+esc(k==='Other'?'Any meal':k)+' · '+l.length+'</div><div class="tiles">'+l.map(stile).join('')+'</div>'; }); return h; }
     $('#sEyebrow').textContent=ST.saved.length+' kept'+(SB?' on your account':'');
-    $('#savedWrap').innerHTML=
-       '<div class="dayh"><h3>My go-to meals</h3><span>'+gos.length+'</span></div><div class="bsub" style="margin:-4px 0 10px">Meals you built yourself in the Meal Builder.</div>'
-      +(gos.length?bySlot(gos):'<div class="empty">None yet. Build a bowl, a jar of overnight oats or a yogurt bowl in the Meal Builder and tap <b>Save as a go-to meal</b>.</div>')
-      +'<div class="dayh"><h3>My saved recipes</h3><span>'+recs.length+'</span></div><div class="bsub" style="margin:-4px 0 10px">Meals from the recipe library. Tap ♡ on any meal in your plan.</div>'
-      +(recs.length?bySlot(recs):'<div class="empty">None yet. Tap ♡ on a meal in My meals to keep the recipe.</div>');
+    $('#savedWrap').innerHTML=chips+mineHTML()
+      +(SF&&SF!=='goto'?'':'<div class="dayh"><h3>My go-to meals</h3><span>'+gos.length+'</span></div><div class="bsub" style="margin:-4px 0 10px">Meals you built yourself in the Meal Builder.</div>'
+      +(gos.length?bySlot(gos):'<div class="empty">None yet. Build a bowl, a jar of overnight oats or a yogurt bowl in the Meal Builder and tap <b>Save as a go-to meal</b>.</div>'))
+      +(SF&&SF!=='recipe'?'':'<div class="dayh"><h3>My saved recipes</h3><span>'+recs.length+'</span></div><div class="bsub" style="margin:-4px 0 10px">Meals from the recipe library. Tap ♡ on any meal in your plan.</div>'
+      +(recs.length?bySlot(recs):'<div class="empty">None yet. Tap ♡ on a meal in My meals to keep the recipe.</div>'));
     /* TODAY'S MEALS on the dashboard (Jayme Dec 10): a read-only snapshot of exactly what My meals shows,
        kept on this device for my/ to read. Editing stays here. */
     try{
-      var snap={v:1, at:Date.now(), builtAt:ST.builtAt||Date.now(), diy:DIY, days:days.map(function(meals){ return meals.map(function(x){
+      var snap={v:1, at:Date.now(), builtAt:weekOn()?monday():(ST.builtAt||Date.now()), week:weekOn(), diy:DIY, days:days.map(function(meals){ return meals.map(function(x){
         var m=x.meal; return {slot:m.slot, name:m.name, cal:r0(m.cal), p:r0(m.p), lo:x.leftover||'',
           items:(m.parts||[]).map(function(pt){ return pt.swap?{n:pt.swap.name,q:pt.swap.qty}:{n:pt.n,q:partText(pt,m.scale)}; })}; }); })};
       localStorage.setItem('lp_today_meals_v1'+SUFFIX, JSON.stringify(ST.built?snap:{v:1,days:[]}));
     }catch(e){}
     $('#planWrap').innerHTML=days.map(function(meals,d){
       var tot=meals.reduce(function(a,x){a.cal+=x.meal.cal;a.p+=x.meal.p;return a},{cal:0,p:0});
-      return '<div class="dayh"><h3>Day '+(d+1)+'</h3><span>'+r0(tot.cal)+' cal · '+r0(tot.p)+'g protein</span></div><div class="tiles">'
-        +meals.map(function(x){return mealTile(x.meal, x.key, {leftover:x.leftover, tag:x.tag, change:!x.leftover && !/shake/i.test(x.meal.slot)})}).join('')+'</div>';
+      var fr=meals.some(function(x){return x.meal.free}), F0=flexed(), ov=tot.cal-F0.calories, rest=meals.some(function(x){return x.meal.out});
+      return '<div class="dayh"><h3>'+dayName(d)+'</h3><span>'+r0(tot.cal)+' cal · '+r0(tot.p)+'g protein'+(fr?' + free meal':'')+'</span></div>'+(rest&&ov>F0.calories*0.08?'<div class="lo" style="margin-bottom:10px">This day runs about '+r0(ov)+' cal over, even with the other meals kept light. Try a smaller order, or call it one of your free meals.</div>':'')+'<div class="tiles">'
+        +meals.map(function(x){return mealTile(x.meal, x.key, {leftover:x.leftover, cook:x.cook, tag:x.tag, change:!x.leftover && !/shake/i.test(x.meal.slot)})}).join('')+'</div>';
     }).join('');
   }
 
@@ -676,39 +792,120 @@ window.MB_BOOT=function(){
      One button, three ways: a new random option, one of your saved meals (go-tos first), or a meal
      from another day of the plan (lunch and dinner trade freely, sized to this spot). */
   function openChange(key){
-    var slot=key.split('|')[1]||'', s=DECK.slots.filter(function(x){return x.name===slot})[0]; if(!s) return;
-    var d=+key.slice(1,key.indexOf('|'));
+    var slot=key.split('|')[1]||'', d=+key.slice(1,key.indexOf('|')), s=deckFor(d).slots.filter(function(x){return x.name===slot})[0]; if(!s) return;
     var sv=ST.saved.slice().sort(function(a,b){ return ((sType(b)==='goto')-(sType(a)==='goto')) || ((b.meal.slot===slot)-(a.meal.slot===slot)); });
-    function svRow(it){ var m=applyMods(it.meal,it.mod); return '<div class="swrow" data-ch="s:'+esc(it.id)+'"><div><b>'+esc(m.name)+'</b><small>'+esc(m.slot)+' · '+r0(m.cal)+' cal · '+r0(m.p)+'g protein</small></div><span>›</span></div>'; }
-    var svG=sv.filter(function(x){return sType(x)==='goto'}), svR=sv.filter(function(x){return sType(x)==='recipe'});
+    function svRow(it){ var m=applyMods(fitted(it,slot),it.mod); return '<div class="swrow" data-ch="s:'+esc(it.id)+'"><div><b>'+esc(m.name)+'</b><small>'+esc(m.slot)+' · '+r0(m.cal)+' cal · '+r0(m.p)+'g protein</small></div><span>›</span></div>'; }
+    var svG=sv.filter(function(x){return sType(x)==='goto'}), svR=sv.filter(function(x){return sType(x)==='recipe'}), svO=sv.filter(function(x){return x.type==='out'||x.type==='own'});
     var days=planDays(), others=[];
-    days.forEach(function(meals,di){ meals.forEach(function(x){ if(x.key===key || x.leftover || /shake|snack/i.test(x.meal.slot)) return;
+    days.forEach(function(meals,di){ meals.forEach(function(x){ if(x.key===key || x.leftover || x.fixed || /shake|snack/i.test(x.meal.slot)) return;
       if(/breakfast/i.test(slot)!==/breakfast/i.test(x.meal.slot)) return;    // breakfast stays breakfast; lunch and dinner mix
       others.push({key:x.key, d:di, meal:x.meal}); }); });
-    $('#sheet').innerHTML='<button class="x" aria-label="Close">×</button><div class="eyebrow">Day '+(d+1)+' · '+esc(slot)+'</div>'
+    $('#sheet').innerHTML='<button class="x" aria-label="Close">×</button><div class="eyebrow">'+dayName(d)+' · '+esc(slot)+'</div>'
       +'<h2 style="margin:4px 0 4px;font-size:19px">Change this meal</h2><div class="chg">'
       +(s.options.length>1?'<div class="swrow" data-ch="random"><div><b>↻ New random option</b><small>Another meal built to the same numbers</small></div><span>›</span></div>':'')
-      +((ST.useSaved[key]||ST.useMeal[key])?'<div class="swrow" data-ch="back"><div><b>↺ Back to the plan\'s meal</b></div><span>›</span></div>':'')
+      +'<div class="swrow" data-ch="out"><div><b>'+(DIY?'🔒 ':'🍔 ')+'Eating out</b><small>Pick the restaurant, then your order</small></div><span>›</span></div>'
+      +'<div class="swrow" data-ch="own"><div><b>✏️ Type in a meal</b><small>Your own calories, macros and label</small></div><span>›</span></div>'
+      +(DIY?'':'<div class="swrow" data-ch="free"><div><b>🎉 Make it a free meal</b><small>Nothing to count. The rest of the day makes room.</small></div><span>›</span></div>')
+      +((ST.useSaved[key]||ST.useMeal[key]||ST.fix[key])?'<div class="swrow" data-ch="back"><div><b>↺ Back to the plan\'s meal</b></div><span>›</span></div>':'')
       +(svG.length?'<h4>My go-to meals</h4>'+svG.map(svRow).join(''):'')
       +(svR.length?'<h4>My saved recipes</h4>'+svR.map(svRow).join(''):'')
-      +(others.length?'<h4>From another day</h4>'+others.map(function(o,i){ return '<div class="swrow" data-ch="d:'+i+'"><div><b>'+esc(o.meal.name)+'</b><small>Day '+(o.d+1)+' '+esc(o.meal.slot.toLowerCase())+' · resized to this meal</small></div><span>›</span></div>'; }).join(''):'')
+      +(svO.length?'<h4>Eating out and my own meals</h4>'+svO.map(svRow).join(''):'')
+      +(others.length?'<h4>From another day</h4>'+others.map(function(o,i){ return '<div class="swrow" data-ch="d:'+i+'"><div><b>'+esc(o.meal.name)+'</b><small>'+dayName(o.d)+' '+esc(o.meal.slot.toLowerCase())+' · resized to this meal</small></div><span>›</span></div>'; }).join(''):'')
       +'</div>';
     $('#sheetBg').hidden=false;
     $('#sheet').onclick=function(e){ var r=e.target.closest('[data-ch]'); if(!r) return; var c=r.dataset.ch;
-      delete ST.mods[key];
-      if(c==='random'){ delete ST.useSaved[key]; delete ST.useMeal[key]; var cur=ST.picks[key]; if(cur==null) cur=d%s.options.length; ST.picks[key]=(cur+1)%s.options.length; toast('New option'); }
+      if(c==='out'){ if(DIY){ lockSheet('out'); return; } openOut(key); return; }
+      if(c==='own'){ openOwn(key); return; }
+      delete ST.mods[key]; delete ST.fix[key]; (DECKS={});
+      if(c==='free'){ delete ST.useSaved[key]; delete ST.useMeal[key]; ST.fix[key]={free:1}; toast('Free meal set. The rest of the day made room.'); }
+      else if(c==='random'){ delete ST.useSaved[key]; delete ST.useMeal[key]; var cur=ST.picks[key]; if(cur==null) cur=d%s.options.length; ST.picks[key]=(cur+1)%s.options.length; toast('New option'); }
       else if(c==='back'){ delete ST.useSaved[key]; delete ST.useMeal[key]; }
+      else if(c.indexOf('s:')===0 && svO.some(function(x){return x.id===c.slice(2)})){ delete ST.useMeal[key]; delete ST.useSaved[key]; ST.fix[key]={meal:JSON.parse(JSON.stringify(svO.filter(function(x){return x.id===c.slice(2)})[0].meal))}; toast('Added. The rest of the day moved around it.'); }
       else if(c.indexOf('s:')===0){ delete ST.useMeal[key]; ST.useSaved[key]=c.slice(2); toast('Saved meal added to your plan'); }
       else { var o=others[+c.slice(2)], src=JSON.parse(JSON.stringify(CUR[o.key]||o.meal)), sm=(ST.mods[o.key]||{}).swaps;
         ST.mods[key]=sm?{swaps:JSON.parse(JSON.stringify(sm))}:{};           // her swaps come with it
         ST.mods[key].scale=Math.round(((s.target.protein||1)/Math.max(1,applyMods(src,ST.mods[key]).p))*20)/20;   // sized to this spot
-        delete ST.useSaved[key]; ST.useMeal[key]={meal:src, tag:'From Day '+(o.d+1)+' '+o.meal.slot.toLowerCase()}; toast('Meal moved in'); }
-      save(); $('#sheetBg').hidden=true; renderMeals(); };
+        delete ST.useSaved[key]; ST.useMeal[key]={meal:src, tag:'From '+dayName(o.d)+' '+o.meal.slot.toLowerCase()}; toast('Meal moved in'); }
+      save(); $('#sheetBg').hidden=true; renderMeals(); renderWeek(); };
   }
+  /* ===== EATING OUT + MY OWN MEALS (Jayme, Dec 16) =====
+     Pick a restaurant, then a meal she saved from there, one that fits her numbers, or her own order off the menu.
+     Saved meals carry the restaurant as their label, and Saved filters by it. */
+  function slotGoal(key){ if(!key) return null; var d=+key.slice(1,key.indexOf('|')), n=key.split('|')[1], o=ST.fix[key]; delete ST.fix[key]; var s=deckFor(d).slots.filter(function(x){return x.name===n})[0]; if(o) ST.fix[key]=o; if(!s) return null; var t=s.target; return {calories:Math.round(t.protein*4+t.carbs*4+t.fat*9), protein:t.protein}; }
+  function sheetHead(eb,h){ return '<button class="x" aria-label="Close">×</button><div class="eyebrow">'+esc(eb)+'</div><h2 style="margin:4px 0 8px;font-size:19px">'+esc(h)+'</h2>'; }
+  function keyName(key){ return key?dayName(+key.slice(1,key.indexOf('|')))+' · '+key.split('|')[1]:'Saved meals'; }
+  function openOut(key){
+    var all=restaurantChains(), labs=ST.saved.filter(function(x){return x.type==='out'}).map(function(x){return x.meal.label});
+    $('#sheet').innerHTML=sheetHead(keyName(key),'Where are you eating?')+'<input class="in" id="outQ" placeholder="Search '+all.length+' restaurants" autocomplete="off"><div id="outL" style="margin-top:6px"></div>';
+    function paint(){ var t=$('#outQ').value.toLowerCase().replace(/[^a-z0-9]/g,''), l=all.filter(function(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'').indexOf(t)>=0}).sort(function(a,b){return (labs.indexOf(b)>=0)-(labs.indexOf(a)>=0)});
+      $('#outL').innerHTML=l.map(function(c){var n=labs.filter(function(x){return x===c}).length; return '<div class="swrow" data-chain="'+esc(c)+'"><div><b>'+esc(c)+'</b>'+(n?'<small>'+n+' saved</small>':'')+'</div><span>›</span></div>'}).join('')
+        +'<div class="swrow" data-chain=""><div><b>Somewhere else</b><small>Type in the calories and macros</small></div><span>›</span></div>'; }
+    paint(); $('#sheetBg').hidden=false; $('#outQ').oninput=paint;
+    $('#sheet').onclick=function(ev){ var b=ev.target.closest('[data-chain]'); if(!b) return; if(!b.dataset.chain) openOwn(key,'Eating out'); else openChain(key,b.dataset.chain); };
+  }
+  function outSnap(chain, rows, key){ var m={out:1,label:chain,slot:key?key.split('|')[1]:'',cal:0,p:0,c:0,f:0,parts:[],how:''};
+    rows.forEach(function(x){ m.cal+=x.i.kcal*x.q; m.p+=x.i.p*x.q; m.c+=x.i.c*x.q; m.f+=x.i.f*x.q; m.parts.push({n:x.i.name+(x.i.serving&&x.i.serving.length<26?' ('+x.i.serving+')':''),u:'out',q:String(x.q),units:x.q}); });
+    m.name=rows.map(function(x){return (x.q>1?x.q+' ':'')+x.i.name}).join(' + '); return m; }
+  function openChain(key, chain){
+    var goal=slotGoal(key)||{calories:600,protein:40}, items=rmItems(chain), order=[], mode='fit', term='';
+    var R=restaurantMeals(chain, goal, {slot:/breakfast/i.test(key||'')?'breakfast':'meal', count:3, style:ST.style, allergies:ST.allergies, dislikes:dislikeStr()});
+    var saved=ST.saved.filter(function(x){return x.type==='out'&&x.meal.label===chain});
+    function tot(){ var m=outSnap(chain,order,key); return order.length?'<div class="meal" style="margin:10px 0"><b>Your order</b>'+macroChips(m)+'<ul class="ings">'+order.map(function(x,i){return '<li><span>'+esc(x.i.name)+'</span><span><button class="sw" data-om="'+i+'">−</button> <b>'+x.q+'</b> <button class="sw" data-op="'+i+'">+</button></span></li>'}).join('')+'</ul><button class="btn" data-use="order" style="width:100%">Use this order</button></div>':''; }
+    function list(){ var t=term.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean); return items.map(function(i,ix){return {i:i,ix:ix}}).filter(function(x){ var nm=(x.i.name+' '+x.i.serving).toLowerCase().replace(/[^a-z0-9 ]/g,''); return t.every(function(w){return nm.indexOf(w)>=0}); }).slice(0,60)
+      .map(function(x){return '<div class="swrow" data-add="'+x.ix+'"><div><b>'+esc(x.i.name)+'</b><small>'+esc(x.i.serving||'')+' · '+r0(x.i.kcal)+' cal · '+r0(x.i.p)+'g P · '+r0(x.i.c)+'g C · '+r0(x.i.f)+'g F</small></div><span>＋</span></div>'}).join('')||'<div class="empty">Nothing by that name. Try a shorter word.</div>'; }
+    function paint(){
+      $('#sheet').innerHTML=sheetHead(keyName(key),chain)+(key?'<p class="sub" style="margin:0 0 8px">This meal\'s target is about '+goal.calories+' cal and '+r0(goal.protein)+'g protein. If your order is bigger, your other meals get lighter.</p>':'')
+        +'<div class="seg" style="margin-bottom:10px"><button data-om2="fit"'+(mode==='fit'?' class="on"':'')+'>Fits my numbers</button><button data-om2="order"'+(mode==='order'?' class="on"':'')+'>My own order</button></div>'
+        +(mode==='fit'?(saved.length?'<h4>Saved from '+esc(chain)+'</h4>'+saved.map(function(x,i){return '<div class="swrow" data-use="s'+i+'"><div><b>'+esc(x.meal.name)+'</b><small>'+r0(x.meal.cal)+' cal · '+r0(x.meal.p)+'g protein</small></div><span>›</span></div>'}).join(''):'')
+          +'<h4>Suggested</h4>'+(R.options.map(function(o,i){return '<div class="swrow" data-use="r'+i+'"><div><b>'+esc(o.title)+'</b><small>'+r0(o.totals.kcal)+' cal · '+r0(o.totals.p)+'g protein</small></div><span>›</span></div>'}).join('')||'<div class="empty">Nothing on file fits. Build your own order.</div>')
+          :'<div id="ordT">'+tot()+'</div><input class="in" id="ordQ" placeholder="Search the menu" autocomplete="off"><div id="ordL" style="margin-top:6px">'+list()+'</div>'
+            +'<div class="swrow" data-type="1"><div><b>Can\'t find it?</b><small>Type in the numbers yourself</small></div><span>›</span></div>');
+      var q=$('#ordQ'); if(q){ q.value=term; q.oninput=function(){ term=q.value; $('#ordL').innerHTML=list(); }; } }
+    paint(); $('#sheetBg').hidden=false;
+    $('#sheet').onclick=function(ev){ var b=ev.target.closest('[data-om2],[data-add],[data-om],[data-op],[data-use],[data-type]'); if(!b) return; var D=b.dataset;
+      if(D.om2){ mode=D.om2; paint(); return; } if(D.type){ openOwn(key,chain); return; }
+      if(D.add!=null){ var it=items[+D.add], ex=order.filter(function(x){return x.i===it})[0]; if(ex) ex.q++; else order.push({i:it,q:1}); $('#ordT').innerHTML=tot(); toast('Added'); return; }
+      if(D.op!=null){ order[+D.op].q++; $('#ordT').innerHTML=tot(); return; } if(D.om!=null){ if(--order[+D.om].q<1) order.splice(+D.om,1); $('#ordT').innerHTML=tot(); return; }
+      if(D.use==='order') finishMeal(key, outSnap(chain,order,key), 'out');
+      else if(D.use[0]==='s') finishMeal(key, JSON.parse(JSON.stringify(saved[+D.use.slice(1)].meal)), 'out', true);
+      else { var o=R.options[+D.use.slice(1)], t=o.totals; finishMeal(key,{out:1,label:chain,name:o.title,slot:key?key.split('|')[1]:'',cal:t.kcal,p:t.p,c:t.c,f:t.f,how:'',parts:o.items.map(function(l){return {n:l.name,u:'out',q:String(l.qty),units:l.qty}})},'out'); }
+    };
+  }
+  /* type in any meal: name, label, numbers */
+  function openOwn(key, label){
+    var labs=[]; ST.saved.forEach(function(x){ if(x.meal.label&&labs.indexOf(x.meal.label)<0) labs.push(x.meal.label); }); restaurantChains().forEach(function(c){ if(labs.indexOf(c)<0) labs.push(c); });
+    $('#sheet').innerHTML=sheetHead(keyName(key),'Type in a meal')
+      +'<span class="lbl">Name</span><input class="in" id="owN" placeholder="Spicy chicken sandwich, medium fry, cone" autocomplete="off">'
+      +'<span class="lbl" style="margin-top:10px">Label</span><input class="in" id="owL" list="owLs" placeholder="Chick-fil-A, Morning coffee, Mom\'s house" autocomplete="off"><datalist id="owLs">'+labs.map(function(l){return '<option value="'+esc(l)+'">'}).join('')+'</datalist>'
+      +'<div class="fields" style="margin-top:10px"><div><span class="lbl">Calories</span><input class="in" id="owK" inputmode="decimal"></div><div><span class="lbl">Protein g</span><input class="in" id="owP" inputmode="decimal"></div><div><span class="lbl">Carbs g</span><input class="in" id="owC" inputmode="decimal"></div><div><span class="lbl">Fat g</span><input class="in" id="owF" inputmode="decimal"></div></div>'
+      +'<div class="check" id="owE"></div><button class="btn" id="owGo" style="width:100%;margin-top:10px">'+(key?'Next':'Save meal')+'</button>';
+    if(label) $('#owL').value=label; $('#sheetBg').hidden=false;
+    $('#sheet').onclick=function(ev){ if(ev.target.id!=='owGo') return; var v=function(i){return Math.max(0,parseFloat($('#'+i).value)||0)}, nm=$('#owN').value.trim(), lb=$('#owL').value.trim(), mc=v('owP')*4+v('owC')*4+v('owF')*9, k=v('owK')||Math.round(mc);
+      if(!nm){ $('#owE').textContent='Give it a name so you can find it again.'; return; } if(!(k>0)){ $('#owE').textContent='Add the calories, or the macros and we\'ll add them up.'; return; }
+      var ch=restaurantChains().filter(function(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'')===lb.toLowerCase().replace(/[^a-z0-9]/g,'')})[0];   // "chick fil a" files under Chick-fil-A
+      var m={out:1,label:ch||lb,name:nm,slot:key?key.split('|')[1]:'',cal:k,p:v('owP'),c:v('owC'),f:v('owF'),parts:[],how:''};
+      if(key) finishMeal(key,m,(ch||lb==='Eating out')?'out':'own'); else { saveMine(m,(ch||lb==='Eating out')?'out':'own'); $('#sheetBg').hidden=true; renderMeals(); toast('Saved'); } };
+  }
+  function saveMine(m,type){ if(!ST.saved.some(function(x){return x.type===type&&x.meal.name===m.name&&x.meal.label===m.label&&r0(x.meal.cal)===r0(m.cal)})) ST.saved.unshift({id:String(Date.now()),from:type,type:type,meal:JSON.parse(JSON.stringify(m)),mod:{}}); save(); }
+  function finishMeal(key, m, type, already){
+    if(!key){ saveMine(m,type); $('#sheetBg').hidden=true; renderMeals(); toast('Saved'); return; }
+    var d0=+key.slice(1,key.indexOf('|')), n=key.split('|')[1], on=[d0], keep=true, N=nDays();
+    function paint(){ $('#sheet').innerHTML=sheetHead(m.label||'My own meal',m.name)+macroChips(m)
+      +(N>1?'<span class="lbl" style="margin-top:12px">Put it on these days</span><div class="pills">'+Array.apply(null,{length:N}).map(function(_,i){ var ok=dayNames(i).indexOf(n)>=0; return ok?'<button class="pill'+(on.indexOf(i)>=0?' on':'')+'" data-pd="'+i+'">'+dayName(i)+'</button>':''; }).join('')+'</div>':'')
+      +(already?'':'<div class="tog'+(keep?' on':'')+'" data-keep="1" style="margin-top:12px"><span class="box">✓</span><div><b>Save this meal</b><span>Find it later under '+esc(m.label||'My own meals')+'.</span></div></div>')
+      +'<button class="btn" data-done="1" style="width:100%;margin-top:12px">Add to my plan</button>'; }
+    paint(); $('#sheet').onclick=function(ev){ var b=ev.target.closest('[data-pd],[data-keep],[data-done]'); if(!b) return;
+      if(b.dataset.pd!=null){ toggleIn(on,+b.dataset.pd); paint(); return; } if(b.dataset.keep){ keep=!keep; paint(); return; }
+      if(!on.length){ toast('Pick at least one day'); return; }
+      on.forEach(function(i){ var k=pre()+i+'|'+n; delete ST.useSaved[k]; delete ST.useMeal[k]; delete ST.mods[k]; ST.fix[k]={meal:JSON.parse(JSON.stringify(Object.assign({},m,{slot:n})))}; });
+      if(keep&&!already) saveMine(m,type); DECKS={}; save(); $('#sheetBg').hidden=true; renderWeek(); if(!$('#v-meals').hidden) renderMeals(); toast('Added. The rest of the day moved around it.'); };
+  }
+  document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-own],[data-sf]'); if(!b) return;
+    if(b.dataset.own){ openOwn(null); return; } SF=b.dataset.sf; renderMeals(); });
   /* ===== RESIZE A MEAL TO A CALORIE NUMBER (Dec 9 call) ===== */
   function openResize(key){
     var m=mealForKey(key); if(!m) return;
-    var base=m.cal/(m.scale||1), slot=key.split('|')[1], s=DECK&&DECK.slots.filter(function(x){return x.name===slot})[0];
+    var base=m.cal/(m.scale||1), slot=key.split('|')[1], s=(/^[dw]\d/.test(key)?deckFor(+key.slice(1,key.indexOf('|'))):DECK||build()).slots.filter(function(x){return x.name===slot})[0];
     var tgt=s?Math.round(s.target.protein*4+(s.target.carbs||0)*4+(s.target.fat||0)*9):null;
     $('#sheet').innerHTML='<button class="x" aria-label="Close">×</button><div class="eyebrow">Resize</div>'
       +'<h2 style="margin:4px 0 4px;font-size:19px">'+esc(m.name)+'</h2>'
@@ -734,16 +931,19 @@ window.MB_BOOT=function(){
       if(k.indexOf('s|')===0){ ST.saved=ST.saved.filter(function(x){return 's|'+x.id!==k}); save(); renderMeals(); toast('Removed from saved'); return; }
       var ex=ST.saved.filter(function(x){return x.from===k})[0];
       if(ex){ ST.saved=ST.saved.filter(function(x){return x!==ex}); toast('Removed from saved'); }
-      else { ST.saved.unshift({id:String(Date.now()), from:k, type:'recipe', meal:CUR[k], mod:JSON.parse(JSON.stringify(ST.mods[k]||{}))}); toast('Saved to My saved recipes'); }
+      else { ST.saved.unshift({id:String(Date.now()), from:k, type:'recipe', tgt:slotCal(CUR[k].slot), meal:CUR[k], mod:JSON.parse(JSON.stringify(ST.mods[k]||{}))}); toast('Saved to My saved recipes'); }
       save(); renderMeals(); return;
     }
     if(t.dataset.por){
-      var mk=t.dataset.key, md=modFor(mk); if(!md) return;
+      var mk=t.dataset.key;
+      if(/^[dw]\d+\|.*shake/i.test(mk)){ ST.shakeG=Math.max(15,Math.min(75,(+ST.shakeG||30)+(t.dataset.por==='+'?5:-5))); Object.keys(ST.mods).forEach(function(x){ if(/shake/i.test(x)) delete ST.mods[x]; });
+        (DECK=null,DECKS={}); save(); renderMealTable(); rerender(); toast('Shake is '+ST.shakeG+'g protein. Your meals moved with it.'); return; }
+      var md=modFor(mk); if(!md) return;
       md.scale=Math.max(0.4,Math.min(2.5,Math.round(((md.scale||1)+(t.dataset.por==='+'?0.1:-0.1))*10)/10));
       save(); rerender(); return;
     }
     if(t.dataset.another){
-      var ak=t.dataset.another, slot=ak.split('|')[1], s=DECK.slots.filter(function(x){return x.name===slot})[0];
+      var ak=t.dataset.another, slot=ak.split('|')[1], s=deckFor(+ak.slice(1,ak.indexOf('|'))).slots.filter(function(x){return x.name===slot})[0];
       var d=+ak.slice(1,ak.indexOf('|')), cur=ST.picks[ak]; if(cur==null) cur=d%s.options.length;
       if(ST.useSaved[ak]){ delete ST.useSaved[ak]; delete ST.mods[ak]; save(); renderMeals(); return; }
       ST.picks[ak]=(cur+1)%s.options.length; delete ST.mods[ak]; save(); renderMeals(); return;
@@ -751,11 +951,11 @@ window.MB_BOOT=function(){
     if(t.dataset.remove){ ST.saved=ST.saved.filter(function(x){return 's|'+x.id!==t.dataset.remove}); Object.keys(ST.useSaved).forEach(function(k){ if('s|'+ST.useSaved[k]===t.dataset.remove) delete ST.useSaved[k]; }); save(); renderMeals(); toast('Removed from saved'); return; }
     if(t.dataset.swap!=null){ openSwap(t.dataset.key, +t.dataset.swap); }
   });
-  function rerender(){ if(!$('#v-meals').hidden||!$('#v-saved').hidden) renderMeals(); if(!$('#v-bowl').hidden) renderBuild(); }
+  function rerender(){ DECKS={}; if(!$('#v-meals').hidden||!$('#v-saved').hidden) renderMeals(); if(!$('#v-bowl').hidden) renderBuild(); }
 
   /* custom meal food swaps: same macro, the food you'd rather eat */
   function openSwap(key, i){
-    var base=(key.indexOf('s|')===0)? (ST.saved.filter(function(x){return 's|'+x.id===key})[0]||{}).meal : CUR[key];
+    var base=(key.indexOf('s|')===0)? fitted(ST.saved.filter(function(x){return 's|'+x.id===key})[0]) : CUR[key];
     if(!base) return;
     var pt=base.parts[i], hit=swapFind(pt.n); if(!hit) return;
     var f=hit.food, units=(pt.u==='g'&&f.u==='g')?pt.units:((partGrams(pt,1)||0)/((GRAMS_PER_UNIT[f.n])||1))||1;
@@ -797,7 +997,8 @@ window.MB_BOOT=function(){
       +list.map(function(it){ var m=applyMods(it.meal,it.mod); return '<div class="swrow" data-pick="'+esc(it.id)+'"><div><b>'+esc(m.name)+'</b><small>'+esc(m.slot)+' · '+r0(m.cal)+' cal · '+r0(m.p)+'g protein</small></div><span>›</span></div>'; }).join('');
     $('#sheetBg').hidden=false;
     $('#sheet').onclick=function(e){ var r=e.target.closest('[data-pick]'); if(!r) return;
-      ST.useSaved[key]=r.dataset.pick; delete ST.mods[key]; save(); $('#sheetBg').hidden=true; renderMeals(); toast('Saved meal added to your plan'); };
+      var pk=list.filter(function(x){return x.id===r.dataset.pick})[0]; delete ST.fix[key]; delete ST.useSaved[key]; delete ST.useMeal[key]; DECKS={};
+      if(pk&&pk.meal.out) ST.fix[key]={meal:JSON.parse(JSON.stringify(pk.meal))}; else ST.useSaved[key]=r.dataset.pick; delete ST.mods[key]; renderWeek(); save(); $('#sheetBg').hidden=true; renderMeals(); toast('Saved meal added to your plan'); };
   }
 
   /* ---------- add to Cronometer ----------
@@ -809,10 +1010,12 @@ window.MB_BOOT=function(){
     q=String(q).replace(/\s*\([^)]*\)/g,'').replace(/(\d*)([¼½¾])/g,function(m,d,f){ return (d||'0')+({'¼':'.25','½':'.5','¾':'.75'})[f]; }).trim();
     return q+(raw?', raw':'');
   }
+  function p1(q){ return q||'1'; }
   function cronoLines(m){
     var sc=m.scale||1;
     return m.parts.map(function(pt){
       if(pt.swap) return cleanQty(pt.swap.qty);
+      if(pt.u==='out') return (p1(pt.q))+' '+pt.n+(m.label?' ('+m.label+')':'');
       if(pt.u==='taste' || !(pt.units>0.05) || /^water$/i.test(pt.n)) return null;
       var nm=String(pt.n).replace(/\s*\(raw\)/,', raw'), g=partGrams(pt,sc);
       /* SAY THE STATE (Jayme's Dec 10 Cronometer test): "40 g white rice" read as cooked or dry is a 3x
@@ -820,7 +1023,8 @@ window.MB_BOOT=function(){
       if(pt.st && !/\b(raw|cooked|dry|uncooked)\b/i.test(nm)) nm+=', '+pt.st;   /* recipe grains: state set by the Dec 12 USDA audit */
       if(!/\b(raw|cooked|dry|uncooked|canned|baked|boiled)\b/i.test(nm)){
         var fd=(typeof swapFind==='function')&&swapFind(pt.n), src=fd&&fd.food&&fd.food.src||'';
-        if(/cooked|boiled|baked|roasted|grilled/i.test(src)) nm+=', cooked';
+        if(/(rolled|old-fashioned) oats$/i.test(nm)) nm+=', dry';
+        else if(/cooked|boiled|baked|roasted|grilled/i.test(src)) nm+=', cooked';
         else if(/\bdry\b|uncooked/i.test(src)) nm+=', dry';
         else if(!fd && /beef|chicken|turkey|pork|fish|salmon|\bcod\b|tilapia|shrimp|prawn|steak|sirloin|bison|lamb|scallop|tuna fillet/i.test(nm) && !/canned|rotisserie|smoked|deli|jerky|sausage|bacon|broth|stock|roast(ed)? turkey/i.test(nm)) nm+=', raw';
       }
@@ -829,7 +1033,7 @@ window.MB_BOOT=function(){
     }).filter(Boolean);
   }
   function mealForKey(key){
-    if(key.indexOf('s|')===0){ var s=ST.saved.filter(function(x){return 's|'+x.id===key})[0]; return s?applyMods(s.meal,s.mod):null; }
+    if(key.indexOf('s|')===0){ var s=ST.saved.filter(function(x){return 's|'+x.id===key})[0]; return s?applyMods(fitted(s),s.mod):null; }
     if(key==='bowl'||key==='oats') return CUR[key]?applyMods(CUR[key],{}):null;
     return CUR[key]?applyMods(CUR[key], ST.mods[key]):null;
   }
@@ -859,10 +1063,10 @@ window.MB_BOOT=function(){
     if(!ST.built){ $('#gList').innerHTML='<div class="empty" style="border:0">Build your meals first. Your list fills in from them.</div>'; return; }
     var days=planDays(), tot={}, chk={};
     try{ chk=JSON.parse(localStorage.getItem(GKEY)||'{}'); }catch(e){}
-    days.forEach(function(meals){ meals.forEach(function(x){
-      if(x.leftover) return;   // cooked with the night before
-      var mult=1;
-      if(ST.coec && /dinner/i.test(x.meal.slot)) mult=2;   // the double batch
+    var gr=weekOn()?GR:'all'; $('#gRange').hidden=!weekOn(); $all('#gRange button').forEach(function(b){b.classList.toggle('on',b.dataset.gr===GR)});
+    if(gr==='a') days=days.slice(0,3); if(gr==='b') days=days.slice(3);
+    days.forEach(function(meals){ meals.forEach(function(x){ if(x.meal.out||x.meal.free) return;   // someone else is cooking
+      var mult=1;   // leftovers count at their own size, so the total is exactly what gets eaten
       x.meal.parts.forEach(function(pt){
         var name=pt.swap?pt.swap.name:pt.n, sec=pt.swap?'Swapped in':(pt.sec||foodSection(pt.n)||'Pantry and spices');
         if(/^water$/i.test(name)) return;   // tap water is not a grocery
@@ -877,7 +1081,7 @@ window.MB_BOOT=function(){
       });
     }); });
     var secs={}; Object.keys(tot).forEach(function(k){ var o=tot[k]; (secs[o.sec]=secs[o.sec]||[]).push(o); });
-    var DN=ST.days+' day'+(ST.days>1?'s':'');
+    var DN=days.length+' day'+(days.length>1?'s':'');
     $('#gEyebrow').textContent='Your plan · '+DN+' of meals';
     $('#gTitle').textContent=GMODE==='prep'?'Meal prep':'Groceries';
     $('#gSteps').hidden=$('#gList').hidden=$('#gClear').hidden=(GMODE==='prep'); $('#gPrep').hidden=(GMODE!=='prep');
@@ -900,7 +1104,8 @@ window.MB_BOOT=function(){
   /* ===== MEAL PREP MODE (Dec 9 call) =====
      Not recipes: the batch-cook list for the whole prep. "Cook 2.4 lb chicken breast" for N days,
      with the per-meal portion beside it so you can split it into containers. */
-  var GMODE='shop';
+  var GMODE='shop', GR='all';
+  $('#gRange').addEventListener('click',function(e){ var b=e.target.closest('[data-gr]'); if(!b) return; GR=b.dataset.gr; renderGroceries(); });
   $('#gMode').addEventListener('click',function(e){ var b=e.target.closest('[data-gm]'); if(!b) return; GMODE=b.dataset.gm; renderGroceries(); });
   var PREP=[
     {k:'protein', t:'Cook your proteins', how:'Bake, grill or air-fry it all at once. Weigh it raw for the total, then split it into containers.',
@@ -1135,7 +1340,7 @@ window.MB_BOOT=function(){
     CUR.bowl={name:m.name, slot:m.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:Y?'Stir any protein powder into the yogurt first so it stays smooth. Top with the fruit, the oats or granola, and the nuts or seeds.':'Cook the protein, warm the carb, pile it in a bowl with the veggies, and finish with the fat.', parts:bparts};
     $('#bowlSave2').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.bowl));
-      ST.saved.unshift({id:String(Date.now()), from:Y?'yogurt':'bowl', type:'goto', meal:snap, mod:{}}); save(); toast((Y?'Yogurt bowl':'Bowl')+' saved to My go-to meals');
+      ST.saved.unshift({id:String(Date.now()), from:Y?'yogurt':'bowl', type:'goto', tgt:slotCal(snap.slot), meal:snap, mod:{}}); save(); toast((Y?'Yogurt bowl':'Bowl')+' saved to My go-to meals');
     };
   }
   document.addEventListener('click',function(e){
@@ -1240,7 +1445,7 @@ window.MB_BOOT=function(){
       : (JAR.shape==='pudding'?'Cheesecake':JAR.shape==='creamy'?'Creamy':'Classic')+(nice?' '+nice:'')+' Overnight Oats';
     var COLR={oats:'var(--gold)',protein:'var(--red)',fat:'var(--blue)',fruit:'var(--fruit)'};
     var rows=J.items.map(function(it){
-      var key=it.cat==='oats'?'oats':it.n, lbl=it.cat==='oats'?(gf?'certified gluten-free rolled oats':'rolled oats'):it.n;
+      var key=it.cat==='oats'?'oats':it.n, lbl=it.cat==='oats'?(gf?'certified gluten-free old-fashioned oats':'old-fashioned oats'):it.n;
       var hint=unitHint(it.n, it.g);
       return '<li class="bl"><div class="amt"><i class="dot" style="background:'+COLR[it.cat]+'"></i>'
         +'<input class="in hv'+(it.fixed?' ed':'')+'" data-ocap="'+esc(key)+'" inputmode="decimal" value="'+r0(it.g)+'">'
@@ -1274,12 +1479,12 @@ window.MB_BOOT=function(){
       renderOats();
     }); });
     var rs=$('#oatsReset'); if(rs) rs.onclick=function(){ JAR.caps={}; renderOats(); };
-    var oparts=J.items.map(function(it){ return {n:it.cat==='oats'?(gf?'certified gluten-free rolled oats':'rolled oats'):it.n, units:it.g, u:'g', gpe:0}; });
+    var oparts=J.items.map(function(it){ return {n:it.cat==='oats'?(gf?'certified gluten-free old-fashioned oats':'old-fashioned oats'):it.n, units:it.g, u:'g', gpe:0}; });
     oparts.push({n:LQ.n, units:J.liquid, u:'g', gpe:0});
     CUR.oats={name:name, slot:JAR.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:how+' '+OATS_SOAK, parts:oparts, nocook:true};
     $('#oatsSave').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.oats));
-      ST.saved.unshift({id:String(Date.now()), from:'oats', type:'goto', meal:snap, mod:{}}); save(); toast('Jar saved to My go-to meals');
+      ST.saved.unshift({id:String(Date.now()), from:'oats', type:'goto', tgt:slotCal(snap.slot), meal:snap, mod:{}}); save(); toast('Jar saved to My go-to meals');
     };
   }
   document.addEventListener('click',function(e){
@@ -1289,7 +1494,7 @@ window.MB_BOOT=function(){
     else {
       var arr=JAR[k], i=arr.indexOf(n);
       if(i>=0){ if(arr.length>1 || k!=='p'){ arr.splice(i,1); delete JAR.caps[n]; } }   // fat and fruit can go to none (Jayme, Dec 9)
-      else { if(arr.length>=MAXPICK){ delete JAR.caps[arr.shift()]; } arr.push(n); }
+      else { if(arr.length>=(k==='p'?2:MAXPICK)){ delete JAR.caps[arr.shift()]; } arr.push(n); }
     }
     renderOats();
   });
@@ -1344,18 +1549,70 @@ window.MB_BOOT=function(){
     var div=(ST.per==='meal')?mealsCount():1, v=Math.max(0,+this.value||0)*div, k=FIELDS[id];
     ST[k]=Math.round(v); ST.capNote='';
     autoAdjust(k);
-    save(); fillTargets(); renderMealTable(); DECK=null;
+    save(); fillTargets(); renderMealTable(); (DECK=null,DECKS={});
   })});
   $all('#perSeg button').forEach(function(b){b.addEventListener('click',function(){ST.per=b.dataset.per; $all('#perSeg button').forEach(function(x){x.classList.toggle('on',x===b)}); save(); fillTargets();})});
-  $('#flex').addEventListener('input',function(){ ST.flex=+this.value; save(); fillTargets(); renderMealTable(); DECK=null; });
+  $('#flex').addEventListener('input',function(){ ST.flex=+this.value; save(); fillTargets(); renderMealTable(); (DECK=null,DECKS={}); });
 
   function renderFreq(){
     $('#freqPills').innerHTML=FREQUENCY_ORDER.map(function(f){
       if(DIY && f==='4') return '<button class="pill lockd" data-lock="four">🔒 4 meals</button>';
       return '<button class="pill'+(ST.freq===f?' on':'')+'" data-freq="'+esc(f)+'">'+esc(f==='2 + shake'?'2 + protein shake':f==='3 + shake'?'3 + protein shake':f+' meals')+'</button>';}).join('');
   }
-  $('#freqPills').addEventListener('click',function(e){var lk=e.target.closest('[data-lock]'); if(lk){ lockSheet(lk.dataset.lock); return; } var b=e.target.closest('[data-freq]'); if(!b) return; ST.freq=b.dataset.freq; ST.pct=[]; save(); renderFreq(); renderMealTable(); fillTargets(); DECK=null;});
+  $('#freqPills').addEventListener('click',function(e){var lk=e.target.closest('[data-lock]'); if(lk){ lockSheet(lk.dataset.lock); return; } var b=e.target.closest('[data-freq]'); if(!b) return; ST.freq=b.dataset.freq; ST.pct=[]; save(); renderFreq(); renderMealTable(); fillTargets(); (DECK=null,DECKS={});});
+  function renderTrain(){
+    var four=ST.freq==='4'&&!DIY; $('#trainBox').hidden=!four; $('#shakeBox').hidden=!hasShake();
+    if(four){ var nm=(mealNames()||[]).join('|'), on=TRAIN.filter(function(t){return t[2].join('|')===nm})[0], any=/workout/.test(nm);
+      $('#trainPills').innerHTML=TRAIN.map(function(t){ return '<button class="pill'+((on?on===t:(!any&&!t[0]))?' on':'')+'" data-train="'+t[0]+'">'+t[1]+'</button>'; }).join('');
+      $('#trainNote').innerHTML=any?(ST.split==='custom'?'Your own % split is on, so it wins. Tap <b>Automatic</b> to use workout timing.':'Protein stays even. More of your carbs go before and after you train, and most of your fat goes to the other meals.'):'Pick a time and two of your meals become <b>Pre-workout</b> and <b>Post-workout</b>.'; }
+    if(hasShake()){ var SH=shakeInfo(), w=ST.powder||{};
+      $('#shakePills').innerHTML=[25,30,40,50].concat([25,30,40,50].indexOf(+ST.shakeG)<0?[+ST.shakeG]:[]).sort(function(a,b){return a-b}).map(function(g){return '<button class="pill'+(+ST.shakeG===g?' on':'')+'" data-shg="'+g+'">'+g+' g protein</button>'}).join('');
+      $('#shakeNote').innerHTML='<b>'+r0(SH.cal)+' cal · '+r0(SH.p)+'g protein</b> · about '+r0(SH.grams)+' g of powder. It comes off your day first. Your meals cover the rest.';
+      [['pwG','g'],['pwCal','cal'],['pwP','p'],['pwC','c'],['pwF','f']].forEach(function(x){ if(document.activeElement!==$('#'+x[0])) $('#'+x[0]).value=w[x[1]]!=null?w[x[1]]:''; }); }
+  }
+  $('#trainPills').addEventListener('click',function(ev){ var b=ev.target.closest('[data-train]'); if(!b) return;
+    ST.names=TRAIN.filter(function(t){return t[0]===b.dataset.train})[0][2].slice(); namesChanged(); });
+  /* workout meals start as Basic: quick foods hit the low-fat numbers closest. She can switch them to Recipe. */
+  function namesChanged(){ (ST.names||[]).forEach(function(n){ if(WORKOUT_KINDS.indexOf(n)>=0 && !(ST.wkSeen||{})[n]){ ST.wkSeen=ST.wkSeen||{}; ST.wkSeen[n]=1; if(ST.basic.indexOf(n)<0) ST.basic.push(n); } });
+    ST.built=false; (DECK=null,DECKS={}); save(); renderMealTable(); }
+  function shakeChanged(){ (DECK=null,DECKS={}); save(); renderMealTable(); }
+  $('#shakePills').addEventListener('click',function(ev){ var b=ev.target.closest('[data-shg]'); if(!b) return; ST.shakeG=+b.dataset.shg; shakeChanged(); });
+  ['pwG','pwCal','pwP','pwC','pwF'].forEach(function(id){ $('#'+id).addEventListener('change',function(){
+    var v=function(i){ var x=parseFloat($('#'+i).value); return x>=0?x:null; }, w={g:v('pwG'),cal:v('pwCal'),p:v('pwP'),c:v('pwC')||0,f:v('pwF')||0};
+    if(!(w.g>0&&w.cal>0&&w.p>0)){ $('#pwNote').textContent='Add the scoop size, calories and protein to use it.'; if(ST.powder){ ST.powder=null; } return; }
+    if(w.p>w.g){ $('#pwNote').textContent='Protein can\'t be more than the scoop weight. Check the label.'; return; }
+    ST.powder=w; $('#pwNote').textContent='Saved. Every shake uses your powder.'; shakeChanged(); }); });
+  $('#pwClear').addEventListener('click',function(){ ST.powder=null; $('#pwNote').textContent=''; ['pwG','pwCal','pwP','pwC','pwF'].forEach(function(i){$('#'+i).value=''}); shakeChanged(); });
+  var OPENDAY=-1;
+  /* she picked something for this lunch herself, so leftovers step aside */
+  function ownLunch(d,n){ var k=pre()+d+'|'+n, w=dayCfg(d); return !!(ST.useSaved[k]||ST.useMeal[k]||(w&&w.k&&w.k[n])); }
+  function isLeft(d,n){ return !!(ST.coec && /lunch/i.test(n) && d>0 && !fixOf(d,n) && !ownLunch(d,n) && dayNames(d-1).indexOf('Dinner')>=0 && !fixOf(d-1,'Dinner')); }
+  function slotSay(d,n){ if(isLeft(d,n)) return 'Leftovers'; var f=fixOf(d,n); if(f) return f.free?'Free meal':(f.meal.label||f.meal.name); var us=ST.useSaved['w'+d+'|'+n], sv=us&&ST.saved.filter(function(x){return x.id===us})[0]; if(sv) return sv.meal.name; return dayBasic(d).indexOf(n)>=0?'Basic':'Recipe'; }
+  function renderWeek(){ if(DIY) return; $('#weekCard').hidden=false; $('#togWeek').classList.toggle('on',weekOn());
+    if(!weekOn()){ $('#weekRows').innerHTML=''; $('#weekNote').textContent=''; return; }
+    $('#weekRows').innerHTML=WD.map(function(w,d){ var f=dayFreq(d), ns=dayNames(d), cfg=dayCfg(d), tr=/workout/.test(ns.join());
+      return '<details class="wday" data-wd="'+d+'"'+(OPENDAY===d?' open':'')+'><summary><b>'+w+'</b><span>'+ns.map(function(n){return '<i>'+esc(n)+'</i> '+esc(slotSay(d,n))}).join('<br>')+(/shake/.test(f)?'<br><i>Shake</i> '+ST.shakeG+'g protein':'')+'</span></summary><div class="wbody">'
+        +'<div class="mrow"><b>Meals this day</b><select class="sel" data-wf="'+d+'">'+FREQUENCY_ORDER.map(function(x){return '<option value="'+x+'"'+(x===f?' selected':'')+'>'+(/shake/.test(x)?x.replace('shake','protein shake'):x+' meals')+'</option>'}).join('')+'</select></div>'
+        +(mealsPerDay(f)===4?'<div class="mrow"><b>Training</b><select class="sel" data-wt="'+d+'">'+TRAIN.map(function(t){return '<option value="'+t[0]+'"'+(t[2].join()===ns.join()?' selected':'')+'>'+(t[0]?t[1]:'Not today')+'</option>'}).join('')+'</select></div>':'')
+        +ns.map(function(n){ var x=fixOf(d,n), v=isLeft(d,n)?'left':x?(x.free?'free':'out'):(dayBasic(d).indexOf(n)>=0?'basic':'recipe');
+          return '<div class="mrow"><b>'+esc(n)+'</b><select class="sel" data-ws="'+d+'|'+esc(n)+'">'+(/lunch/i.test(n)&&ST.coec&&d>0&&dayNames(d-1).indexOf('Dinner')>=0&&!fixOf(d-1,'Dinner')?[['left','Leftovers from '+WD[d-1]]]:[]).concat([['recipe','Recipe'],['basic','Basic'],['free','Free meal']]).concat(x&&x.meal?[['out',(x.meal.label||'My meal')+': '+x.meal.name]]:[]).concat([['pick','Eating out…'],['own','Type in a meal…']]).concat(ST.saved.length?[['saved','One of my saved meals…']]:[]).map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></div>'; }).join('')
+        +'</div></details>'; }).join('');
+    var c=freeInfo(); $('#weekNote').innerHTML=c>2?'That\'s <b>'+c+' free meals</b>. Two a week are already built into your numbers. More than two slows things down.':c?'<b>'+c+' free meal'+(c>1?'s':'')+'</b> this week. Two are built into your numbers.':'Two free meals a week are built into your numbers. Pick the days you want them.';
+    $all('.wday').forEach(function(x){ x.addEventListener('toggle',function(){ if(x.open) OPENDAY=+x.dataset.wd; else if(OPENDAY===+x.dataset.wd) OPENDAY=-1; }); });
+  }
+  $('#togWeek').addEventListener('click',function(){ ST.weekOn=!ST.weekOn; DECKS={}; save(); renderWeek(); });
+  $('#weekRows').addEventListener('change',function(ev){ var t=ev.target, D=t.dataset;
+    if(D.wf!=null){ dayCfg(+D.wf).freq=t.value; }
+    else if(D.wt!=null){ dayCfg(+D.wt).train=t.value; if(t.value){ var k=dayCfg(+D.wt); k.k=k.k||{}; WORKOUT_KINDS.forEach(function(n){ if(!k.k[n]) k.k[n]='basic'; }); } }
+    else if(D.ws!=null){ var d=+D.ws.split('|')[0], n=D.ws.split('|')[1], key='w'+d+'|'+n, v=t.value;
+      if(v==='out') return;
+      if(v==='pick'){ renderWeek(); openOut(key); return; } if(v==='own'){ renderWeek(); openOwn(key); return; }
+      if(v==='saved'){ renderWeek(); openUseSaved(key); return; }
+      delete ST.fix[key]; delete ST.useSaved[key]; delete ST.useMeal[key]; delete ST.mods[key];
+      if(v==='free') ST.fix[key]={free:1}; else if(v==='left'){ var wl=dayCfg(d); if(wl.k) delete wl.k[n]; } else { var w=dayCfg(d); w.k=w.k||{}; w.k[n]=v; } }
+    DECKS={}; save(); renderWeek(); });
   function renderMealTable(){
+    renderTrain(); renderWeek();
     var F=flexed(), S=mealSplit({calories:F.calories,protein:F.protein,carbs:F.carbs,fat:F.fat}, ST.freq, ST.shakeG, null, mealNames());
     var n=S.meals, base=mealSplitPct(n, null);
     if(ST.split==='custom' && ST.pct.length!==n){
@@ -1364,19 +1621,22 @@ window.MB_BOOT=function(){
       var want=Math.round(base.reduce(function(a,b){return a+b.e},0)*100/5)*5, got=ST.pct.reduce(function(a,b){return a+b},0);
       var big=ST.pct.indexOf(Math.max.apply(null,ST.pct)); ST.pct[big]+=want-got;
     }
+    var KINDS=MEAL_KINDS.concat(n===4&&!DIY?WORKOUT_KINDS:[]);
     var d=build(), rows=d.slots.map(function(s){
-      var t=s.target, kc=(t.protein||0)*4+(t.carbs||0)*4+(t.fat||0)*9, i=d.slots.indexOf(s), isShake=/shake/i.test(s.name);
+      var t=s.target, kc=t.calories||((t.protein||0)*4+(t.carbs||0)*4+(t.fat||0)*9), i=d.slots.indexOf(s), isShake=/shake/i.test(s.name);
       var pv=Math.round((ST.pct[i]||0)/5)*5, opts=[]; for(var o=5;o<=70;o+=5) opts.push(o); if(opts.indexOf(pv)<0) opts.push(pv);
       var pct=(!isShake && ST.split==='custom')?'<select class="in" data-pct="'+i+'" style="width:auto;min-width:72px;padding:6px 8px;min-height:36px">'+opts.sort(function(a,b){return a-b}).map(function(o){return '<option value="'+o+'"'+(o===pv?' selected':'')+'>'+o+'%</option>'}).join('')+'</select>':'';
-      var nmCell=isShake?esc(s.name):'<select class="in mk" data-mk="'+d.slots.filter(function(x){return !/shake/i.test(x.name)}).indexOf(s)+'">'+MEAL_KINDS.concat(MEAL_KINDS.indexOf(s.name)<0?[s.name]:[]).map(function(k){return '<option'+(k===s.name?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select>';
+      var nmCell=isShake?esc(s.name):'<select class="in mk" data-mk="'+d.slots.filter(function(x){return !/shake/i.test(x.name)}).indexOf(s)+'">'+KINDS.concat(KINDS.indexOf(s.name)<0?[s.name]:[]).map(function(k){return '<option'+(k===s.name?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select>';
       return '<tr><td>'+nmCell+'</td>'+(ST.split==='custom'?'<td>'+pct+'</td>':'')+'<td>'+r0(kc)+'</td><td>'+r0(t.protein)+'</td><td>'+(t.carbs!=null?r0(t.carbs):'–')+'</td><td>'+(t.fat!=null?r0(t.fat):'–')+'</td></tr>';
     }).join('');
     $('#mealTbl').innerHTML='<tr><th>Meal</th>'+(ST.split==='custom'?'<th>%</th>':'')+'<th>Cal</th><th>P</th><th>C</th><th>F</th></tr>'+rows;
     var sum=ST.pct.reduce(function(a,b){return a+(+b||0)},0);
-    $('#pctCheck').innerHTML=ST.split==='custom'?'Your split adds to <b>'+sum+'%</b>'+(sum!==100?' · pick numbers that add to 100, or we scale it for you':''):'Automatic: a lighter breakfast and a bigger dinner, the way most people actually eat.';
+    $('#pctCheck').innerHTML=ST.split==='custom'?'Your split adds to <b>'+sum+'%</b>'+(sum!==100?' · pick numbers that add to 100, or we scale it for you':''):/workout/.test((mealNames()||[]).join())&&n===4?'Automatic: carbs around your workout, fat in the other meals, protein even.':'Automatic: a lighter breakfast and a bigger dinner, the way most people actually eat.';
     $all('#mealTbl [data-mk]').forEach(function(sel){ sel.addEventListener('change',function(){
       var cur=build().slots.filter(function(x){return !/shake/i.test(x.name)}).map(function(x){return x.name});
-      cur[+sel.dataset.mk]=sel.value; ST.names=cur; ST.built=false; save(); renderMealTable(); }); });
+      var put=function(i,v){ var j=cur.indexOf(v); if(j>=0&&j!==i) cur[j]=cur[i]; cur[i]=v; }, i=+sel.dataset.mk;   /* one of each: picking a name already used trades places */
+      put(i,sel.value); if(sel.value==='Pre-workout'&&i<3) put(i+1,'Post-workout'); if(sel.value==='Post-workout'&&i>0) put(i-1,'Pre-workout');
+      ST.names=cur; namesChanged(); }); });
     $all('#mealTbl [data-pct]').forEach(function(inp){ inp.addEventListener('change',function(){ ST.pct[+inp.dataset.pct]=Math.max(0,+inp.value||0); save(); renderMealTable(); }); });
     renderTypes(d);
   }
@@ -1395,7 +1655,7 @@ window.MB_BOOT=function(){
     var nm=b.dataset.mn, i=ST.basic.indexOf(nm);
     if(b.dataset.mt==='basic' && i<0) ST.basic.push(nm);
     if(b.dataset.mt==='recipe' && i>=0) ST.basic.splice(i,1);
-    ST.built=false; DECK=null; save(); renderMealTable();
+    ST.built=false; (DECK=null,DECKS={}); save(); renderMealTable();
   });
   function infoSheet(){
     $('#sheet').innerHTML='<button class="x" aria-label="Close">×</button><h2 style="margin:0 0 10px">Basic or recipe?</h2>'
@@ -1407,8 +1667,9 @@ window.MB_BOOT=function(){
   }
   /* THE QUIET SELL: a locked feature opens one sheet with two ways to buy. */
   var LOCKS={
-    four:{t:'4 meals a day', b:'Eat four times a day, built to your numbers.', g:'get 4-meal days'},
+    four:{t:'4 meals a day', b:'Eat four times a day, built to your numbers, with your pre- and post-workout meals labeled and timed around your training.', g:'get 4-meal days'},
     recipe:{t:'Recipe meals', b:'Set any meal to Recipe and it pulls from our library of over 1,400 recipes, portioned to your numbers, with the groceries built in.', g:'get recipe meals'},
+    out:{t:'Eating out', b:'Pick from 48 restaurants, choose your order, and the rest of your day adjusts around it.', g:'plan your meals out'},
     week:{t:'Plan your whole week', b:'Set each day on its own: 3 meals one day, 2 and a shake the next. Pick your free-meal days and the rest of your meals adjust around them.', g:'plan your whole week'}
   };
   function lockSheet(k){
@@ -1428,7 +1689,7 @@ window.MB_BOOT=function(){
   var ALLERGIES=[['dairy','Dairy'],['egg','Eggs'],['gluten','Gluten'],['peanut','Peanuts'],['nut','Tree nuts'],['soy','Soy'],['fish','Fish'],['shellfish','Shellfish'],['sesame','Sesame'],['coconut','Coconut'],['corn','Corn']];
   var DISLIKES=['Pork','Beef','Lamb','Chicken & turkey','Fish','Shrimp','Mushrooms','Eggs','Cottage cheese','Tofu'];
   function renderFilters(){
-    $('#stylePills').innerHTML=STYLES.map(function(s){return '<button class="pill'+(ST.style===s[0]?' on':'')+'" data-style="'+s[0]+'">'+s[1]+'</button>'}).join('');
+    $('#stylePills').innerHTML=STYLES.map(function(s){return '<button class="pill'+((s[0]?styleList(ST.style).indexOf(s[0])>=0:!ST.style)?' on':'')+'" data-style="'+s[0]+'">'+s[1]+'</button>'}).join('');
     $('#allergyPills').innerHTML=ALLERGIES.map(function(a){return '<button class="pill x'+(ST.allergies.indexOf(a[0])>=0?' on':'')+'" data-al="'+a[0]+'">'+a[1]+'</button>'}).join('');
     $('#dislikePills').innerHTML=DISLIKES.map(function(a){return '<button class="pill x'+(ST.dislikes.indexOf(a)>=0?' on':'')+'" data-dl="'+esc(a)+'">'+esc(a)+'</button>'}).join('');
     $('#applPills').innerHTML=APPLIANCES.map(function(a){return '<button class="pill x'+(ST.missing.indexOf(a.k)>=0?' on':'')+'" data-ap="'+a.k+'">'+esc(a.label.replace(' or food processor','').replace(' or pressure cooker','').replace(' or griddle',''))+'</button>'}).join('');
@@ -1469,7 +1730,7 @@ window.MB_BOOT=function(){
       ST.favs=ST.favs||[]; ST.hide=ST.hide||[];
       if(b.dataset.cfav!=null){ var n=b.dataset.cfav; toggleIn(ST.favs,n); if(isHidden(n)) toggleIn(ST.hide,n); }
       else { var m=b.dataset.coff; toggleIn(ST.hide,m); if(isHidden(m) && isFav(m)) toggleIn(ST.favs,m); }
-      save(); DECK=null; BOWL._init=0; BOWL.p=BOWL.p.filter(function(x){return !isHidden(x)}); BOWL.c=BOWL.c.filter(function(x){return !isHidden(x)});
+      save(); (DECK=null,DECKS={}); BOWL._init=0; BOWL.p=BOWL.p.filter(function(x){return !isHidden(x)}); BOWL.c=BOWL.c.filter(function(x){return !isHidden(x)});
       JAR.p=null; JAR.f=null; JAR.fr=null; renderCustSum();
       var y=$('#sheet').scrollTop; paint(); $('#sheet').scrollTop=y;
     };
@@ -1478,20 +1739,21 @@ window.MB_BOOT=function(){
   function toggleIn(arr,v){ var i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else arr.push(v); }
   $('#v-setup').addEventListener('click',function(e){
     var b=e.target.closest('[data-style],[data-al],[data-dl],[data-ap]'); if(!b) return;
-    if(b.dataset.style!=null) ST.style=b.dataset.style;
+    if(b.dataset.style!=null){ var sv=b.dataset.style, l=styleList(ST.style), cut=/^no /.test(sv);   /* "No red meat" and "No pork" can both be on */
+      if(!sv) l=[]; else if(l.indexOf(sv)>=0) l=l.filter(function(x){return x!==sv}); else l=(cut?l.filter(function(x){return /^no /.test(x)}):[]).concat(sv); ST.style=l.join(', '); }
     if(b.dataset.al) toggleIn(ST.allergies,b.dataset.al);
     if(b.dataset.dl) toggleIn(ST.dislikes,b.dataset.dl);
     if(b.dataset.ap) toggleIn(ST.missing,b.dataset.ap);
-    save(); renderFilters(); DECK=null;
+    save(); renderFilters(); (DECK=null,DECKS={});
   });
   $('#togCoec').addEventListener('click',function(){ST.coec=!ST.coec; save(); renderFilters();});
-  $('#togAbund').addEventListener('click',function(){ST.abund=!ST.abund; save(); renderFilters(); DECK=null;});
+  $('#togAbund').addEventListener('click',function(){ST.abund=!ST.abund; save(); renderFilters(); (DECK=null,DECKS={});});
   $('#days').addEventListener('change',function(){ST.days=+this.value; save();});
-  $('#cook').addEventListener('change',function(){ST.cook=this.value; save(); DECK=null;});
+  $('#cook').addEventListener('change',function(){ST.cook=this.value; save(); (DECK=null,DECKS={});});
   $('#units').addEventListener('change',function(){ST.units=this.value; save();});
 
-  $('#buildBtn').addEventListener('click',function(){ ST.built=true; ST.builtAt=Date.now(); ST.picks={}; ST.mods={}; ST.useMeal={}; save(); DECK=null; build(); show('meals'); toast('Your meals are built'); });
-  $('#shuffleBtn').addEventListener('click',function(){ ST.seed=(+ST.seed||0)+1; ST.picks={}; ST.mods={}; ST.useMeal={}; save(); DECK=null; build(); renderMeals(); toast('New meals, same numbers'); });
+  $all('#buildBtn,[data-build]').forEach(function(bb){ bb.addEventListener('click',function(){ ST.built=true; ST.builtAt=Date.now(); ST.picks={}; ST.mods={}; ST.useMeal={}; save(); (DECK=null,DECKS={}); build(); show('meals'); toast('Your meals are built'); }); });
+  $('#shuffleBtn').addEventListener('click',function(){ ST.seed=(+ST.seed||0)+1; ST.picks={}; ST.mods={}; ST.useMeal={}; save(); (DECK=null,DECKS={}); build(); renderMeals(); toast('New meals, same numbers'); });
 
   /* ---------- go ---------- */
   fillTargets(); renderFreq(); renderFilters(); renderMealTable();
@@ -1527,7 +1789,7 @@ window.MB_BOOT=function(){
           return;
         }
         /* $39 membership on its own (Jayme, Dec 16): the builders come with the nutrition system. */
-        if(P.length===1 && P[0]==='lite' && A.indexOf('nutrition_system')<0){ location.replace('../my/?tab=nutrition'); return; }
+        if(P.indexOf('lite')>=0 && P.every(function(x){return x==='lite'||x==='free'}) && A.indexOf('nutrition_system')<0){ location.replace('../my/?tab=nutrition'); return; }
         window.MB_MODE='lite';
       }
       var plan=access.plan||{}, c=access.client||{};

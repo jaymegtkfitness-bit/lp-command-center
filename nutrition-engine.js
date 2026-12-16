@@ -1834,6 +1834,17 @@ function glp1Order(list, first, later){
   var f=function(n){ var a=first.indexOf(n), b=later.indexOf(n); return a>=0 ? a : (b>=0 ? 100+b : 50); };
   return list.slice().sort(function(x,y){ return f(x)-f(y); });
 }
+/* PRE- AND POST-WORKOUT (Jayme's Dec 10 layout v2 section 3, built Dec 16). 4 meals only. Protein stays even at 25%.
+   Carbs 30% before and 30% after training; fat 15% before and 5% after; the other meals share the rest.
+   Named by the meal ("Pre-workout" / "Post-workout"). A custom % split always wins over this. */
+var WORKOUT_SHARE={'Pre-workout':{c:.30,f:.15}, 'Post-workout':{c:.30,f:.05}};
+function workoutShares(names, sel){
+  if(!names || names.length!==4 || (sel && sel.mealPct)) return null;
+  var tc=0, tf=0, others=0;
+  names.forEach(function(n){ var w=WORKOUT_SHARE[n]; if(w){ tc+=w.c; tf+=w.f; } else others++; });
+  if(others===names.length) return null;
+  return names.map(function(n){ var w=WORKOUT_SHARE[n]; return {p:.25, c:w?w.c:(1-tc)/others, f:w?w.f:(1-tf)/others}; });
+}
 function generateMealOptions(it, sel, name){
   var p=it.pfs; sel=withFruit(sel||{});
   var GLP=glp1On(sel), DIS=dislikeRx(sel.dislikes);
@@ -1894,20 +1905,28 @@ function generateMealOptions(it, sel, name){
     adj[di]={c:-dc, f:dc*4/9};
     S.names.forEach(function(nm,k){ if(k!==di) adj[k]={c:dc/2, f:-(dc/2)*4/9}; });
   }
-  var usedRecipes={};
+  var usedRecipes={}, WK=workoutShares(S.names, sel);
   var slots=S.names.map(function(nm,k){
     var w=split[k]||split[split.length-1];
     /* The meal's NAME picks its food (Jayme 2026-11-25: members choose which meal is which).
        Breakfast and Snack draw breakfast-style foods; a Snack pulls from the snack recipes. */
-    var slot=(nm==='Breakfast'||nm==='Snack')?'am':'pm', rslot=(nm==='Snack')?'snack':slot;
-    var target={protein:Math.round(base.protein*w.pro),
+    var slot=(nm==='Breakfast'||nm==='Snack'||nm==='Pre-workout')?'am':'pm', rslot=(nm==='Snack')?'snack':slot;
+    var target=WK ? {protein:Math.round(base.protein*WK[k].p), carbs:Math.round(base.carbs*WK[k].c), fat:Math.round(base.fat*WK[k].f)} : {protein:Math.round(base.protein*w.pro),
                 carbs:Math.max(0,Math.round(base.carbs*w.e+adj[k].c)),
                 fat:Math.max(0,Math.round(base.fat*w.e+adj[k].f))};
+    /* One day's meal sized around a free meal or a restaurant meal (week view, Dec 16) */
+    if(sel.slotTargets && sel.slotTargets[nm]) target=sel.slotTargets[nm];
     /* Options inside a slot must be genuinely DIFFERENT or the deck is a lie. Re-roll the seed
        until the item list is one we have not already produced for this slot. */
     var P=poolFor('protein', sel.protein, slot),
         C=glpPool(poolFor('carb',    sel.carb,    slot)),
         F=poolFor('fat',     sel.fat,     slot);
+    /* Around training: lean protein and easy carbs. Beans, lentils and fatty proteins wait for the other meals. */
+    var wkMeal=!!(WK && WORKOUT_SHARE[nm]);
+    if(wkMeal){
+      var leanP=P.filter(function(f){ return (f.f||0) <= 0.15*(f.p||1); }); if(leanP.length>=2) P=leanP;
+      var easyC=C.filter(function(f){ return !/beans|lentils|chickpeas|peas|barley|popcorn/.test(f.n); }); if(easyC.length>=2) C=easyC;
+    }
     var star=sel.starred||{};
     if(GLP) star=Object.assign({}, star, {carb:glp1Order(sel.carb||[], GLP1.carbFirst, LATER)});
     var chose={protein:sel.protein, carb:sel.carb, fat:sel.fat};
@@ -1995,8 +2014,9 @@ function generateMealOptions(it, sel, name){
       /* strict: the no-cook seat draws from her picks too, not the whole database */
       var strictOnly=function(list, picks){ if(!sel.strict || !picks || !picks.length) return list;
         var mine=list.filter(function(f){ return picks.indexOf(f.n)>=0; }); return mine.length ? mine : list; };
-      var Pfull=safeFoods('protein', sel.style, sel.allergies).filter(dok),
-          Cfull=safeFoods('carb', sel.style, sel.allergies).filter(dok),
+      var wkP=function(f){ return !wkMeal || P.indexOf(f)>=0 || (f.f||0) <= 0.15*(f.p||1); }, wkC=function(f){ return !wkMeal || !/beans|lentils|chickpeas|peas|barley|popcorn/.test(f.n); };
+      var Pfull=safeFoods('protein', sel.style, sel.allergies).filter(dok).filter(wkP),
+          Cfull=safeFoods('carb', sel.style, sel.allergies).filter(dok).filter(wkC),
           Ffull=safeFoods('fat', sel.style, sel.allergies).filter(dok);
       /* Three passes, each only if the one before produced nothing: her picks, then the easier carbs
          for a GLP-1, then the whole safe list. The no-cook seat is a promise in the document, so it
