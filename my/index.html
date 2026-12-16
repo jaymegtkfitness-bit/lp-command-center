@@ -37,8 +37,9 @@ a{color:inherit;text-decoration:none}
 .who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--body)}
 .tier{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:var(--olive-soft);color:var(--olive)}
 .tier.std{background:#EFEFEC;color:var(--muted)}
-.tabs{display:flex;gap:4px;margin-top:12px}
-.tab{flex:1;appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:10px 0 12px;border-bottom:2.5px solid transparent;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;white-space:nowrap;appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:10px 0 12px;border-bottom:2.5px solid transparent;cursor:pointer}
 .tab.on{color:var(--ink);border-bottom-color:var(--olive)}
 
 /* page titles */
@@ -170,7 +171,8 @@ a{color:inherit;text-decoration:none}
 .pflt{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-tx);margin:16px 0 6px}
 .pflmore{display:inline-block;margin-top:14px;font-size:13.5px;font-weight:800;color:var(--olive)}
 .lk .ico,.lk .grow{opacity:.6}
-.ro .upload:not(.own) .btn{opacity:.45}
+.ro .upload .btn{opacity:.45}
+.up .btn{margin-top:14px} .up .d{margin-top:6px}
 .pcard.match{border:2px solid var(--gold)}
 .gm{display:inline-block;background:var(--gold-soft);color:var(--gold-tx);font-size:12px;font-weight:800;border-radius:999px;padding:5px 12px;margin-bottom:10px}
 /* locked step sheet */
@@ -206,7 +208,7 @@ a{color:inherit;text-decoration:none}
 @media (max-width:640px){
   .hero-top .brand img{height:42px}
   .hello-hi{font-size:32px}
-  .tab{font-size:15.5px}
+  .tab{font-size:13.5px}
   .h1{font-size:29px}
   .sub{font-size:15.5px}
   .sec{font-size:13px}
@@ -249,7 +251,7 @@ a{color:inherit;text-decoration:none}
   <div class="top-in">
     <div class="brand">
       <img src="../logo.png" alt="Legacy Performance">
-      <div class="who"><span class="tier" id="tierChip">Wellness</span></div>
+      <div class="who"><span class="tier" id="tierChip">Member</span></div>
     </div>
     <!-- Greeting (Jayme Dec 10): framed like the Everfit home screen. -->
     <div class="hello"><div class="hello-date" id="helloDate"></div><div class="hello-hi" id="helloHi">Welcome, <span id="whoName">Jayme</span></div></div>
@@ -262,7 +264,8 @@ a{color:inherit;text-decoration:none}
       <button class="tab on" data-tab="start">Onboarding</button>
       <button class="tab" data-tab="nutrition">Nutrition</button>
       <button class="tab" data-tab="coach">LP Coach</button>
-      <button class="tab" data-tab="wellness">Wellness</button>
+      <button class="tab" data-tab="b4m">Built 4 More</button>
+      <button class="tab" data-tab="labs" hidden>Labs</button>
     </nav>
   </div>
 </header>
@@ -291,7 +294,7 @@ a{color:inherit;text-decoration:none}
       <div class="step"><span class="dot">2</span>I review it and build your system</div>
       <div class="step"><span class="dot">3</span>Your system shows up right here</div>
     </div>
-    <div class="card"><a class="row" href="#" data-go="labs"><div class="ico">🩸</div><div class="grow"><div class="t">While you wait: add your labs</div><div class="d">Upload your latest blood work so it's ready when we talk.</div></div><div class="chev">›</div></a></div>
+    <div class="card" id="workLabs"><a class="row" href="#" data-go="labs"><div class="ico">🩸</div><div class="grow"><div class="t">While you wait: add your labs</div><div class="d">Upload your latest blood work so it's ready when we talk.</div></div><div class="chev">›</div></a></div>
   </div>
 
   <div id="nutStarter" hidden>
@@ -391,6 +394,17 @@ a{color:inherit;text-decoration:none}
       <div class="price">Already bought a meal plan? Your answers carry over. No new forms.</div>
     </div>
   </div>
+
+  <div id="genBox">
+    <div class="sec">Your genetic report</div>
+    <div class="upload" id="upGen">
+      <div class="t">Add your genetic report</div>
+      <div class="d" style="margin-bottom:12px">Download the PDF from your test, then add it here. Jayme reads it first. Then your 3 plates become 5, with your match marked.</div>
+      <a class="btn" href="#" data-up="genetics">Upload my PDF</a>
+      <div class="d" data-upmsg style="margin-top:10px" role="status"></div>
+      <a class="pflmore" id="genAsk" href="#" data-gentest>Don't have a test yet? ›</a>
+    </div>
+  </div>
 </section>
 
 <!-- ============ LP COACH ============ (the chat itself is not built yet; this is the room it goes in) -->
@@ -401,43 +415,34 @@ a{color:inherit;text-decoration:none}
   <div class="card" id="coachOpen"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
 </section>
 
-<!-- ============ WELLNESS ============ -->
-<section id="t-wellness" hidden>
-  <div id="wellOpen">
-    <h1 class="h1">Wellness</h1>
-    <div id="wellLocked" hidden></div>
-    <p class="sub">Testing and support at member pricing, plus a direct line to book a consult.</p>
+<!-- ============ BUILT 4 MORE ============ (Jayme, Dec 16: replaces Wellness. One membership, one-time upgrades.)
+     No prices here on purpose: the page holds the live price, so it can't go stale in two places. -->
+<section id="t-b4m" hidden>
+  <h1 class="h1">Built 4 More</h1>
+  <p class="sub">One-time upgrades, for when you want more.</p>
 
-    <div class="sec">Testing</div>
-    <div class="card">
-      <a class="row" href="#"><div class="ico">🩸</div><div class="grow"><div class="t">Comprehensive blood panel</div><div class="d">At-home kit or lab draw. Results land in your labs, below.</div></div><span class="pill">Member price</span></a>
-      <a class="row" href="#" data-gentest><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test. Your report shapes your nutrition and training.</div></div><span class="pill">Member price</span></a>
-    </div>
+  <div class="card up">
+    <div class="t">Built 4 More</div>
+    <div class="d">A 12-week program. Short lessons, about 5 to 15 minutes, that solve the problems you actually face with food.</div>
+    <a class="btn" href="https://legacyperformance.co/built-4-more" target="_blank" rel="noopener">See Built 4 More</a>
+    <a class="pflmore" href="https://www.skool.com/legacy-performance/classroom/989d5271" target="_blank" rel="noopener">Already in? Open your lessons ›</a>
+  </div>
 
-    <div class="sec">Your genetic results</div>
-    <div class="upload" id="upGen">
-      <div class="t">Add your genetic report</div>
-      <div class="d" style="margin-bottom:12px">Download the PDF from your test, then add it here. Jayme reads it first, then your results shape your plan.</div>
-      <a class="btn" href="#" data-up="genetics">Upload my PDF</a>
-      <div class="d" data-upmsg style="margin-top:10px" role="status"></div>
-    </div>
+  <div class="card up" id="upNS">
+    <div class="t">The Nutrition System</div>
+    <div class="d">Your meals built from the foods you eat and sized to your numbers. Opens the meal plan generator, the meal builder and overnight oats.</div>
+    <a class="btn ghost" href="#" data-nslock="system">Ask about the Nutrition System</a>
+  </div>
 
-    <div class="sec">Support</div>
-    <div class="card">
-      <a class="row" href="#"><div class="ico">💊</div><div class="grow"><div class="t">Supplements</div><div class="d">The foundational stack, at member pricing.</div></div><div class="chev">›</div></a>
-      <a class="row" href="#"><div class="ico">⚕️</div><div class="grow"><div class="t">Provider-guided protocols</div><div class="d">Start with a licensed provider consult. Your provider decides what's right for you.</div></div><span class="pill">Member price</span></a>
-    </div>
-
-    <div class="card" style="background:var(--gold-soft);border-color:#ece2c3">
-      <div class="t">Turn your results into a plan</div>
-      <div class="d" style="margin:6px 0 14px;color:var(--body)">Information is one step. What separates people who get results is how they apply it. I'll read your labs with you and build the plan.</div>
-      <a class="btn" href="#">Book a consult</a>
-    </div>
-    <p class="fine">Eligibility, prescriptions and dosing are decided only by the licensed provider group. Every client is unique, and results vary.</p>
+  <div class="card up" id="upBoth" style="background:var(--gold-soft);border-color:#ece2c3">
+    <div class="pill gold">Both together</div>
+    <div class="t" style="margin-top:10px">The Done For You Legacy Install</div>
+    <div class="d" style="color:var(--body)">Built 4 More and your own Nutrition System, plus one month of one-to-one with Jayme to set it all up.</div>
+    <a class="btn" href="https://legacyperformance.co/built-4-more" target="_blank" rel="noopener">See how both work</a>
   </div>
 </section>
 
-<!-- ============ LABS ============ (shows under Wellness) -->
+<!-- ============ LABS ============ (own tab, only for plans that already include labs) -->
 <section id="t-labs" hidden>
   <div id="labsOpen">
     <h1 class="h1">Your labs</h1>
@@ -454,7 +459,7 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="card" id="markerList" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0"></div>
 
-    <p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. The ranges are your lab's own. Your provider reads your labs and makes every medical decision.</p>
+    <p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. The ranges are your lab's own. Take any medical questions about your labs to your doctor.</p>
   </div>
   <div id="labsLocked" hidden></div>
 </section>
@@ -544,22 +549,16 @@ window.MY_BOOT=function(LIVE){
           +'<div class="mx"><b>History</b><div class="do">'+m.hist.slice().reverse().map(function(h){return '<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span>'+fmtD(h.drawn_on)+'</span><b>'+(h.value!=null?esc(h.value)+' '+esc(h.unit||''):esc(h.value_text))+'</b></div>'}).join('')+'</div></div></div>';
       }).join('<div style="border-top:1px solid var(--line);margin:12px 0"></div>')+'</div>';
     });
-    html+='<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. "In range" and "above" or "below" are your lab\'s own flags. Your provider reads your labs and makes every medical decision.</p>';
+    html+='<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. "In range" and "above" or "below" are your lab\'s own flags. Take any medical questions about your labs to your doctor.</p>';
     $('#labsOpen').innerHTML=html;
     $$('#labsOpen .marker').forEach(function(el){el.addEventListener('click',function(){el.classList.toggle('open')})});
   }
-
-  /* ---------- upgrade card (Standard) ---------- */
-  /* Look around, can't add anything (Jayme, Dec 16). No price while the wellness membership is parked. */
-  $('#wellLocked').innerHTML='<div class="card" style="margin-top:14px"><div class="t">🔒 Look around</div><div class="d" style="margin-top:4px">You can see everything here. Adding blood work comes with the wellness membership, which is not open yet. The genetic test is open to every member.</div></div>';
-  function exampleLabs(){ $('#labsOpen .h1').textContent='What your labs look like'; $('#labsOpen .sub').textContent='This is an example, not your results.';
-    var d=$('#labsOpen .upload + .card .t'); if(d) d.textContent='Example · 3 draws'; }
 
   /* ---------- plan + nutrition state ----------
      PLAN (what they bought; from the Roster Tier column, set by the GHL purchase tag):
        nutrition = bought the Legacy Nutrition System outright (no membership)
        lite      = Join Legacy Performance, Standard ($39.99)
-       wellness  = Legacy Performance Wellness ($97)
+       wellness  = the old $97 membership. Not sold any more; members who have it keep their labs
        coaching  = Legacy Performance Coaching (1:1)
      NUT (nutrition tab state):
        starter = starting numbers + plates (no custom system)
@@ -569,7 +568,7 @@ window.MY_BOOT=function(LIVE){
   var CALL_URL = 'https://legacyperformance.co/onboarding-call';   /* GHL onboarding call; TODO embed the calendar widget */
   var AGREEMENT_URL = '';  /* TODO: GHL Documents & Contracts link, one per plan */
   var RANK={nutrition:0,lite:1,wellness:2,coaching:3};
-  var PLAN_NAME={nutrition:'Nutrition System',lite:'Member',wellness:'Wellness',coaching:'Coaching'};
+  var PLAN_NAME={nutrition:'Nutrition System',lite:'Member',wellness:'Member',coaching:'Coaching'};
   var q=new URLSearchParams(location.search);
   var legacy=q.get('tier');  /* old ?tier= links still work */
   var plan=q.get('plan')||(legacy==='lite'?'lite':'wellness');
@@ -581,16 +580,14 @@ window.MY_BOOT=function(LIVE){
   function apply(){
     var well=has(2);
     $('#nutOpen').hidden=(nut!=='system');
-    $('#nutWorks').hidden=(nut!=='works');
+    $('#nutWorks').hidden=(nut!=='works'); $('#workLabs').hidden=!has(2);
     $('#nutStarter').hidden=(nut!=='starter');
     $('#nutLocked').hidden=true;
     $('#plates').classList.toggle('lite',!well);
     $('#nsCard').hidden=(nut==='system');
-    if(!well) exampleLabs();
-    $('#labsOpen').hidden=false; $('#wellOpen').hidden=false;
-    $('#labsLocked').hidden=well; $('#wellLocked').hidden=well;
-    $('#t-wellness').classList.toggle('ro',!well); $('#t-labs').classList.toggle('ro',!well);
-    $('#upGen').classList.toggle('own',genOwned);
+    $('.tab[data-tab="labs"]').hidden=!well;
+    $('#genBox').classList.toggle('ro',!(genOwned||well)); $('#genAsk').hidden=genOwned;
+    $('#upNS').hidden=(nut==='system'); $('#upBoth').hidden=(nut==='system');
     $('#coachOpen').hidden=!has(1); $('#coachLocked').hidden=has(1);
     $('#nsTools').hidden=(nut!=='starter'||plan!=='lite');
     var chip=$('#tierChip'); chip.textContent=PLAN_NAME[plan]; chip.className='tier'+(well?'':' std');
@@ -611,8 +608,6 @@ window.MY_BOOT=function(LIVE){
   var GATES={
     1:{name:'Join Legacy Performance',price:'$39 every four weeks',
        pts:['The Legacy Performance app: training, check-ins and messaging','The community program and leaderboards','The resource vault: recipes, guides and tools'],cta:'Join Legacy Performance'},
-    2:{name:'Legacy Performance Wellness',price:'',
-       pts:['Upload every lab and see your trend lines','What each number means, and what to do next','Blood work, genetics and supplements at member pricing','Your food portions mapped to your goal'],cta:''},
     3:{name:'Legacy Performance Coaching',price:'1:1 with Jayme',
        pts:['Your BMW assessment: Body, Move, Work','I watch how you move and build your training around it','A plan built for you, and adjusted with you every week'],cta:'Apply for coaching'}
   };
@@ -626,7 +621,7 @@ window.MY_BOOT=function(LIVE){
     {k:'intake',ic:'🧮', t:'Build your nutrition system', d:'About 10 minutes. Your answers tell me how to set your numbers.', need:0, href:'../nutrition/?from=my', auto:function(){return hasIntake}},
     {k:'bmw',   ic:'🏋️', t:'Do your BMW assessment', d:'Body, Move, Work. In the app: Vault, then Workouts, then BMW Assessment.', ld:'Body, Move, Work. Tap to see what it is.', need:3},
     {k:'labs',  ic:'🩸', t:'Upload your labs', d:'Your blood work, so we can read the trend.', ld:'See your trend lines and what to do next. Tap to see more.', need:2, go:'labs'}
-  ];
+  ].filter(function(x){return x.k!=='labs'||has(2)});
   function renderChecklist(){
     var done=0, open=0;
     $('#ckList').innerHTML=STEPS.map(function(st){
@@ -675,15 +670,14 @@ window.MY_BOOT=function(LIVE){
   function nsSheet(k){ var x=NSL[k]||['Your custom nutrition system','Every meal built from the foods you eat, your favorite restaurants and your real schedule.'];
     sheet('Part of the nutrition system',x[0],x[1]+' Want it? Message Jayme in the app.', NS_CHECKOUT?'<a class="btn" href="'+NS_CHECKOUT+'">Get my nutrition system</a>':''); }
   function genSheet(){ sheet('Genetic test','Find your starting plate','A one-time test. Your 3 plates become 5, your match is marked, and Jayme reads your report first. Any member can add it. Want it? Message Jayme in the app.'); }
-  function roSheet(){ sheet('Wellness','Not open yet','You can look around now. Adding blood work comes with the wellness membership.'); }
   $('#sheetBg').addEventListener('click',function(e){ if(e.target.id==='sheetBg'||e.target.classList.contains('x')) $('#sheetBg').hidden=true; });
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('[data-go]'); if(a){ e.preventDefault(); show(a.dataset.go); return; }
     var g=e.target.closest&&e.target.closest('[data-gate]'); if(g){ e.preventDefault(); openGate(+g.dataset.gate,g.dataset.step); return; }
     var n=e.target.closest&&e.target.closest('[data-ns],[data-nslock]'); if(n && (n.dataset.nslock || !NS_CHECKOUT)){ e.preventDefault(); nsSheet(n.dataset.nslock); return; }
-    var ro=e.target.closest&&e.target.closest('.ro a'); if(e.target.closest&&e.target.closest('[data-gowell]')){ e.preventDefault(); show('wellness'); $('#upGen').scrollIntoView({block:'center'}); return; }
+    var ro=e.target.closest&&e.target.closest('.ro a'); if(e.target.closest&&e.target.closest('[data-gowell]')){ e.preventDefault(); $('#upGen').scrollIntoView({block:'center'}); return; }
     if(e.target.closest&&e.target.closest('[data-gentest]')){ e.preventDefault(); genSheet(); return; }
-    if(ro && !ro.closest('.own')){ e.preventDefault(); if(ro.closest('#upGen')) genSheet(); else roSheet(); }
+    if(ro){ e.preventDefault(); genSheet(); }
   });
   if(NS_CHECKOUT) $('#nsCard').href=NS_CHECKOUT;
 
@@ -853,7 +847,7 @@ window.MY_BOOT=function(LIVE){
         +(hit?'<div class="pd" style="color:var(--body)">Your genetic report points here. Start with it, then your check-ins show us if it fits.</div>':'')+plateSVG(pl)+'<div class="pd">'+pl.d+'</div>'+plateRows(pl)+'</div>';
     }).join('')
     +(genMatch?'':genOwned
-      ?'<div class="pcard gen"><div class="pn">Two more plates are coming</div><div class="pd" style="color:var(--body)">Add your genetic report in the Wellness tab. Once Jayme reads it, your 3 plates become 5 and your match is marked.</div><a class="btn" href="#" data-gowell>Add my report</a></div>'
+      ?'<div class="pcard gen"><div class="pn">Two more plates are coming</div><div class="pd" style="color:var(--body)">Add your genetic report below. Once Jayme reads it, your 3 plates become 5 and your match is marked.</div><a class="btn" href="#" data-gowell>Add my report</a></div>'
       :'<div class="pcard gen"><div class="pn">Want to know where to start?</div><div class="pd" style="color:var(--body)">Take the genetic test and your 3 plates become 5, with the one your report points to marked for you.</div><a class="btn" href="#" data-gentest>See the genetic test</a></div>');
   $('#pdots').innerHTML=$$('#plates .pcard').map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('');
   }
@@ -921,7 +915,7 @@ window.MY_BOOT=function(LIVE){
      Goes to the private client-uploads bucket under <client_id>/<kind>/. Only the member and staff can open it. */
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-up]'); if(!b) return; e.preventDefault();
-    if(b.closest('.ro')&&!b.closest('.own')) return;   /* look-only plans get the sheet instead */
+    if(b.closest('.ro')) return;   /* look-only plans get the sheet instead */
     var msg=b.parentNode.querySelector('[data-upmsg]'), inp=document.createElement('input'); inp.type='file'; inp.accept='application/pdf,.pdf';
     inp.onchange=function(){ var f=inp.files[0]; if(!f) return;
       if(!/\.pdf$/i.test(f.name)){ msg.textContent='That is not a PDF. Download the PDF of your report and try again.'; return; }
@@ -938,11 +932,11 @@ window.MY_BOOT=function(LIVE){
     if(t==='start' && onboardingDone() && !$('#ckDone')) t='nutrition';
     var tb=$('.tab[data-tab="start"]'); if(tb) tb.hidden=onboardingDone() && !$('#ckDone');
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
-    if(t==='labs') t='wellness';
-    if(['start','nutrition','coach','wellness'].indexOf(t)<0) t='nutrition';
+    if(t==='wellness') t='b4m';            /* old links and app buttons */
+    if(t==='labs' && !has(2)) t='nutrition';
+    if(['start','nutrition','coach','b4m','labs'].indexOf(t)<0) t='nutrition';
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
-    ['start','nutrition','coach','wellness'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
-    $('#t-labs').hidden=(t!=='wellness');
+    ['start','nutrition','coach','b4m','labs'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
     window.scrollTo(0,0);
   }
   $$('.tab').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab)})});
@@ -1005,11 +999,10 @@ window.MY_BOOT=function(LIVE){
     /* labs: no sample data on a real account */
     if(has(2)) $('#labsOpen').innerHTML='<h1 class="h1">Your labs</h1><p class="sub">Every draw in one place, so you can see the trend, what it means, and what to do next.</p>'
       +'<div class="card"><div class="t">No labs on file yet</div><div class="d" style="margin-top:6px">Send your latest blood work to Jayme in the app, or bring it to your call. Your trend lines show up here once they are in.</div></div>'
-      +'<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. Your provider reads your labs and makes every medical decision.</p>';
+      +'<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. Take any medical questions about your labs to your doctor.</p>';
     /* her real labs: one row per marker per draw (lab_results), newest value + trend + history */
     if(LIVE.labs && LIVE.labs.length) renderLiveLabs(LIVE.labs, LIVE.markers||{});
     /* links that aren't live yet don't pretend to be */
-    if(has(2)) $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.dataset.up||('gentest' in a.dataset)) return; if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
     if(window.console) console.log('LP dashboard: live', {plan:plan, nut:nut, targets:T, archetype:LIVE.archetype&&LIVE.archetype.name});
   }
   apply();
