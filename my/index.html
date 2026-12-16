@@ -170,7 +170,9 @@ a{color:inherit;text-decoration:none}
 .pflt{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-tx);margin:16px 0 6px}
 .pflmore{display:inline-block;margin-top:14px;font-size:13.5px;font-weight:800;color:var(--olive)}
 .lk .ico,.lk .grow{opacity:.6}
-.ro .upload .btn{opacity:.45}
+.ro .upload:not(.own) .btn{opacity:.45}
+.pcard.match{border:2px solid var(--gold)}
+.gm{display:inline-block;background:var(--gold-soft);color:var(--gold-tx);font-size:12px;font-weight:800;border-radius:999px;padding:5px 12px;margin-bottom:10px}
 /* locked step sheet */
 .sheetbg{position:fixed;inset:0;background:rgba(28,28,28,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheetbg[hidden]{display:none}
@@ -395,7 +397,8 @@ a{color:inherit;text-decoration:none}
 <section id="t-coach" hidden>
   <h1 class="h1">LP Coach</h1>
   <p class="sub">An AI coach trained by Jayme, so you don't have to wait for a response. Ask about your food, your training or your week.</p>
-  <div class="card"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
+  <div class="card" id="coachLocked" hidden><div class="t">🔒 Comes with the membership</div><div class="d" style="margin-top:6px">The LP Coach is part of the Legacy Performance membership, $39 every four weeks. Want in? Message Jayme.</div></div>
+  <div class="card" id="coachOpen"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
 </section>
 
 <!-- ============ WELLNESS ============ -->
@@ -408,7 +411,7 @@ a{color:inherit;text-decoration:none}
     <div class="sec">Testing</div>
     <div class="card">
       <a class="row" href="#"><div class="ico">🩸</div><div class="grow"><div class="t">Comprehensive blood panel</div><div class="d">At-home kit or lab draw. Results land in your labs, below.</div></div><span class="pill">Member price</span></a>
-      <a class="row" href="#"><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test. Your report shapes your nutrition and training.</div></div><span class="pill">Member price</span></a>
+      <a class="row" href="#" data-gentest><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test. Your report shapes your nutrition and training.</div></div><span class="pill">Member price</span></a>
     </div>
 
     <div class="sec">Your genetic results</div>
@@ -548,7 +551,7 @@ window.MY_BOOT=function(LIVE){
 
   /* ---------- upgrade card (Standard) ---------- */
   /* Look around, can't add anything (Jayme, Dec 16). No price while the wellness membership is parked. */
-  $('#wellLocked').innerHTML='<div class="card" style="margin-top:14px"><div class="t">🔒 Look around</div><div class="d" style="margin-top:4px">You can see everything here. Adding your own results and ordering tests come with the wellness membership, which is not open yet.</div></div>';
+  $('#wellLocked').innerHTML='<div class="card" style="margin-top:14px"><div class="t">🔒 Look around</div><div class="d" style="margin-top:4px">You can see everything here. Adding blood work comes with the wellness membership, which is not open yet. The genetic test is open to every member.</div></div>';
   function exampleLabs(){ $('#labsOpen .h1').textContent='What your labs look like'; $('#labsOpen .sub').textContent='This is an example, not your results.';
     var d=$('#labsOpen .upload + .card .t'); if(d) d.textContent='Example · 3 draws'; }
 
@@ -587,6 +590,8 @@ window.MY_BOOT=function(LIVE){
     $('#labsOpen').hidden=false; $('#wellOpen').hidden=false;
     $('#labsLocked').hidden=well; $('#wellLocked').hidden=well;
     $('#t-wellness').classList.toggle('ro',!well); $('#t-labs').classList.toggle('ro',!well);
+    $('#upGen').classList.toggle('own',genOwned);
+    $('#coachOpen').hidden=!has(1); $('#coachLocked').hidden=has(1);
     $('#nsTools').hidden=(nut!=='starter'||plan!=='lite');
     var chip=$('#tierChip'); chip.textContent=PLAN_NAME[plan]; chip.className='tier'+(well?'':' std');
     $$('#demo [data-p]').forEach(function(b){b.classList.toggle('on',b.dataset.p===plan)});
@@ -669,13 +674,16 @@ window.MY_BOOT=function(LIVE){
     oats:['Overnight oats','Pick your flavors and it builds the jar to your numbers.']};
   function nsSheet(k){ var x=NSL[k]||['Your custom nutrition system','Every meal built from the foods you eat, your favorite restaurants and your real schedule.'];
     sheet('Part of the nutrition system',x[0],x[1]+' Want it? Message Jayme in the app.', NS_CHECKOUT?'<a class="btn" href="'+NS_CHECKOUT+'">Get my nutrition system</a>':''); }
-  function roSheet(){ sheet('Wellness','Not open yet','You can look around now. Adding your own results and ordering tests come with the wellness membership.'); }
+  function genSheet(){ sheet('Genetic test','Find your starting plate','A one-time test. Your 3 plates become 5, your match is marked, and Jayme reads your report first. Any member can add it. Want it? Message Jayme in the app.'); }
+  function roSheet(){ sheet('Wellness','Not open yet','You can look around now. Adding blood work comes with the wellness membership.'); }
   $('#sheetBg').addEventListener('click',function(e){ if(e.target.id==='sheetBg'||e.target.classList.contains('x')) $('#sheetBg').hidden=true; });
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('[data-go]'); if(a){ e.preventDefault(); show(a.dataset.go); return; }
     var g=e.target.closest&&e.target.closest('[data-gate]'); if(g){ e.preventDefault(); openGate(+g.dataset.gate,g.dataset.step); return; }
     var n=e.target.closest&&e.target.closest('[data-ns],[data-nslock]'); if(n && (n.dataset.nslock || !NS_CHECKOUT)){ e.preventDefault(); nsSheet(n.dataset.nslock); return; }
-    var ro=e.target.closest&&e.target.closest('.ro a'); if(ro){ e.preventDefault(); roSheet(); }
+    var ro=e.target.closest&&e.target.closest('.ro a'); if(e.target.closest&&e.target.closest('[data-gowell]')){ e.preventDefault(); show('wellness'); $('#upGen').scrollIntoView({block:'center'}); return; }
+    if(e.target.closest&&e.target.closest('[data-gentest]')){ e.preventDefault(); genSheet(); return; }
+    if(ro && !ro.closest('.own')){ e.preventDefault(); if(ro.closest('#upGen')) genSheet(); else roSheet(); }
   });
   if(NS_CHECKOUT) $('#nsCard').href=NS_CHECKOUT;
 
@@ -721,8 +729,39 @@ window.MY_BOOT=function(LIVE){
        ['fruit','🍎','Fruit','a small handful',['10 g carbs','about 40 cal','about 2 g fiber'],[['Whole fruit','2½ oz · 75 g'],['Berries','½ cup · 75 g']]],
        ['veg','🥦','Vegetables','2 fists',['12 g carbs','about 60 cal','about 5 g fiber'],[['Raw','7 oz · 200 g'],['Cooked','5 oz · 150 g']]]
      ],
-     d:'Fewer carbs, a little more fat, same protein. Fewer carbs at a meal means a smaller rise in blood sugar after you eat. Pick it when you want steadier meals or you are watching your blood sugar. On blood sugar medicine? Talk to your provider before you cut carbs.'}
+     d:'Fewer carbs, a little more fat, same protein. Fewer carbs at a meal means a smaller rise in blood sugar after you eat. Pick it when you want steadier meals or you are watching your blood sugar. On blood sugar medicine? Talk to your provider before you cut carbs.'},
+    /* Genetic plates (Jayme, Dec 16): with genetic results in, 3 plates become 5, one per archetype.
+       DRAFT portions. Same calories and protein as Balanced; genetics only moves carbs, fruit and fat. */
+    {n:'Fiber',w:'Most veggies',gen:1,kcal:'about 600 calories a meal',
+     seg:[['veg',150,'VEGGIES','2 fists'],['fruit',60,'FRUIT','1–2'],['protein',90,'PROTEIN','2 palms'],['carbs',60,'CARBS','small']],
+     fat:'1 thumb',
+     rows:[
+       ['protein','🍗','Protein','2 palms',['45 g protein','about 200 cal'],[['Cooked','5 oz · 150 g'],['Raw','7 oz · 200 g']]],
+       ['fat','🥑','Fat','1 thumb',['15 g fat','about 130 cal'],[['Oil or butter','1 tbsp · 15 g'],['Avocado','3½ oz · 100 g']]],
+       ['carbs','🍠','Carbs','1 small cupped hand',['30 g carbs','about 140 cal'],[['Cooked','4 oz · 110 g'],['Dry','1½ oz · 40 g']]],
+       ['fruit','🍎','Fruit','1 to 2 pieces',['18 g carbs','about 75 cal','3 to 4 g fiber'],[['Whole fruit','5 oz · 140 g'],['Berries','1 cup · 140 g']]],
+       ['veg','🥦','Vegetables','2 fists',['12 g carbs','about 60 cal','about 5 g fiber'],[['Raw','7 oz · 200 g'],['Cooked','5 oz · 150 g']]]
+     ],
+     d:'More than half the plate is veggies and fruit. Pick whole carbs like potatoes, oats and beans, and measure your fats.'},
+    {n:'Flex',w:'A bit of both',gen:1,kcal:'about 600 calories a meal',
+     seg:[['veg',90,'VEGGIES','1 fist'],['fruit',90,'FRUIT','1 small piece'],['protein',105,'PROTEIN','2 palms'],['carbs',75,'CARBS','small hand']],
+     fat:'1½ thumbs',
+     rows:[
+       ['protein','🍗','Protein','2 palms',['45 g protein','about 200 cal'],[['Cooked','5 oz · 150 g'],['Raw','7 oz · 200 g']]],
+       ['fat','🥑','Fat','1½ thumbs',['20 g fat','about 180 cal'],[['Oil or butter','1½ tbsp · 20 g'],['Avocado','4½ oz · 135 g']]],
+       ['carbs','🍠','Carbs','1 small cupped hand',['30 g carbs','about 140 cal'],[['Cooked','4 oz · 110 g'],['Dry','1½ oz · 40 g']]],
+       ['fruit','🍎','Fruit','1 small piece',['13 g carbs','about 55 cal','2 to 3 g fiber'],[['Whole fruit','3½ oz · 100 g'],['Berries','¾ cup · 100 g']]],
+       ['veg','🥦','Vegetables','1 fist',['6 g carbs','about 30 cal','2 to 3 g fiber'],[['Raw','3½ oz · 100 g'],['Cooked','2½ oz · 75 g']]]
+     ],
+     d:'Carbs and fat share the work. Good for days when your meals change and you want room to swap.'}
   ];
+  /* archetype key (report-schema.md) to plate. This reads the GENETIC result, never the intake lean. */
+  var GEN_PLATE={balanced:'Balanced',fuelled:'Performance',steady:'Steady',sensitive:'Fiber',high:'Flex'};
+  var genKey=LIVE?(LIVE.genKey||''):(q.get('gen')||''), genOwned=LIVE?!!LIVE.genOwned:!!genKey, genMatch=GEN_PLATE[genKey]||'';
+  function shown(){
+    var l=PLATES.filter(function(p){return genMatch||!p.gen});
+    return genMatch?l.filter(function(p){return p.n===genMatch}).concat(l.filter(function(p){return p.n!==genMatch})):l;
+  }
   var COLSOFT={protein:'#F3E4E0',fat:'#E1EAF1',carbs:'#F6F0E0',fruit:'#FBEBD9',veg:'#E8F0E3'};
   function plateRows(pl){
     return '<div class="prows">'+pl.rows.map(function(r){
@@ -773,21 +812,21 @@ window.MY_BOOT=function(LIVE){
     var meals=T.plateMeals||T.meals||4, pm=(T.pro-(T.shake?30:0)-sn*sPro)/meals, cm=(T.cal-(T.shake?150:0)-sn*sCal)/meals, fp=pm/45;
     var extra=sn?' · plus '+(sn>1?sn+' snacks':'a snack')+' of about '+sCal+' cal and '+sPro+' g protein'+(sn>1?' each':''):'';
     return BASE_PLATES.map(function(pl){
-      var perf=pl.n==='Performance', low=pl.n==='Steady', vegK=low?60:30;
+      var perf=pl.n==='Performance', low={Steady:[20,10,75,60],Fiber:[30,18,140,60],Flex:[30,13,100,30]}[pl.n], vegK=low?low[3]:30;
       /* Steady is sized off the same budget as Balanced, so switching plates never changes the day's calories. */
       var fo=Math.max(0.5,Math.min(2.5,(cm-pm*4.44-30)/(perf?425:375)));
       var fatG=(perf?10:15)*fo, carbG=(perf?55:40)*fo, fruitC=(perf?20:13)*fo, fruitG=(perf?150:100)*fo;
-      if(low){ carbG=20*fo; fruitC=10*fo; fruitG=75*fo; fatG=(375*fo-30-carbG*4.6-fruitC*4.2)/9; }
+      if(low){ carbG=low[0]*fo; fruitC=low[1]*fo; fruitG=low[2]*fo; fatG=(375*fo-(vegK-30)-carbG*4.6-fruitC*4.2)/9; }
       var oil=fatG/14>=0.9?frac(fatG/14,0.5)+' tbsp':Math.max(1,Math.round(fatG/4.7))+' tsp';
       var kP=r5(pm*4.44), kF=r5(fatG*9), kC=r5(carbG*4.6), kFr=r5(fruitC*4.2), tot=kP+kF+kC+kFr+vegK;
       var rows=[
         ['protein','🍗','Protein',pl.rows[0][3],[Math.round(pm)+' g protein','about '+kP+' cal'],[['Cooked',wt(150*fp)],['Raw',wt(200*fp)]]],
         ['fat','🥑','Fat',pl.rows[1][3],[Math.round(fatG)+' g fat','about '+kF+' cal'],[['Oil or butter',oil+' · '+Math.round(fatG)+' g'],['Avocado',wt(low?fatG*6.67:(perf?70:100)*fo)]]],
-        ['carbs','🍠','Carbs',pl.rows[2][3],[Math.round(carbG)+' g carbs','about '+kC+' cal'],[['Cooked',wt((perf?200:low?72:145)*fo)],['Dry',wt((perf?70:low?25:50)*fo)]]],
+        ['carbs','🍠','Carbs',pl.rows[2][3],[Math.round(carbG)+' g carbs','about '+kC+' cal'],[['Cooked',wt((perf?200:low?low[0]*3.62:145)*fo)],['Dry',wt((perf?70:low?low[0]*1.25:50)*fo)]]],
         ['fruit','🍎','Fruit',pl.rows[3][3],[Math.round(fruitC)+' g carbs','about '+kFr+' cal',pl.rows[3][4][2]],[['Whole fruit',wt(fruitG)],['Berries',frac(fruitG/135,0.25)+' cup · '+r5(fruitG)+' g']]],
         pl.rows[4]
       ];
-      return {n:pl.n,w:pl.w,seg:pl.seg,fat:pl.fat,d:pl.d,rows:rows,kcal:'about '+r5(tot)+' calories a meal'+extra};
+      return {n:pl.n,gen:pl.gen,w:pl.w,seg:pl.seg,fat:pl.fat,d:pl.d,rows:rows,kcal:'about '+r5(tot)+' calories a meal'+extra};
     });
   }
   var BASE_PLATES=PLATES;
@@ -807,11 +846,16 @@ window.MY_BOOT=function(LIVE){
     $$('#snkC button').forEach(function(b){b.addEventListener('click',function(){ setSnack(b.dataset.k); if(LIVE.saveSnack) LIVE.saveSnack(sk); })});
   }
   function drawPlates(){
-  $('#plates').innerHTML=PLATES.map(function(pl){
-      return '<div class="pcard"><div class="ph"><span class="pn">'+pl.n+' plate</span><span class="pw">'+pl.w+'</span></div>'+plateSVG(pl)+'<div class="pd">'+pl.d+'</div>'+plateRows(pl)+'</div>';
+  $('#plates').innerHTML=shown().map(function(pl){
+      var hit=pl.n===genMatch;
+      return '<div class="pcard'+(hit?' match':'')+'">'+(hit?'<div class="gm">🧬 Your genetic match</div>':'')
+        +'<div class="ph"><span class="pn">'+pl.n+' plate</span><span class="pw">'+(genMatch&&pl.n==='Balanced'?'Everyday':pl.w)+'</span></div>'
+        +(hit?'<div class="pd" style="color:var(--body)">Your genetic report points here. Start with it, then your check-ins show us if it fits.</div>':'')+plateSVG(pl)+'<div class="pd">'+pl.d+'</div>'+plateRows(pl)+'</div>';
     }).join('')
-    +'<div class="pcard gen"><div class="pn">Higher carb or lower carb?</div><div class="pd" style="color:var(--body)">Some bodies run better on more carbs, some on more fat. Your genetics answer which one is you, so you stop guessing.</div><a class="btn" href="#">See the genetic test</a></div>';
-  $('#pdots').innerHTML=PLATES.concat([0]).map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('');
+    +(genMatch?'':genOwned
+      ?'<div class="pcard gen"><div class="pn">Two more plates are coming</div><div class="pd" style="color:var(--body)">Add your genetic report in the Wellness tab. Once Jayme reads it, your 3 plates become 5 and your match is marked.</div><a class="btn" href="#" data-gowell>Add my report</a></div>'
+      :'<div class="pcard gen"><div class="pn">Want to know where to start?</div><div class="pd" style="color:var(--body)">Take the genetic test and your 3 plates become 5, with the one your report points to marked for you.</div><a class="btn" href="#" data-gentest>See the genetic test</a></div>');
+  $('#pdots').innerHTML=$$('#plates .pcard').map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('');
   }
   if(LIVE && LIVE.T) setSnack(sk); else drawPlates();
 
@@ -821,7 +865,7 @@ window.MY_BOOT=function(LIVE){
   var CATS=[['protein','Protein'],['carb','Carbs'],['fruit','Fruit'],['fat','Fat'],['veg','Veggies']], pcat='protein', DEMO_T={cal:2405,pro:185,meals:4,plateMeals:4,snacks:0,shake:false};
   var TN={1:'Tier 1 · build here first',2:'Tier 2 · mind the portion',3:'Tier 3 · save room for these'};
   function myT(){ return (LIVE&&LIVE.T)||DEMO_T; }
-  function slotG(k){ var r=PLATES[0].rows.filter(function(x){return x[0]===(k==='carb'?'carbs':k)})[0]; return r?parseFloat(r[4][0]):0; }
+  function slotG(k){ var r=(PLATES.filter(function(p){return p.n===(genMatch||'Balanced')})[0]).rows.filter(function(x){return x[0]===(k==='carb'?'carbs':k)})[0]; return r?parseFloat(r[4][0]):0; }
   function drawFoods(){
     if(typeof FOOD_DB==='undefined' || (LIVE&&!LIVE.T)){ $('#pfl').hidden=true; return; }
     $('#pflC').innerHTML=CATS.map(function(c){return '<button type="button" data-c="'+c[0]+'"'+(c[0]===pcat?' class="on"':'')+'>'+c[1]+'</button>'}).join('');
@@ -877,7 +921,7 @@ window.MY_BOOT=function(LIVE){
      Goes to the private client-uploads bucket under <client_id>/<kind>/. Only the member and staff can open it. */
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-up]'); if(!b) return; e.preventDefault();
-    if(b.closest('.ro')) return;   /* look-only plans get the sheet instead */
+    if(b.closest('.ro')&&!b.closest('.own')) return;   /* look-only plans get the sheet instead */
     var msg=b.parentNode.querySelector('[data-upmsg]'), inp=document.createElement('input'); inp.type='file'; inp.accept='application/pdf,.pdf';
     inp.onchange=function(){ var f=inp.files[0]; if(!f) return;
       if(!/\.pdf$/i.test(f.name)){ msg.textContent='That is not a PDF. Download the PDF of your report and try again.'; return; }
@@ -965,7 +1009,7 @@ window.MY_BOOT=function(LIVE){
     /* her real labs: one row per marker per draw (lab_results), newest value + trend + history */
     if(LIVE.labs && LIVE.labs.length) renderLiveLabs(LIVE.labs, LIVE.markers||{});
     /* links that aren't live yet don't pretend to be */
-    if(has(2)) $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.dataset.up) return; if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
+    if(has(2)) $$('#t-wellness a[href="#"]').forEach(function(a){ if(a.dataset.up||('gentest' in a.dataset)) return; if(a.classList.contains('btn')){ a.href=CALL_URL; a.target='_blank'; } else { a.removeAttribute('href'); a.style.cursor='default'; } });
     if(window.console) console.log('LP dashboard: live', {plan:plan, nut:nut, targets:T, archetype:LIVE.archetype&&LIVE.archetype.name});
   }
   apply();
@@ -1009,8 +1053,14 @@ window.MY_BOOT=function(LIVE){
         var row=r&&r.data&&r.data[0], tg=row&&row.data&&row.data.targets;
         if(row && row.status!=='hold' && tg){ T0=LPAuth.targets({targets:tg}); if(T0) Tsrc='intake'; }
       }, function(){});
-    function boot(labs, markers){ intakeP.then(function(){
+    /* Genetic result: only with the genetics feature, and only once Jayme approves the report. */
+    var genOwned=in_('genetics',A)||in_('genetics',F), genKey='';
+    var genP=!genOwned?Promise.resolve():sb.from('wellness_genetics').select('data,created_at').eq('client_id',(access.client||{}).id)
+      .order('created_at',{ascending:false}).limit(1).then(function(r){ var d=r&&r.data&&r.data[0]&&r.data[0].data;
+        if(d&&d.approved===true&&d.archetype) genKey=d.archetype.key||''; }, function(){});
+    function boot(labs, markers){ Promise.all([intakeP,genP]).then(function(){
       window.MY_BOOT({plan:plan, nut:mb?'system':'starter', T:T0, Tsrc:Tsrc, client:access.client||{},
+        genOwned:genOwned, genKey:genKey,
         labs:labs||[], markers:markers||{}, archetype:meta.archetype||null,
         ck:meta.onboarding||{}, saveCk:function(ck){ sb.auth.updateUser({data:{onboarding:ck}}); },
         upload:function(kind,f){ return sb.storage.from('client-uploads').upload((access.client||{}).id+'/'+kind+'/'+Date.now()+'.pdf', f, {contentType:'application/pdf',upsert:false}); },

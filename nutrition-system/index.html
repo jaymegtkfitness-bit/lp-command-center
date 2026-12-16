@@ -1527,7 +1527,7 @@ window.MB_BOOT=function(){
           return;
         }
         /* $39 membership on its own (Jayme, Dec 16): the builders come with the nutrition system. */
-        if(P.length===1 && P[0]==='lite' && !A.length){ location.replace('../my/?tab=nutrition'); return; }
+        if(P.length===1 && P[0]==='lite' && A.indexOf('nutrition_system')<0){ location.replace('../my/?tab=nutrition'); return; }
         window.MB_MODE='lite';
       }
       var plan=access.plan||{}, c=access.client||{};
