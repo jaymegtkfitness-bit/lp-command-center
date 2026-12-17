@@ -258,6 +258,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .prow .pn small{display:block;font-weight:600;font-size:12.5px;color:var(--body)}
 .prow .pq{width:74px;text-align:right;font-weight:600;white-space:nowrap;font-size:13.5px}
 .prow .pt{width:86px;text-align:right;font-weight:900;white-space:nowrap}
+body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!important}
 </style>
 </head>
 <body>
@@ -458,7 +459,11 @@ window.MB_BOOT=function(){
      meal), 4 meals, and the week view. Done-For-You features stay VISIBLE to DIY but locked (the quiet
      sell). ?mode=diy previews DIY. ⚠️ Entitlement wiring (meal_builder_lite) is still pending, so every
      signed-in member on this page gets the full system until window.MB_MODE='lite' is set at sign-in. */
-  var DIY=(q.get('mode')==='diy'||window.MB_MODE==='lite');
+  /* BASIC (Jayme, Dec 16) = the $39 and the old $97: the single-meal builders only (bowl, oats, yogurt), on the
+     numbers their dashboard shows. No plan, recipes, groceries or saving. ?mode=basic previews it. */
+  var BASIC=(q.get('mode')==='basic'||window.MB_MODE==='basic');
+  var DIY=(BASIC||q.get('mode')==='diy'||window.MB_MODE==='lite');
+  if(BASIC) document.body.classList.add('basic');
   /* Prices and checkout links are NOT settled (Jayme + Jarvis). Fill these in once; nothing else changes. */
   var DFY_OFFER={pifPrice:'', pifUrl:'', monthlyPrice:'', monthlyUrl:''};
   var M0=macrosFrom(+q.get('cal')||(MB&&MB.cal)||2405, +q.get('pro')||(MB&&MB.pro)||185, (MB&&MB.sex)||'m');
@@ -483,6 +488,10 @@ window.MB_BOOT=function(){
   if(!Array.isArray(ST.basic)) ST.basic=[];
   if(DIY){ if(FREQUENCY_ORDER.indexOf(ST.freq)<0 || ST.freq==='4') ST.freq='3 + shake';
     if(ST.names && ST.names.some(function(n){ return ['Breakfast','Lunch','Dinner'].indexOf(n)<0; })) ST.names=null; }
+  if(BASIC){
+    ST.cal=M0.calories; ST.pro=M0.protein; ST.carb=M0.carbs; ST.fat=M0.fat;
+    var bf=(MB&&(MB.myFreq||MB.freq))||'3'; ST.freq=(['2 + shake','3','3 + shake'].indexOf(bf)>=0)?bf:'3';
+  }
   /* SAVED MEALS live on the member's account (Supabase table saved_meals, one row per meal), so they
      follow them to every device. This device keeps a copy. Building or shuffling a new batch never
      touches ST.saved. Signed out / ?demo=1 / table not there yet = this device only. */
@@ -505,6 +514,7 @@ window.MB_BOOT=function(){
 
   /* ---------- views ---------- */
   function show(v){
+    if(BASIC && ['bowl','oats','yogurt'].indexOf(v)<0) v='bowl';
     if(v==='bowl'||v==='oats'||v==='yogurt'){ KIND=v; v='bowl'; }
     /* TOP BAR (Dec 9 call): two sections. Meal Plan Builder = Setup · My meals · Groceries.
        Tools = quick single-meal builders: Bowl · Overnight oats · Yogurt bowl. */
@@ -756,7 +766,7 @@ window.MB_BOOT=function(){
     var kinds=['Breakfast','Lunch','Dinner','Snack','Pre-workout','Post-workout'];
     var mine=ST.saved.filter(function(s){return s.type==='out'||s.type==='own'}), labs=[]; mine.forEach(function(x){ var l=labelOf(x); if(labs.indexOf(l)<0) labs.push(l); }); labs.sort();
     if(SF && SF!=='goto' && SF!=='recipe' && labs.indexOf(SF)<0) SF='';
-    var chips='<div style="margin:0 0 14px"><button class="btn sm" data-own="1">＋ Add a meal</button></div><div class="pills" style="margin-bottom:14px">'+[['','All'],['goto','Go-to'],['recipe','Recipes']].concat(labs.map(function(l){return [l,l]})).map(function(x){return '<button class="pill'+(SF===x[0]?' on':'')+'" data-sf="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
+    var chips='<div style="margin:0 0 14px"><button class="btn sm" data-own="1">'+(DIY?'🔒':'＋')+' Add a meal</button></div><div class="pills" style="margin-bottom:14px">'+[['','All'],['goto','Go-to'],['recipe','Recipes']].concat(labs.map(function(l){return [l,l]})).map(function(x){return '<button class="pill'+(SF===x[0]?' on':'')+'" data-sf="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
     function mineHTML(){ return labs.filter(function(l){return !SF||SF===l}).map(function(l){ var li=mine.filter(function(x){return labelOf(x)===l}); return '<div class="dayh"><h3>'+esc(l)+'</h3><span>'+li.length+'</span></div><div class="tiles">'+li.map(stile).join('')+'</div>'; }).join(''); }
     function bySlot(list){ var h=''; kinds.concat(['Other']).forEach(function(k){ var l=list.filter(function(s){ var sl=s.meal.slot||''; return k==='Other'?kinds.indexOf(sl)<0:sl===k; });
       if(l.length) h+='<div class="subh">'+esc(k==='Other'?'Any meal':k)+' · '+l.length+'</div><div class="tiles">'+l.map(stile).join('')+'</div>'; }); return h; }
@@ -804,7 +814,7 @@ window.MB_BOOT=function(){
       +'<h2 style="margin:4px 0 4px;font-size:19px">Change this meal</h2><div class="chg">'
       +(s.options.length>1?'<div class="swrow" data-ch="random"><div><b>↻ New random option</b><small>Another meal built to the same numbers</small></div><span>›</span></div>':'')
       +'<div class="swrow" data-ch="out"><div><b>'+(DIY?'🔒 ':'🍔 ')+'Eating out</b><small>Pick the restaurant, then your order</small></div><span>›</span></div>'
-      +'<div class="swrow" data-ch="own"><div><b>✏️ Type in a meal</b><small>Your own calories, macros and label</small></div><span>›</span></div>'
+      +'<div class="swrow" data-ch="own"><div><b>'+(DIY?'🔒 ':'✏️ ')+'Type in a meal</b><small>Your own calories, macros and label</small></div><span>›</span></div>'
       +(DIY?'':'<div class="swrow" data-ch="free"><div><b>🎉 Make it a free meal</b><small>Nothing to count. The rest of the day makes room.</small></div><span>›</span></div>')
       +((ST.useSaved[key]||ST.useMeal[key]||ST.fix[key])?'<div class="swrow" data-ch="back"><div><b>↺ Back to the plan\'s meal</b></div><span>›</span></div>':'')
       +(svG.length?'<h4>My go-to meals</h4>'+svG.map(svRow).join(''):'')
@@ -815,7 +825,7 @@ window.MB_BOOT=function(){
     $('#sheetBg').hidden=false;
     $('#sheet').onclick=function(e){ var r=e.target.closest('[data-ch]'); if(!r) return; var c=r.dataset.ch;
       if(c==='out'){ if(DIY){ lockSheet('out'); return; } openOut(key); return; }
-      if(c==='own'){ openOwn(key); return; }
+      if(c==='own'){ if(DIY){ lockSheet('own'); return; } openOwn(key); return; }
       delete ST.mods[key]; delete ST.fix[key]; (DECKS={});
       if(c==='free'){ delete ST.useSaved[key]; delete ST.useMeal[key]; ST.fix[key]={free:1}; toast('Free meal set. The rest of the day made room.'); }
       else if(c==='random'){ delete ST.useSaved[key]; delete ST.useMeal[key]; var cur=ST.picks[key]; if(cur==null) cur=d%s.options.length; ST.picks[key]=(cur+1)%s.options.length; toast('New option'); }
@@ -901,7 +911,7 @@ window.MB_BOOT=function(){
       if(keep&&!already) saveMine(m,type); DECKS={}; save(); $('#sheetBg').hidden=true; renderWeek(); if(!$('#v-meals').hidden) renderMeals(); toast('Added. The rest of the day moved around it.'); };
   }
   document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-own],[data-sf]'); if(!b) return;
-    if(b.dataset.own){ openOwn(null); return; } SF=b.dataset.sf; renderMeals(); });
+    if(b.dataset.own){ if(DIY){ lockSheet('own'); return; } openOwn(null); return; } SF=b.dataset.sf; renderMeals(); });
   /* ===== RESIZE A MEAL TO A CALORIE NUMBER (Dec 9 call) ===== */
   function openResize(key){
     var m=mealForKey(key); if(!m) return;
@@ -1670,6 +1680,7 @@ window.MB_BOOT=function(){
     four:{t:'4 meals a day', b:'Eat four times a day, built to your numbers, with your pre- and post-workout meals labeled and timed around your training.', g:'get 4-meal days'},
     recipe:{t:'Recipe meals', b:'Set any meal to Recipe and it pulls from our library of over 1,400 recipes, portioned to your numbers, with the groceries built in.', g:'get recipe meals'},
     out:{t:'Eating out', b:'Pick from 48 restaurants, choose your order, and the rest of your day adjusts around it.', g:'plan your meals out'},
+    own:{t:'Add your own meals', b:'Type in any meal with your own calories, macros and label, save it, and drop it into your day. The rest of your meals adjust around it.', g:'add your own meals'},
     week:{t:'Plan your whole week', b:'Set each day on its own: 3 meals one day, 2 and a shake the next. Pick your free-meal days and the rest of your meals adjust around them.', g:'plan your whole week'}
   };
   function lockSheet(k){
@@ -1776,9 +1787,9 @@ window.MB_BOOT=function(){
     title:'your Legacy Nutrition System', logo:'../logo.png',
     lockedTitle:'The Meal Builder comes with the Legacy Nutrition System',
     lockedText:'Every meal built from the foods you actually eat, 1,400+ recipes, swaps, and your grocery list.',
-    onReady:function(sb, access){
+    onReady:function(sb, access, user){
       /* WHO GETS WHAT (Jayme Dec 10): the meal_builder feature = Done-For-You (full). Any other active plan
-         or add-on = DIY (MB_MODE 'lite'). No plan at all = nothing to open yet. */
+         or add-on = the single-meal builders (MB_MODE 'basic'). No plan at all = nothing to open yet. */
       var F=access.features||[], P=access.plans||[], A=access.addons||[];
       if(F.indexOf('meal_builder')<0){
         if(!P.length && !A.length){
@@ -1788,9 +1799,8 @@ window.MB_BOOT=function(){
             +'<a href="../my/" style="color:#4A5C3E;font-weight:800">‹ My dashboard</a></div>';
           return;
         }
-        /* $39 membership on its own (Jayme, Dec 16): the builders come with the nutrition system. */
-        if(P.indexOf('lite')>=0 && P.every(function(x){return x==='lite'||x==='free'}) && A.indexOf('nutrition_system')<0){ location.replace('../my/?tab=nutrition'); return; }
-        window.MB_MODE='lite';
+        /* The $39 and the old $97 (Jayme, Dec 16): single-meal builders only. */
+        window.MB_MODE=['coaching','install','b4m'].some(function(x){return P.indexOf(x)>=0})?'lite':'basic';
       }
       var plan=access.plan||{}, c=access.client||{};
       /* No coach-set numbers yet: use the member's own latest intake (Supabase nutrition_intake). Full system only;
@@ -1806,7 +1816,15 @@ window.MB_BOOT=function(){
         carb:num(plan,['carbs','carb','carbTarget','pfs.carbs','targets.carbs','targets.carb','targets.carbTarget']), fat:num(plan,['fat','pfs.fat','targets.fat']),
         pct:(plan.targets&&Array.isArray(plan.targets.mealPct)&&plan.targets.mealPct.length)?plan.targets.mealPct:null,
         names:(plan.targets&&Array.isArray(plan.targets.mealNames)&&plan.targets.mealNames.length)?plan.targets.mealNames:null,
-        freq:(plan.targets&&plan.targets.frequency)||null};
+        freq:(plan.targets&&plan.targets.frequency)||null, myFreq:((user&&user.user_metadata)||{}).mealFreq||null};
+      if(window.MB_MODE==='basic' && !(window.MB_MEMBER.cal>0 && window.MB_MEMBER.pro>0)){
+        document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;font-family:Montserrat,system-ui,sans-serif;text-align:center">'
+          +'<img src="../logo.png" alt="Legacy Performance" style="height:34px"><h1 style="font-size:22px;margin:18px 0 8px">Let\'s get your numbers first</h1>'
+          +'<p style="color:#3d3f3b;line-height:1.5">The builder sizes every meal to you, so it needs your starting numbers. Fill in your intake and come right back. Already did? Message Jayme in the app.</p>'
+          +'<p><a href="../nutrition/?from=my" style="display:inline-block;background:#4A5C3E;color:#fff;font-weight:800;padding:12px 20px;border-radius:12px;text-decoration:none">Fill in my intake</a></p>'
+          +'<a href="../my/" style="color:#4A5C3E;font-weight:800">‹ My dashboard</a></div>';
+        return;
+      }
       var note=document.getElementById('demoNote');
       note.hidden=false; note.innerHTML='Signed in'+(c.name?' as <b>'+String(c.name).replace(/</g,'&lt;')+'</b>':'')+'. <a href="#" id="mbOut" style="text-decoration:underline">Sign out</a>';
       document.getElementById('mbOut').onclick=function(e){ e.preventDefault(); LPAuth.signOut(); };
@@ -1817,7 +1835,7 @@ window.MB_BOOT=function(){
         window.MB_SAVED=(r.data||[]).map(function(x){ var d=x.data||{}; d.id=d.id||x.id; return d; });
       });
       /* DIY: basic meals only, no recipe library to load (the database would refuse it anyway). */
-      if(window.MB_MODE==='lite'){ savedP.then(function(){ window.MB_BOOT(); }); return; }
+      if(window.MB_MODE==='lite'||window.MB_MODE==='basic'){ savedP.then(function(){ window.MB_BOOT(); }); return; }
       /* the full library, 1,000 rows a page */
       var all=[];
       (function page(from){

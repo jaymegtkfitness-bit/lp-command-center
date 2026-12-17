@@ -425,7 +425,7 @@ a{color:inherit;text-decoration:none}
 <section id="t-coach" hidden>
   <h1 class="h1">LP Coach</h1>
   <p class="sub">An AI coach trained by Jayme, so you don't have to wait for a response. Ask about your food, your training or your week.</p>
-  <div class="card" id="coachLocked" hidden><div class="t">🔒 Comes with the membership</div><div class="d" style="margin-top:6px">The LP Coach is part of the Legacy Performance membership, $39 a month. Want in? Message Jayme.</div></div>
+  <div class="card" id="coachLocked" hidden><div class="t">🔒 Comes with the Nutrition System</div><div class="d" style="margin-top:6px">The LP Coach is part of the Legacy Nutrition System. Need a hand now? Message Jayme in the app.</div><a class="btn ghost" href="#" data-nslock="system" style="margin-top:12px">See the Nutrition System</a></div>
   <div class="card" id="coachOpen"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
 </section>
 
@@ -444,7 +444,7 @@ a{color:inherit;text-decoration:none}
 
   <div class="card up" id="upNS">
     <div class="t">The Nutrition System</div>
-    <div class="d">Your meals built from the foods you eat and sized to your numbers. Opens the meal plan generator, the meal builder and overnight oats.</div>
+    <div class="d">Your meals built from the foods you eat and sized to your numbers. Opens the meal plan generator, recipes, your grocery list and the LP Coach.</div>
     <a class="btn ghost" href="#" data-nslock="system">Ask about the Nutrition System</a>
   </div>
 
@@ -459,7 +459,7 @@ a{color:inherit;text-decoration:none}
 <!-- ============ WELLNESS ============ (labs, genetics, testing: an area, not a paid tier) -->
 <section id="t-wellness" hidden>
   <h1 class="h1">Wellness</h1>
-  <p class="sub">Your labs, your genetic report and testing.</p>
+  <p class="sub">Your genetic report, testing and support.</p>
   <div class="card" id="moreLabs" hidden><a class="row" href="#" data-go="labs"><div class="ico">🩸</div><div class="grow"><div class="t">Your labs</div><div class="d">Every draw in one place.</div></div><div class="chev">›</div></a></div>
   <div id="genBox">
     <div class="sec">Your genetic report</div>
@@ -468,8 +468,8 @@ a{color:inherit;text-decoration:none}
       <div class="d" style="margin-bottom:12px">Download the PDF from your test, then add it here. Jayme reads it first. Then your 3 plates become 5, with your match marked.</div>
       <a class="btn" href="#" data-up="genetics">Upload my PDF</a>
       <div class="d" data-upmsg style="margin-top:10px" role="status"></div>
-      <a class="pflmore" id="genAsk" href="#" data-gentest>Don't have a test yet? ›</a>
     </div>
+    <div class="card" id="genNo" hidden><div class="t">🔒 Comes with the genetic test</div><div class="d" style="margin:6px 0 12px">Take the test, add your report here, and your 3 plates become 5 with your match marked.</div><a class="btn ghost" href="#" data-gentest>See the genetic test</a></div>
   </div>
 
   <!-- Jayme, Dec 16: every $39 member can get these. No separate wellness tier. -->
@@ -601,7 +601,7 @@ window.MY_BOOT=function(LIVE){
      PLAN (what they bought; from the Roster Tier column, set by the GHL purchase tag):
        nutrition = bought the Legacy Nutrition System outright (no membership)
        lite      = Join Legacy Performance, Standard ($39.99)
-       wellness  = the old $97 membership. Not sold any more; members who have it keep their labs
+       wellness  = the old $97 membership. Not sold any more; same basic access as the $39 (Dec 16)
        coaching  = Legacy Performance Coaching (1:1)
      NUT (nutrition tab state):
        starter = starting numbers + plates (no custom system)
@@ -618,32 +618,37 @@ window.MY_BOOT=function(LIVE){
   var nut=q.get('nut')||(legacy==='system'?'system':legacy==='works'?'works':(q.get('intake')==='done'?'works':'starter'));
   if(!RANK.hasOwnProperty(plan)) plan='wellness';
   function has(n){return RANK[plan]>=n}
+  /* Jayme, Dec 16 (gating review): the $39 and the old $97 membership are both basic. LP Coach comes with the
+     nutrition system; lab trends with coaching; genetic upload with the test itself. Coaching has everything. */
+  function full(){ return nut!=='starter' || has(3); }
+  function canLabs(){ return has(3); }
   if(LIVE){ plan=LIVE.plan; nut=LIVE.nut; }
 
   function renderMealsTab(){
-    var open=(nut==='system' || (nut==='starter' && plan!=='lite')), NS='../nutrition-system/';
-    var row=function(ic,t,d,href,key){ return '<a class="row'+(open?'':' lk')+'" href="'+(open?href:'#')+'"'+(open?'':' data-nslock="'+key+'"')+'><div class="ico">'+ic+'</div><div class="grow"><div class="t">'+t+'</div><div class="d">'+d+'</div></div><span class="chev">'+(open?'›':'🔒')+'</span></a>'; };
+    var open=(nut==='system' || (nut==='starter' && has(3))), NS='../nutrition-system/', full_=open;   /* builders open to everyone; the plan and groceries come with the system (Jayme, Dec 16) */
+    var row=function(ic,t,d,href,key,free){ var open=free||full_; return '<a class="row'+(open?'':' lk')+'" href="'+(open?href:'#')+'"'+(open?'':' data-nslock="'+key+'"')+'><div class="ico">'+ic+'</div><div class="grow"><div class="t">'+t+'</div><div class="d">'+d+'</div></div><span class="chev">'+(open?'›':'🔒')+'</span></a>'; };
     $('#mealsSub').textContent= open ? 'Your week, your tools and your grocery list.'
-      : nut==='works' ? 'Jayme is building your system. These open when it is ready.'
-      : 'These come with the Legacy Nutrition System. Your starting plates are on the Nutrition tab.';
+      : nut==='works' ? 'Jayme is building your system. Your meal plan opens when it is ready.'
+      : 'Build one meal at a time, sized to your numbers.';
     $('#mealsToday').hidden=!open;
     $('#mealsShop').innerHTML= open ? '<div class="sec">Shop</div><div class="card">'+row('🛒','Grocery list','Everything your week needs, in one list.',NS+'?v=groceries','plan')+'</div>' : '';
     $('#mealsBuild').innerHTML=row('📅','Meal plan generator','Your meals for the week, built from foods you eat.',NS+'?v=meals','plan')
-      +row('🍽️','Meal builder','Pick your foods. It sizes the meal for you.',NS+'?build=bowl','builder')
-      +row('🥣','Overnight oats','A jar built to your numbers.',NS+'?build=oats','oats');
+      +row('🍽️','Meal builder','Pick your foods. It sizes the meal for you.',NS+'?build=bowl','builder',true)
+      +row('🥣','Overnight oats','A jar built to your numbers.',NS+'?build=oats','oats',true)
+      +row('🍓','Yogurt bowl','No cooking. Sized to your numbers.',NS+'?build=yogurt','yogurt',true);
   }
   function apply(){
     var well=has(2);
     $('#nutOpen').hidden=(nut!=='system');
-    $('#nutWorks').hidden=(nut!=='works'); $('#workLabs').hidden=!has(2);
+    $('#nutWorks').hidden=(nut!=='works'); $('#workLabs').hidden=!canLabs();
     $('#nutStarter').hidden=(nut!=='starter');
     $('#nutLocked').hidden=true;
     $('#plates').classList.toggle('lite',!well);
     $('#nsCard').hidden=(nut==='system');
-    $('#moreLabs').hidden=!well;
-    $('#genBox').classList.toggle('ro',!(genOwned||well)); $('#genAsk').hidden=genOwned; $('#supBox').hidden=!has(1);
+    $('#moreLabs').hidden=!canLabs();
+    $('#genBox').classList.toggle('ro',!(genOwned||has(3))); $('#genNo').hidden=genOwned||has(3); $('#upGen').hidden=!(genOwned||has(3)); $('#supBox').hidden=!has(1);
     $('#upNS').hidden=(nut==='system'); $('#upBoth').hidden=(nut==='system');
-    $('#coachOpen').hidden=!has(1); $('#coachLocked').hidden=has(1);
+    $('#coachOpen').hidden=!full(); $('#coachLocked').hidden=full();
     renderMealsTab();
     var chip=$('#tierChip'); chip.textContent=PLAN_NAME[plan]; chip.className='tier'+(well?'':' std');
     $$('#demo [data-p]').forEach(function(b){b.classList.toggle('on',b.dataset.p===plan)});
@@ -675,11 +680,11 @@ window.MY_BOOT=function(LIVE){
     {k:'skool', ic:'👥', t:'Join the community', d:'Say hi, and catch the weekly Q&A.', need:0, href:'https://www.skool.com/legacy-performance/about'},
     {k:'intake',ic:'🧮', t:'Build your nutrition system', d:'About 10 minutes. Your answers tell me how to set your numbers.', need:0, href:'../nutrition/?from=my', auto:function(){return hasIntake}},
     {k:'bmw',   ic:'🏋️', t:'Do your BMW assessment', d:'Body, Move, Work. In the app: Vault, then Workouts, then BMW Assessment.', ld:'Body, Move, Work. Tap to see what it is.', need:3},
-    {k:'labs',  ic:'🩸', t:'Upload your labs', d:'Your blood work, so we can read the trend.', ld:'See your trend lines and what to do next. Tap to see more.', need:2, go:'labs'}
-  ].filter(function(x){return x.k!=='labs'||has(2)});
+    {k:'labs',  ic:'🩸', t:'Upload your labs', d:'Your blood work, so we can read the trend.', ld:'See your trend lines and what to do next. Tap to see more.', need:3, go:'labs'}
+  ].filter(function(x){return x.k!=='labs'||canLabs()});
   function renderChecklist(){
     var done=0, open=0;
-    $('#ckList').innerHTML=STEPS.filter(function(x){return has(2)||x.k!=='labs'}).map(function(st){
+    $('#ckList').innerHTML=STEPS.filter(function(x){return canLabs()||x.k!=='labs'}).map(function(st){
       var locked=!has(st.need), isDone=!locked && (ck[st.k] || (st.auto && st.auto()));
       if(!locked) open++;
       if(isDone) done++;
@@ -944,8 +949,9 @@ window.MY_BOOT=function(LIVE){
   function curFreq(){ var T=myT(); return (T.plateMeals||T.meals)+(T.shake?' + shake':''); }
   function setFreq(f){ var T=myT(), x=MEAL_FREQUENCY[f]; if(!x) return; T.plateMeals=x.meals; T.meals=x.meals; T.shake=x.shake;
     PLATES=sized(T); drawPlates(); drawFreq(); drawFoods(); if(LIVE&&LIVE.T){ setSnack(sk); } }
-  /* Basic version keeps it to two choices (Jayme, Dec 16). Everyone else keeps all four. */
-  var FREQS=((LIVE?LIVE.plan:plan)==='lite')?['2 + shake','3']:FREQUENCY_ORDER;
+  /* Basic version keeps it to two choices (Jayme, Dec 16). The old $97 keeps 3 + shake too; 4 meals
+     comes with the nutrition system or coaching. */
+  var FREQS=full()?FREQUENCY_ORDER:((LIVE?LIVE.plan:plan)==='lite')?['2 + shake','3']:FREQUENCY_ORDER.filter(function(f){return f!=='4'});
   function drawFreq(){ $('#frqC').innerHTML=FREQS.map(function(f){return '<button type="button" data-f="'+f+'"'+(f===curFreq()?' class="on"':'')+'>'+f+'</button>'}).join(''); }
   if(typeof MEAL_FREQUENCY!=='undefined' && !(LIVE&&!LIVE.T)){
     $('#frq').hidden=false;
@@ -988,7 +994,7 @@ window.MY_BOOT=function(LIVE){
     var tb=$('.tab[data-tab="start"]'); if(tb) tb.hidden=onboardingDone() && !$('#ckDone');
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
     if(t==='more') t='wellness';            /* old links and app buttons */
-    if(t==='labs' && !has(2)) t='nutrition';
+    if(t==='labs' && !canLabs()) t='nutrition';
     if(['start','nutrition','meals','coach','b4m','wellness','labs'].indexOf(t)<0) t='nutrition';
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===(t==='labs'?'wellness':t==='b4m'?'nutrition':t))});
     ['start','nutrition','meals','coach','b4m','wellness','labs'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
@@ -1042,9 +1048,9 @@ window.MY_BOOT=function(LIVE){
       }
       box.innerHTML=h; $('#mealsToday').innerHTML=''; $('#mealsToday').appendChild(box);
     })();
-    /* DIY (starter view) opens the nutrition system too, in DIY mode */
-    var st0=$('#nutStarter .grid'); if(st0 && plan!=='lite'){ var db=document.createElement('div');
-      db.innerHTML='<div style="height:14px"></div><a class="mbopen" href="../nutrition-system/"><span class="mbi">🍽️</span><span class="grow"><span class="mbt">Open my Legacy Nutrition System</span><span class="mbd">Build your meals and your grocery list</span></span><span class="mba">›</span></a>'+mbBtn;
+    /* starter view: the single-meal builders for everyone; coaching can open the full system too */
+    var st0=$('#nutStarter .grid'); if(st0){ var db=document.createElement('div');
+      db.innerHTML='<div style="height:14px"></div>'+(!has(3)?mbBtn:'<a class="mbopen" href="../nutrition-system/"><span class="mbi">🍽️</span><span class="grow"><span class="mbt">Open my Legacy Nutrition System</span><span class="mbd">Build your meals and your grocery list</span></span><span class="mba">›</span></a>'+mbBtn);
       st0.parentNode.insertBefore(db, st0.nextSibling); }
     var tools=document.createElement('div'); tools.innerHTML='<div class="sec">Tools</div><div class="card">'
       +'<a class="row" href="../power-food-list/"><div class="ico">🥦</div><div class="grow"><div class="t">Power Food List</div><div class="d">The foods that do the heavy lifting</div></div><div class="chev">›</div></a>'
@@ -1052,7 +1058,7 @@ window.MY_BOOT=function(LIVE){
     $('#nutOpen').appendChild(tools);
     if(T){ var pw=$('#plate'); $('#nutOpen').insertBefore(pw, tools); }
     /* labs: no sample data on a real account */
-    if(has(2)) $('#labsOpen').innerHTML='<h1 class="h1">Your labs</h1><p class="sub">Every draw in one place, so you can see the trend, what it means, and what to do next.</p>'
+    if(canLabs()) $('#labsOpen').innerHTML='<h1 class="h1">Your labs</h1><p class="sub">Every draw in one place, so you can see the trend, what it means, and what to do next.</p>'
       +'<div class="card"><div class="t">No labs on file yet</div><div class="d" style="margin-top:6px">Send your latest blood work to Jayme in the app, or bring it to your call. Your trend lines show up here once they are in.</div></div>'
       +'<p class="fine">This is education to support your nutrition, training and lifestyle. It is not medical advice and does not diagnose or treat anything. Take any medical questions about your labs to your doctor.</p>';
     /* her real labs: one row per marker per draw (lab_results), newest value + trend + history */
@@ -1115,8 +1121,8 @@ window.MY_BOOT=function(LIVE){
         freq:meta.mealFreq||null, saveFreq:function(f){ sb.auth.updateUser({data:{mealFreq:f}}); },
         snack:meta.snack||null, saveSnack:function(k){ sb.auth.updateUser({data:{snack:k}}); }, signOut:LPAuth.signOut});
     }); }
-    /* labs only for plans that include them (Wellness and up); the database enforces it too */
-    if(plan!=='wellness' && plan!=='coaching'){ boot(); return; }
+    /* labs: coaching only (Jayme, Dec 16) */
+    if(plan!=='coaching'){ boot(); return; }
     sb.from('lab_results').select('drawn_on,marker_key,marker,value,value_text,unit,flag,source').order('drawn_on').limit(5000).then(function(r){
       var labs=(r&&r.data)||[]; if(!labs.length){ boot(); return; }
       var keys=labs.map(function(x){return x.marker_key}).filter(function(k,i,a){return a.indexOf(k)===i});
