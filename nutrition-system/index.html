@@ -258,6 +258,8 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .prow .pn small{display:block;font-weight:600;font-size:12.5px;color:var(--body)}
 .prow .pq{width:74px;text-align:right;font-weight:600;white-space:nowrap;font-size:13.5px}
 .prow .pt{width:86px;text-align:right;font-weight:900;white-space:nowrap}
+.toolc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 16px;margin-bottom:12px;cursor:pointer;font:inherit;color:var(--ink)}
+.toolc .ti{font-size:28px;line-height:1}.toolc .tx{flex:1}.toolc b{display:block;font-size:17px;font-weight:900}.toolc .tx span{display:block;font-size:13.5px;font-weight:600;margin-top:2px}.toolc .tc{font-size:22px}
 body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!important}
 </style>
 </head>
@@ -398,6 +400,23 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
     <div class="card" id="gList"></div>
   </section>
 
+  <!-- ===================== MEAL BUILDER: pick one (Jayme, Dec 17). Link: ?v=tools ===================== -->
+  <section id="v-tools" hidden>
+    <div class="ptitle"><div><h1>Meal Builder</h1><div class="bsub">What are you making? We size it to your numbers.</div></div></div>
+    <button class="toolc" data-go="bowl"><span class="ti">🍽️</span><span class="tx"><b>Build a Bowl</b><span>Pick your protein, carb, veggies and fat.</span></span><span class="tc">›</span></button>
+    <button class="toolc" data-go="oats"><span class="ti">🥣</span><span class="tx"><b>Overnight Oats</b><span>Make it tonight, eat it tomorrow.</span></span><span class="tc">›</span></button>
+    <button class="toolc" data-go="yogurt"><span class="ti">🍓</span><span class="tx"><b>Yogurt Bowl</b><span>No cooking. Fruit, oats and a crunch.</span></span><span class="tc">›</span></button>
+  </section>
+
+  <!-- ===================== EATING OUT (Jayme, Dec 17). Link: ?v=eat ===================== -->
+  <section id="v-eat" hidden>
+    <div class="ptitle"><div><h1>Eating Out</h1><div class="bsub">Pick the meal, then the restaurant. We find an order that fits your numbers.</div></div></div>
+    <div id="eatWrap"></div>
+  </section>
+
+  <!-- ===================== A TOOL THEIR PLAN DOESN'T OPEN ===================== -->
+  <section id="v-locked" hidden><div id="lockWrap"></div></section>
+
   <!-- ===================== BUILD (bowl or overnight oats) ===================== -->
   <section id="v-bowl" hidden>
     <div class="ptitle">
@@ -514,23 +533,28 @@ window.MB_BOOT=function(){
 
   /* ---------- views ---------- */
   function show(v){
-    if(BASIC && ['bowl','oats','yogurt'].indexOf(v)<0) v='bowl';
+    /* A link to something their plan doesn't open says so (Dec 17). It used to drop them in the bowl builder. */
+    if(BASIC && ['bowl','oats','yogurt','tools','eat'].indexOf(v)<0){ LOCKV='plan'; v='locked'; }
+    if(v==='eat' && DIY){ LOCKV='eat'; v='locked'; }
     if(v==='bowl'||v==='oats'||v==='yogurt'){ KIND=v; v='bowl'; }
     /* TOP BAR (Dec 9 call): two sections. Meal Plan Builder = Setup · My meals · Groceries.
        Tools = quick single-meal builders: Bowl · Overnight oats · Yogurt bowl. */
-    var sec=(v==='bowl')?'tools':'plan'; if(sec==='tools') LAST.tools=KIND; else LAST.plan=v;
+    var sec=(v==='bowl'||v==='tools')?'tools':(v==='eat'||v==='locked')?'':'plan'; if(v==='bowl') LAST.tools=KIND; else if(sec==='plan') LAST.plan=v;
+    $('#nav').hidden=(v==='tools'||v==='eat'||v==='locked');
     $all('#secs button').forEach(function(b){b.classList.toggle('on',b.dataset.sec===sec)});
     $all('#nav button').forEach(function(b){b.hidden=(b.dataset.sec!==sec); b.classList.toggle('on',b.dataset.v===(v==='bowl'?KIND:v))});
-    ['setup','meals','saved','groceries','bowl'].forEach(function(n){$('#v-'+n).hidden=(n!==v)});
+    ['setup','meals','saved','groceries','bowl','tools','eat','locked'].forEach(function(n){$('#v-'+n).hidden=(n!==v)});
     if(v==='meals'||v==='saved') renderMeals();
     if(v==='groceries') renderGroceries();
     if(v==='bowl') renderBuild();
+    if(v==='eat') renderEat();
+    if(v==='locked') renderLocked();
     window.scrollTo(0,0);
   }
   $all('#nav button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
-  var LAST={plan:null, tools:'bowl'};
+  var LAST={plan:null, tools:'tools'};
   $all('#secs button').forEach(function(b){b.addEventListener('click',function(){
-    show(b.dataset.sec==='tools' ? LAST.tools : (LAST.plan || (ST.built?'meals':'setup'))); })});
+    show(b.dataset.sec==='tools' ? 'tools' : (LAST.plan || (ST.built?'meals':'setup'))); })});
   document.addEventListener('click',function(e){var g=e.target.closest('[data-go]'); if(g){e.preventDefault(); show(g.dataset.go);}});
 
   /* ---------- engine wiring ---------- */
@@ -841,9 +865,50 @@ window.MB_BOOT=function(){
   /* ===== EATING OUT + MY OWN MEALS (Jayme, Dec 16) =====
      Pick a restaurant, then a meal she saved from there, one that fits her numbers, or her own order off the menu.
      Saved meals carry the restaurant as their label, and Saved filters by it. */
-  function slotGoal(key){ if(!key) return null; var d=+key.slice(1,key.indexOf('|')), n=key.split('|')[1], o=ST.fix[key]; delete ST.fix[key]; var s=deckFor(d).slots.filter(function(x){return x.name===n})[0]; if(o) ST.fix[key]=o; if(!s) return null; var t=s.target; return {calories:Math.round(t.protein*4+t.carbs*4+t.fat*9), protein:t.protein}; }
+  var LOCKV='plan', EAT={slot:null,q:''};
+  function eatSlots(){ if(!DECK) build(); return DECK.slots.filter(function(s){return !/shake/i.test(s.name)}); }
+  function eatGoal(){ var l=eatSlots(), s=l.filter(function(x){return x.name===EAT.slot})[0]||l[0], t=s.target; return {calories:Math.round((t.protein||0)*4+(t.carbs||0)*4+(t.fat||0)*9), protein:t.protein||0}; }
+  function inEat(){ return !$('#v-eat').hidden; }
+  /* EATING OUT as its own tool: meal, then a saved order or a restaurant. Uses the same menus and fit as the meal plan. */
+  function renderEat(){
+    var sl=eatSlots(); if(!sl.some(function(s){return s.name===EAT.slot})) EAT.slot=sl[0].name;
+    var g=eatGoal(), mine=ST.saved.filter(function(x){return x.type==='out'}), all=restaurantChains();
+    $('#eatWrap').innerHTML='<div class="card" style="margin-bottom:12px"><span class="lbl">Which meal is this?</span><div class="pills">'+sl.map(function(s){return '<button class="pill'+(s.name===EAT.slot?' on':'')+'" data-es="'+esc(s.name)+'">'+esc(s.name)+'</button>'}).join('')+'</div>'
+      +'<p class="sub" style="margin:10px 0 0">Aim for about <b>'+g.calories+' calories</b> and <b>'+r0(g.protein)+' g protein</b>.</p></div>'
+      +(mine.length?'<div class="card" style="margin-bottom:12px"><h2>Your saved orders</h2>'+mine.slice(0,3).map(function(x){return '<div class="swrow" data-em="'+esc(x.id)+'"><div><b>'+esc(x.meal.name)+'</b><small>'+esc(x.meal.label||'')+' · '+r0(x.meal.cal)+' cal · '+r0(x.meal.p)+'g protein</small></div><span>›</span></div>'}).join('')+'</div>':'')
+      +'<div class="card"><h2>Where are you eating?</h2><input class="in" id="eatQ" placeholder="Search '+all.length+' restaurants" autocomplete="off" style="margin-top:8px"><div id="eatL" style="margin-top:6px"></div></div>';
+    function list(){ var n=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')}, t=n(EAT.q);
+      $('#eatL').innerHTML=all.filter(function(c){return n(c).indexOf(t)>=0}).map(function(c){return '<div class="swrow" data-ec="'+esc(c)+'"><div><b>'+esc(c)+'</b></div><span>›</span></div>'}).join('')
+        +'<div class="swrow" data-ec=""><div><b>Somewhere else</b><small>Type in the calories and macros</small></div><span>›</span></div>'; }
+    $('#eatQ').value=EAT.q; list(); $('#eatQ').oninput=function(){ EAT.q=this.value; list(); };
+    $('#eatWrap').onclick=function(ev){ var b=ev.target.closest('[data-es],[data-em],[data-ec]'); if(!b) return; var D=b.dataset;
+      if(D.es!=null){ EAT.slot=D.es; renderEat(); return; }
+      if(D.em!=null){ var x=ST.saved.filter(function(y){return String(y.id)===D.em})[0]; if(x) eatPick(JSON.parse(JSON.stringify(x.meal)),true); return; }
+      if(D.ec) openChain(null,D.ec); else openOwn(null,'Eating out'); };
+  }
+  /* their order: what it adds up to, then save it or put it in the plan */
+  function eatPick(m, already){
+    var g=eatGoal(), d=r0(m.cal)-g.calories, di=0, can=ST.built&&dayNames(0).indexOf(EAT.slot)>=0;
+    $('#sheet').innerHTML=sheetHead(m.label||'Eating out',m.name)+macroChips(m)
+      +(m.parts&&m.parts.length?'<ul class="ings">'+m.parts.map(function(p){return '<li><span>'+esc(p.n)+'</span><b>'+esc(p.q)+'</b></li>'}).join('')+'</ul>':'')
+      +'<p class="sub" style="margin:10px 0">'+(Math.abs(d)<=75?'Right on your '+esc(EAT.slot.toLowerCase())+' number.':d>0?'About '+d+' calories over your '+esc(EAT.slot.toLowerCase())+' number. Go lighter at your other meals.':'About '+(-d)+' calories under your '+esc(EAT.slot.toLowerCase())+' number. You have room for more.')+'</p>'
+      +(can?'<button class="btn" data-ep="plan" style="width:100%;margin-bottom:8px">Add to my plan</button>':'')
+      +(already?'':'<button class="btn'+(can?' ghost':'')+'" data-ep="save" style="width:100%">Save this order</button>');
+    $('#sheetBg').hidden=false;
+    $('#sheet').onclick=function(ev){ var b=ev.target.closest('[data-ep]'); if(!b) return;
+      if(b.dataset.ep==='plan'){ finishMeal(pre()+di+'|'+EAT.slot,m,'out',already); return; }
+      saveMine(m,'out'); $('#sheetBg').hidden=true; renderEat(); toast('Saved'); };
+  }
+  function renderLocked(){
+    var e=LOCKV==='eat';
+    $('#lockWrap').innerHTML='<div class="ptitle"><div><div class="eyebrow">Part of the Nutrition System</div><h1>'+(e?'Eating Out':'Meal Plan Generator')+'</h1></div></div><div class="card">'
+      +'<p style="margin:0 0 10px">'+(e?'Pick from '+restaurantChains().length+' restaurants and get an order that fits your numbers. Save the ones you like.':'It builds your meals for the week from foods you actually eat, sized to your numbers, with the grocery list done.')+'</p>'
+      +'<p class="sub" style="margin:0 0 14px">This one comes with the Legacy Nutrition System. You can still build one meal at a time right now.</p>'
+      +'<button class="btn" data-go="tools" style="width:100%">Open the Meal Builder</button></div>';
+  }
+  function slotGoal(key){ if(!key) return inEat()?eatGoal():null; var d=+key.slice(1,key.indexOf('|')), n=key.split('|')[1], o=ST.fix[key]; delete ST.fix[key]; var s=deckFor(d).slots.filter(function(x){return x.name===n})[0]; if(o) ST.fix[key]=o; if(!s) return null; var t=s.target; return {calories:Math.round(t.protein*4+t.carbs*4+t.fat*9), protein:t.protein}; }
   function sheetHead(eb,h){ return '<button class="x" aria-label="Close">×</button><div class="eyebrow">'+esc(eb)+'</div><h2 style="margin:4px 0 8px;font-size:19px">'+esc(h)+'</h2>'; }
-  function keyName(key){ return key?dayName(+key.slice(1,key.indexOf('|')))+' · '+key.split('|')[1]:'Saved meals'; }
+  function keyName(key){ return key?dayName(+key.slice(1,key.indexOf('|')))+' · '+key.split('|')[1]:inEat()?EAT.slot:'Saved meals'; }
   function openOut(key){
     var all=restaurantChains(), labs=ST.saved.filter(function(x){return x.type==='out'}).map(function(x){return x.meal.label});
     $('#sheet').innerHTML=sheetHead(keyName(key),'Where are you eating?')+'<input class="in" id="outQ" placeholder="Search '+all.length+' restaurants" autocomplete="off"><div id="outL" style="margin-top:6px"></div>';
@@ -858,7 +923,7 @@ window.MB_BOOT=function(){
     m.name=rows.map(function(x){return (x.q>1?x.q+' ':'')+x.i.name}).join(' + '); return m; }
   function openChain(key, chain){
     var goal=slotGoal(key)||{calories:600,protein:40}, items=rmItems(chain), order=[], mode='fit', term='';
-    var R=restaurantMeals(chain, goal, {slot:/breakfast/i.test(key||'')?'breakfast':'meal', count:3, style:ST.style, allergies:ST.allergies, dislikes:dislikeStr()});
+    var R=restaurantMeals(chain, goal, {slot:/breakfast/i.test(key||(inEat()?EAT.slot:''))?'breakfast':'meal', count:3, style:ST.style, allergies:ST.allergies, dislikes:dislikeStr()});
     var saved=ST.saved.filter(function(x){return x.type==='out'&&x.meal.label===chain});
     function tot(){ var m=outSnap(chain,order,key); return order.length?'<div class="meal" style="margin:10px 0"><b>Your order</b>'+macroChips(m)+'<ul class="ings">'+order.map(function(x,i){return '<li><span>'+esc(x.i.name)+'</span><span><button class="sw" data-om="'+i+'">−</button> <b>'+x.q+'</b> <button class="sw" data-op="'+i+'">+</button></span></li>'}).join('')+'</ul><button class="btn" data-use="order" style="width:100%">Use this order</button></div>':''; }
     function list(){ var t=term.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean); return items.map(function(i,ix){return {i:i,ix:ix}}).filter(function(x){ var nm=(x.i.name+' '+x.i.serving).toLowerCase().replace(/[^a-z0-9 ]/g,''); return t.every(function(w){return nm.indexOf(w)>=0}); }).slice(0,60)
@@ -894,10 +959,11 @@ window.MB_BOOT=function(){
       if(!nm){ $('#owE').textContent='Give it a name so you can find it again.'; return; } if(!(k>0)){ $('#owE').textContent='Add the calories, or the macros and we\'ll add them up.'; return; }
       var ch=restaurantChains().filter(function(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'')===lb.toLowerCase().replace(/[^a-z0-9]/g,'')})[0];   // "chick fil a" files under Chick-fil-A
       var m={out:1,label:ch||lb,name:nm,slot:key?key.split('|')[1]:'',cal:k,p:v('owP'),c:v('owC'),f:v('owF'),parts:[],how:''};
-      if(key) finishMeal(key,m,(ch||lb==='Eating out')?'out':'own'); else { saveMine(m,(ch||lb==='Eating out')?'out':'own'); $('#sheetBg').hidden=true; renderMeals(); toast('Saved'); } };
+      if(key||inEat()) finishMeal(key,m,(ch||lb==='Eating out')?'out':'own'); else { saveMine(m,(ch||lb==='Eating out')?'out':'own'); $('#sheetBg').hidden=true; renderMeals(); toast('Saved'); } };
   }
   function saveMine(m,type){ if(!ST.saved.some(function(x){return x.type===type&&x.meal.name===m.name&&x.meal.label===m.label&&r0(x.meal.cal)===r0(m.cal)})) ST.saved.unshift({id:String(Date.now()),from:type,type:type,meal:JSON.parse(JSON.stringify(m)),mod:{}}); save(); }
   function finishMeal(key, m, type, already){
+    if(!key && inEat()){ eatPick(m,already); return; }
     if(!key){ saveMine(m,type); $('#sheetBg').hidden=true; renderMeals(); toast('Saved'); return; }
     var d0=+key.slice(1,key.indexOf('|')), n=key.split('|')[1], on=[d0], keep=true, N=nDays();
     function paint(){ $('#sheet').innerHTML=sheetHead(m.label||'My own meal',m.name)+macroChips(m)
@@ -1770,7 +1836,7 @@ window.MB_BOOT=function(){
   fillTargets(); renderFreq(); renderFilters(); renderMealTable();
   $all('#perSeg button').forEach(function(x){x.classList.toggle('on',x.dataset.per===ST.per)});
   $all('#splitSeg button').forEach(function(x){x.classList.toggle('on',x.dataset.split===ST.split)});
-  show(({oats:'oats',yogurt:'yogurt',bowl:'bowl'})[q.get('build')] || q.get('v') || (ST.built?'meals':'setup'));
+  show(({oats:'oats',yogurt:'yogurt',bowl:'bowl'})[q.get('build')] || ({setup:1,meals:1,saved:1,groceries:1,tools:1,eat:1}[q.get('v')]?((q.get('v')==='meals'||q.get('v')==='groceries')&&!ST.built?'setup':q.get('v')):'') || (ST.built?'meals':'setup'));
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

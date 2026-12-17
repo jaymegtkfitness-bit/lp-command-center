@@ -306,7 +306,7 @@ a{color:inherit;text-decoration:none}
       <button class="tab on" data-tab="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10"/></svg><span>Start</span></button>
       <button class="tab" data-tab="nutrition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 1-3 4-3 7 0 2 1 3 3 3v8"/></svg><span>Nutrition</span></button>
       <button class="tab" data-tab="meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg><span>Meals</span></button>
-      <button class="tab" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>LP Coach</span></button>
+      <button class="tab" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Legacy AI</span></button>
       <button class="tab" data-tab="wellness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Wellness</span></button>
     </nav>
   </div>
@@ -444,12 +444,11 @@ a{color:inherit;text-decoration:none}
   <div class="card"><a class="row" href="../power-food-list/"><div class="ico">🥦</div><div class="grow"><div class="t">Power Food List</div><div class="d">The foods that do the heavy lifting</div></div><div class="chev">›</div></a></div>
 </section>
 
-<!-- ============ LP COACH ============ (the chat itself is not built yet; this is the room it goes in) -->
+<!-- ============ LEGACY AI ============ (renamed from LP Coach, Jayme Dec 17. Questions: every member. Feedback: Jayme, higher tiers. the chat itself is not built yet; this is the room it goes in) -->
 <section id="t-coach" hidden>
-  <h1 class="h1">LP Coach</h1>
-  <p class="sub">An AI coach trained by Jayme, so you don't have to wait for a response. Ask about your food, your training or your week.</p>
-  <div class="card" id="coachLocked" hidden><div class="t">🔒 Comes with the Nutrition System</div><div class="d" style="margin-top:6px">The LP Coach is part of the Legacy Nutrition System. Need a hand now? Message Jayme in the app.</div><a class="btn ghost" href="#" data-nslock="system" style="margin-top:12px">See the Nutrition System</a></div>
-  <div class="card" id="coachOpen"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">The LP Coach is AI, not Jayme typing. Need Jayme? Send a message in the app.</div></div>
+  <h1 class="h1">Legacy AI</h1>
+  <p class="sub">Legacy AI is Jayme's personal AI coaching assistant, trained to answer your questions on training, nutrition, lifestyle and recovery. Wondering why the scale jumped, or how to change your workout after a bad night's sleep? Ask any time, 24/7.</p>
+  <div class="card" id="coachOpen"><div class="t">Coming soon</div><div class="d" style="margin-top:6px">Every member gets it when it opens.</div></div>
 </section>
 
 <!-- ============ BUILT 4 MORE ============ (Jayme, Dec 16: replaces Wellness. One membership, one-time upgrades.)
@@ -467,7 +466,7 @@ a{color:inherit;text-decoration:none}
 
   <div class="card up" id="upNS">
     <div class="t">The Nutrition System</div>
-    <div class="d">Your meals built from the foods you eat and sized to your numbers. Opens the meal plan generator, recipes, your grocery list and the LP Coach.</div>
+    <div class="d">Your meals built from the foods you eat and sized to your numbers. Opens the meal plan generator, recipes, your grocery list and eating out.</div>
     <a class="btn ghost" href="#" data-nslock="system">Ask about the Nutrition System</a>
   </div>
 
@@ -642,7 +641,7 @@ window.MY_BOOT=function(LIVE){
   var nut=q.get('nut')||(legacy==='system'?'system':legacy==='works'?'works':(q.get('intake')==='done'?'works':'starter'));
   if(!RANK.hasOwnProperty(plan)) plan='wellness';
   function has(n){return RANK[plan]>=n}
-  /* Jayme, Dec 16 (gating review): the $39 and the old $97 membership are both basic. LP Coach comes with the
+  /* Jayme, Dec 17: Legacy AI (was LP Coach) answers questions for EVERY member. Dec 16 gating: the $39 and the old $97 are both basic. The full tools come with the
      nutrition system; lab trends with coaching; genetic upload with the test itself. Coaching has everything. */
   function full(){ return nut!=='starter' || has(3); }
   function canLabs(){ return has(3); }
@@ -657,9 +656,8 @@ window.MY_BOOT=function(LIVE){
     $('#mealsToday').hidden=!open;
     $('#mealsShop').innerHTML= open ? '<div class="sec">Shop</div><div class="card">'+row('🛒','Grocery list','Everything your week needs, in one list.',NS+'?v=groceries','plan')+'</div>' : '';
     $('#mealsBuild').innerHTML=row('📅','Meal plan generator','Your meals for the week, built from foods you eat.',NS+'?v=meals','plan')
-      +row('🍽️','Meal builder','Pick your foods. It sizes the meal for you.',NS+'?build=bowl','builder',true)
-      +row('🥣','Overnight oats','A jar built to your numbers.',NS+'?build=oats','oats',true)
-      +row('🍓','Yogurt bowl','No cooking. Sized to your numbers.',NS+'?build=yogurt','yogurt',true);
+      +row('🍽️','Meal Builder','A bowl, overnight oats or a yogurt bowl, sized to you.',NS+'?v=tools','builder',true)
+      +row('🍔','Eating Out','Pick the restaurant. Get an order that fits.',NS+'?v=eat','out');
   }
   function apply(){
     var well=has(2);
@@ -673,7 +671,7 @@ window.MY_BOOT=function(LIVE){
     $('#genBox').hidden=!!genReport; $('#genRep').hidden=!genReport;
     $('#genBox').classList.toggle('ro',!(genOwned||has(3))); $('#genNo').hidden=genOwned||has(3); $('#upGen').hidden=!(genOwned||has(3)); $('#supBox').hidden=!has(1);
     $('#upNS').hidden=(nut==='system'); $('#upBoth').hidden=(nut==='system');
-    $('#coachOpen').hidden=!full(); $('#coachLocked').hidden=full();
+    $('#coachOpen').hidden=false;   /* questions are for every member (Jayme, Dec 17) */
     renderMealsTab();
     var chip=$('#tierChip'); chip.textContent=PLAN_NAME[plan]; chip.className='tier'+(well?'':' std');
     $$('#demo [data-p]').forEach(function(b){b.classList.toggle('on',b.dataset.p===plan)});
@@ -751,6 +749,7 @@ window.MY_BOOT=function(LIVE){
   }
   var NSL={plan:['Meal plan generator','It builds your meals for the week from foods you actually eat, sized to your numbers.'],
     builder:['Meal builder','Pick your foods and it sizes the meal to your numbers.'],
+    out:['Eating Out','Pick from 48 restaurants and get an order that fits your numbers.'],
     oats:['Overnight oats','Pick your flavors and it builds the jar to your numbers.']};
   function nsSheet(k){ var x=NSL[k]||['Your custom nutrition system','Every meal built from the foods you eat, your favorite restaurants and your real schedule.'];
     sheet('Part of the nutrition system',x[0],x[1]+' Want it? Message Jayme in the app.', NS_CHECKOUT?'<a class="btn" href="'+NS_CHECKOUT+'">Get my nutrition system</a>':''); }
