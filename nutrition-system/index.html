@@ -148,7 +148,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .mtypes{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .mtypes .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 .mtypes .mrow b{font-size:13.5px}
-#togWeek.on .box{background:#4A5C3E;border-color:#4A5C3E;color:#fff}
+#togWeek.on .box,#tog421.on .box{background:#4A5C3E;border-color:#4A5C3E;color:#fff}
 .wday{border-top:1px solid var(--line)}.wday summary{display:grid;grid-template-columns:44px 1fr 16px;gap:10px;align-items:start;padding:12px 2px;cursor:pointer;list-style:none;font-size:13.5px}
 .wday summary::-webkit-details-marker{display:none}.wday summary:after{content:'›';font-size:18px;font-weight:800;line-height:1;transition:transform .15s}.wday[open] summary:after{transform:rotate(90deg)}
 .wday summary i{font-style:normal;font-weight:700}.wday summary span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
@@ -260,6 +260,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .prow .pt{width:86px;text-align:right;font-weight:900;white-space:nowrap}
 .toolc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 16px;margin-bottom:12px;cursor:pointer;font:inherit;color:var(--ink)}
 .toolc .ti{font-size:28px;line-height:1}.toolc .tx{flex:1}.toolc b{display:block;font-size:17px;font-weight:900}.toolc .tx span{display:block;font-size:13.5px;font-weight:600;margin-top:2px}.toolc .tc{font-size:22px}
+.wksum{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:17px;min-height:32px}.wksum::-webkit-details-marker{display:none}.wksum span{font-size:13.5px;font-weight:600;color:var(--muted)}.wksum span:after{content:' ›'}#weekCard,#weekLock{margin-bottom:14px}.batch{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!important}
 </style>
 </head>
@@ -343,7 +344,7 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
       <div class="card">
         <h2>Prep and cooking</h2><p class="sub">How many days of meals do you want to prep at one time? Most people pick 3 or 4.</p>
         <div class="fields f3">
-          <div><span class="lbl">Days to prep</span><select class="sel" id="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option></select></div>
+          <div><span class="lbl">Days to prep</span><select class="sel" id="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option><option value="8">8 days</option><option value="9">9 days</option><option value="10">10 days</option></select></div>
           <div><span class="lbl">Max cook time</span><select class="sel" id="cook"><option value="any">Any</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option></select></div>
           <div><span class="lbl">Units</span><select class="sel" id="units"><option value="g">Grams</option><option value="oz">Ounces</option></select></div>
         </div>
@@ -354,18 +355,6 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
         </div>
       </div>
 
-      <div class="card" id="weekCard" hidden>
-        <h2>Your week</h2><p class="sub">Give each day its own meals. Tap a day to change it.</p>
-        <div class="tog" id="togWeek"><span class="box">✓</span><div><b>Plan Monday to Sunday</b><span>Off: the same day repeats for your prep days.</span></div></div>
-        <div id="weekRows"></div><div class="check" id="weekNote"></div>
-      </div>
-
-      <!-- DIY sees the week view locked (Jayme Dec 10: DIY plans one day, Done-For-You plans the week). -->
-      <div class="card lockcard" id="weekLock" data-lock="week" hidden>
-        <h2>Your week</h2><p class="sub">Plan the week, not just the day.</p>
-        <div class="wk"><div>Mon<br>3 meals</div><div>Tue<br>3 meals</div><div>Wed<br>Free meal</div><div>Thu<br>2 + shake</div><div>Fri<br>3 meals</div><div>Sat<br>Free meal</div><div>Sun<br>3 meals</div></div>
-        <div class="lockov"><b>🔒 Done-For-You Nutrition System</b><span>Set each day on its own and pick your free-meal days.</span></div>
-      </div>
     </div>
     <button class="btn" data-build style="width:100%;margin-top:16px">Build my meals</button>
   </section>
@@ -375,6 +364,18 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
     <div class="ptitle">
       <div><div class="eyebrow">Built to your numbers</div><h1>My meals</h1></div>
       <div style="display:flex;gap:8px"><button class="btn ghost sm" id="shuffleBtn">↻ New meals</button><button class="btn sm" data-go="groceries">🛒 Groceries</button></div>
+    </div>
+    <!-- YOUR WEEK lives here, not in Setup (Jayme, Dec 17 call): change a day right where you see the meals. -->
+    <details class="card" id="weekCard" hidden>
+      <summary class="wksum"><b>Plan my week</b><span id="weekSum"></span></summary>
+      <div class="tog" id="togWeek"><span class="box">✓</span><div><b>Plan Monday to Sunday</b><span>Off: we plan the number of days you prep for.</span></div></div>
+      <div class="tog" id="tog421" hidden><span class="box">✓</span><div><b>4-2-1 week</b><span>Four regular days, two low days, one high day. Same calories for the week. Protein stays put.</span></div></div>
+      <div id="weekRows"></div><div class="check" id="weekNote"></div>
+    </details>
+    <div class="card lockcard" id="weekLock" data-lock="week" hidden>
+      <h2>Your week</h2><p class="sub">Plan the week, not just the day.</p>
+      <div class="wk"><div>Mon<br>3 meals</div><div>Tue<br>3 meals</div><div>Wed<br>Free meal</div><div>Thu<br>2 + shake</div><div>Fri<br>3 meals</div><div>Sat<br>Free meal</div><div>Sun<br>3 meals</div></div>
+      <div class="lockov"><b>🔒 Done-For-You Nutrition System</b><span>Set each day on its own and pick your free-meal days.</span></div>
     </div>
     <div id="planWrap"></div>
   </section>
@@ -497,7 +498,7 @@ window.MB_BOOT=function(){
   if(q.get('cal')){ ST.cal=M0.calories; ST.pro=M0.protein; ST.carb=M0.carbs; ST.fat=M0.fat; }
   /* When the coach changes a member's numbers, the new numbers win over what was saved on this device. */
   var PLANKEY=MB?[MB.cal,MB.pro,MB.carb||0,MB.fat||0].join('/'):'';
-  if(MB && MB.cal && ST.fromPlan!==PLANKEY){ ST.cal=M0.calories; ST.pro=M0.protein; ST.carb=M0.carbs; ST.fat=M0.fat; ST.fromPlan=PLANKEY; ST.built=false; ST._needAuto=true; }
+  if(MB && MB.cal && ST.fromPlan!==PLANKEY){ ST.cal=M0.calories; ST.pro=M0.protein; ST.carb=M0.carbs; ST.fat=M0.fat; ST.fromPlan=PLANKEY; ST._needAuto=true; }
   /* a coach-set custom split (plan.targets.mealPct) */
   if(MB && Array.isArray(MB.pct) && MB.pct.length && ST.pctFrom!==MB.pct.join('|')){ ST.split='custom'; ST.pct=MB.pct.map(Number); ST.pctFrom=MB.pct.join('|'); }
   /* coach-set meals a day ("3 + snack" = 4 meals, the 4th a Snack) */
@@ -532,7 +533,11 @@ window.MB_BOOT=function(){
   if(SB) setTimeout(cloudSync,0);   // push up anything saved on this device before the account had it
 
   /* ---------- views ---------- */
+  var POP=false, SEEN=null;
+  window.addEventListener('popstate',function(e){ if(!(e.state&&e.state.lpv)) return; $('#sheetBg').hidden=true; POP=true; show(e.state.lpv); POP=false; });
   function show(v){
+    /* phone Back goes to the last screen, not out of the app (Dec 17 call) */
+    if(!POP && v!==SEEN){ try{ history[SEEN?'pushState':'replaceState']({lpv:v},''); }catch(e){} } SEEN=v;
     /* A link to something their plan doesn't open says so (Dec 17). It used to drop them in the bowl builder. */
     if(BASIC && ['bowl','oats','yogurt','tools','eat'].indexOf(v)<0){ LOCKV='plan'; v='locked'; }
     if(v==='eat' && DIY){ LOCKV='eat'; v='locked'; }
@@ -580,7 +585,14 @@ window.MB_BOOT=function(){
     return String(q).replace(/(\d+(?:\.\d+)?)?([¼½¾])?(?=\s)/g,function(m,d,f){ if(!m) return m;
       var v=((+d||0)+({'¼':.25,'½':.5,'¾':.75}[f]||0))*k; return String(v>=20?Math.round(v):Math.max(.5,Math.round(v*2)/2)); }); }
   function mealNames(){ var n=mealsCount(); return (ST.names && ST.names.length===n) ? ST.names.slice() : null; }
-  function flexed(){
+  /* 4-2-1 (Jayme, Dec 17 call): one-on-one coaching only. Same week total: 4 days 100%, 2 at 80%, 1 at 140%. Protein holds. */
+  var CAN421=!DIY&&(window.MB_421===true||q.get('coach')==='1'), DAYT={mod:'Regular',low:'Low',high:'High'};
+  function on421(){ return CAN421 && weekOn() && !!ST.w421; }
+  function dayType(d){ return on421()?sched421(ST.sched421)[d]:'mod'; }
+  function dayMult(d){ return FTO_MULT[dayType(d)]||1; }
+  function flexed(mult){
+    if(mult && mult!==1){ var b=flexed(), c2=Math.round(b.calories*mult), np=Math.max(0,c2-b.protein*4), tot=Math.max(1,b.carbs*4+b.fat*9), ft=Math.min(np/9,Math.max(fatFloor(),b.fat*np/tot));
+      return {calories:c2, protein:b.protein, carbs:Math.round((np-ft*9)/4), fat:Math.round(ft), room:b.room}; }
     /* Flex room comes out of carbs and fat. Protein never moves. */
     var room=Math.round(ST.cal*ST.flex/100), cal=ST.cal-room;
     var nonP=Math.max(1,ST.carb*4+ST.fat*9), keep=Math.max(0,(cal-ST.pro*4))/nonP;
@@ -605,7 +617,7 @@ window.MB_BOOT=function(){
   function makeDeck(o){
     o=o||{}; var keepG=ST.shakeG, freq=o.freq||ST.freq, sk=/shake/.test(freq), D;
     if(o.shakeG) ST.shakeG=o.shakeG;
-    var F=flexed(), SH=sk?shakeInfo():null, sel=selObj(); ST.shakeG=keepG;
+    var F=flexed(o.mult), SH=sk?shakeInfo():null, sel=selObj(); ST.shakeG=keepG;
     sel.frequency=freq; sel.shakeGrams=o.shakeG||ST.shakeG; sel.shakeCal=SH?SH.cal:null; if(o.freq) sel.mealNames=o.names||null;
     if(o.freq && o.freq!==ST.freq) sel.mealPct=null;
     if(o.basic && !DIY) sel.basicSlots=o.basic; if(o.slotTargets) sel.slotTargets=o.slotTargets;
@@ -637,10 +649,10 @@ window.MB_BOOT=function(){
   function deckFor(d){
     var fx={}, any=false; dayNames(d).forEach(function(n){ var f=fixOf(d,n); if(f){ fx[n]=f; any=true; } });
     if(!weekOn() && !any){ if(!DECK) build(); return DECK; }
-    var o={freq:dayFreq(d), names:dayNames(d), basic:dayBasic(d)}, sig=JSON.stringify([o,fx]); if(DECKS[sig]) return DECKS[sig];
+    var o={freq:dayFreq(d), names:dayNames(d), basic:dayBasic(d)}; if(dayMult(d)!==1) o.mult=dayMult(d); var sig=JSON.stringify([o,fx]); if(DECKS[sig]) return DECKS[sig];
     var s0=JSON.stringify(o), D=DECKS[s0]=DECKS[s0]||makeDeck(o);
     if(any){
-      var F=flexed(), free=Object.keys(fx).filter(function(n){return fx[n].free}).length, sh=/shake/.test(o.freq), open=D.slots.filter(function(s){return !/shake/i.test(s.name)&&!fx[s.name]});
+      var F=flexed(o.mult), free=Object.keys(fx).filter(function(n){return fx[n].free}).length, sh=/shake/.test(o.freq), open=D.slots.filter(function(s){return !/shake/i.test(s.name)&&!fx[s.name]});
       if(free&&sh) o.shakeG=Math.min(75,ST.shakeG*2);                 // Dec 10 rule: the shake doubles on a free-meal day
       var g0=ST.shakeG; if(o.shakeG) ST.shakeG=o.shakeG; var S=sh?shakeInfo():{cal:0,p:0,c:0,f:0}; ST.shakeG=g0;
       var P=(free?Math.round(ST.pro*0.8):F.protein)-S.p, C=F.carbs-S.c, T=F.fat-S.f;
@@ -750,6 +762,7 @@ window.MB_BOOT=function(){
             var lb=JSON.parse(JSON.stringify(CUR[dx.key])); lb.slot=s.name;
             var ratio=(s.target.protein||1)/(dn.target.protein||1);   /* same food, sized to lunch's numbers */
             if(slots.some(function(x){return fixOf(d,x.name)}) && lb.cal>0) ratio=Math.max(.4,Math.min(ratio,((s.target.protein||0)*4+(s.target.carbs||0)*4+(s.target.fat||0)*9)/lb.cal));   // a day with a big meal out gets a lighter lunch
+            if(dayMult(d)!==dayMult(d-1) && lb.cal>0) ratio=Math.max(.4,Math.min(2,((s.target.protein||0)*4+(s.target.carbs||0)*4+(s.target.fat||0)*9)/lb.cal));   // low or high day: size leftovers to that day's calories
             lb.cal*=ratio; lb.p*=ratio; lb.c*=ratio; lb.f*=ratio; lb.parts.forEach(function(pt){pt.units*=ratio});
             var dsw=((ST.mods[dx.key]||dx.mod||{}).swaps)||{}, lk=key+'|lo', lm=JSON.parse(JSON.stringify(ST.mods[lk]||{})); lm.swaps=lm.swaps||{};
             Object.keys(dsw).forEach(function(n){ if(lm.swaps[n]) return; var w=dsw[n]; lm.swaps[n]={name:w.name, qty:scaleQty(w.qty,ratio), dk:w.dk*ratio, dp:w.dp*ratio, dc:w.dc*ratio, df:w.df*ratio}; });
@@ -810,8 +823,8 @@ window.MB_BOOT=function(){
     }catch(e){}
     $('#planWrap').innerHTML=days.map(function(meals,d){
       var tot=meals.reduce(function(a,x){a.cal+=x.meal.cal;a.p+=x.meal.p;return a},{cal:0,p:0});
-      var fr=meals.some(function(x){return x.meal.free}), F0=flexed(), ov=tot.cal-F0.calories, rest=meals.some(function(x){return x.meal.out});
-      return '<div class="dayh"><h3>'+dayName(d)+'</h3><span>'+r0(tot.cal)+' cal · '+r0(tot.p)+'g protein'+(fr?' + free meal':'')+'</span></div>'+(rest&&ov>F0.calories*0.08?'<div class="lo" style="margin-bottom:10px">This day runs about '+r0(ov)+' cal over, even with the other meals kept light. Try a smaller order, or call it one of your free meals.</div>':'')+'<div class="tiles">'
+      var fr=meals.some(function(x){return x.meal.free}), F0=flexed(dayMult(d)), ov=tot.cal-F0.calories, rest=meals.some(function(x){return x.meal.out});
+      return '<div class="dayh"><h3>'+dayName(d)+(on421()?' · '+DAYT[dayType(d)]+' day':'')+'</h3><span>'+r0(tot.cal)+' cal · '+r0(tot.p)+'g protein'+(fr?' + free meal':'')+'</span></div>'+(rest&&ov>F0.calories*0.08?'<div class="lo" style="margin-bottom:10px">This day runs about '+r0(ov)+' cal over, even with the other meals kept light. Try a smaller order, or call it one of your free meals.</div>':'')+'<div class="tiles">'
         +meals.map(function(x){return mealTile(x.meal, x.key, {leftover:x.leftover, cook:x.cook, tag:x.tag, change:!x.leftover && !/shake/i.test(x.meal.slot)})}).join('')+'</div>';
     }).join('');
   }
@@ -838,8 +851,10 @@ window.MB_BOOT=function(){
       +'<h2 style="margin:4px 0 4px;font-size:19px">Change this meal</h2><div class="chg">'
       +(s.options.length>1?'<div class="swrow" data-ch="random"><div><b>↻ New random option</b><small>Another meal built to the same numbers</small></div><span>›</span></div>':'')
       +'<div class="swrow" data-ch="out"><div><b>'+(DIY?'🔒 ':'🍔 ')+'Eating out</b><small>Pick the restaurant, then your order</small></div><span>›</span></div>'
+      +(DIY?'':'<div class="swrow" data-ch="cafe"><div><b>🍽️ Cafeteria meal</b><small>Someone else is cooking. A fair guess, and your other meals cover the protein.</small></div><span>›</span></div>')
       +'<div class="swrow" data-ch="own"><div><b>'+(DIY?'🔒 ':'✏️ ')+'Type in a meal</b><small>Your own calories, macros and label</small></div><span>›</span></div>'
       +(DIY?'':'<div class="swrow" data-ch="free"><div><b>🎉 Make it a free meal</b><small>Nothing to count. The rest of the day makes room.</small></div><span>›</span></div>')
+      +(nDays()>1?'<div class="swrow" data-ch="move"><div><b>⇄ Move it</b><small>Trade places with a meal on another day</small></div><span>›</span></div>':'')
       +((ST.useSaved[key]||ST.useMeal[key]||ST.fix[key])?'<div class="swrow" data-ch="back"><div><b>↺ Back to the plan\'s meal</b></div><span>›</span></div>':'')
       +(svG.length?'<h4>My go-to meals</h4>'+svG.map(svRow).join(''):'')
       +(svR.length?'<h4>My saved recipes</h4>'+svR.map(svRow).join(''):'')
@@ -849,13 +864,14 @@ window.MB_BOOT=function(){
     $('#sheetBg').hidden=false;
     $('#sheet').onclick=function(e){ var r=e.target.closest('[data-ch]'); if(!r) return; var c=r.dataset.ch;
       if(c==='out'){ if(DIY){ lockSheet('out'); return; } openOut(key); return; }
+      if(c==='cafe'){ openCafe(key); return; }
+      if(c==='move'){ openMove(key); return; }
       if(c==='own'){ if(DIY){ lockSheet('own'); return; } openOwn(key); return; }
+      if(c.indexOf('s:')===0){ useSavedOn(key, ST.saved.filter(function(x){return String(x.id)===c.slice(2)})[0]); return; }
       delete ST.mods[key]; delete ST.fix[key]; (DECKS={});
       if(c==='free'){ delete ST.useSaved[key]; delete ST.useMeal[key]; ST.fix[key]={free:1}; toast('Free meal set. The rest of the day made room.'); }
       else if(c==='random'){ delete ST.useSaved[key]; delete ST.useMeal[key]; var cur=ST.picks[key]; if(cur==null) cur=d%s.options.length; ST.picks[key]=(cur+1)%s.options.length; toast('New option'); }
       else if(c==='back'){ delete ST.useSaved[key]; delete ST.useMeal[key]; }
-      else if(c.indexOf('s:')===0 && svO.some(function(x){return x.id===c.slice(2)})){ delete ST.useMeal[key]; delete ST.useSaved[key]; ST.fix[key]={meal:JSON.parse(JSON.stringify(svO.filter(function(x){return x.id===c.slice(2)})[0].meal))}; toast('Added. The rest of the day moved around it.'); }
-      else if(c.indexOf('s:')===0){ delete ST.useMeal[key]; ST.useSaved[key]=c.slice(2); toast('Saved meal added to your plan'); }
       else { var o=others[+c.slice(2)], src=JSON.parse(JSON.stringify(CUR[o.key]||o.meal)), sm=(ST.mods[o.key]||{}).swaps;
         ST.mods[key]=sm?{swaps:JSON.parse(JSON.stringify(sm))}:{};           // her swaps come with it
         ST.mods[key].scale=Math.round(((s.target.protein||1)/Math.max(1,applyMods(src,ST.mods[key]).p))*20)/20;   // sized to this spot
@@ -946,6 +962,35 @@ window.MB_BOOT=function(){
       else { var o=R.options[+D.use.slice(1)], t=o.totals; finishMeal(key,{out:1,label:chain,name:o.title,slot:key?key.split('|')[1]:'',cal:t.kcal,p:t.p,c:t.c,f:t.f,how:'',parts:o.items.map(function(l){return {n:l.name,u:'out',q:String(l.qty),units:l.qty}})},'out'); }
     };
   }
+  /* CAFETERIA (Dec 17 call): a lighter choice than a full free meal. Starts from a low-protein guess she can change. */
+  function openCafe(key){ openOwn(key,'Cafeteria'); $('#sheet h2').textContent='Cafeteria meal';
+    $('#sheet h2').insertAdjacentHTML('afterend','<p class="sub" style="margin:0 0 10px">These numbers are a guess for a normal plate without much protein. Change them if you know better. Your other meals pick up the protein.</p>');
+    [['owN','Cafeteria meal'],['owK',550],['owP',20],['owC',55],['owF',28]].forEach(function(x){ $('#'+x[0]).value=x[1]; }); }
+  /* MOVE A MEAL (Dec 17 call): two meals trade places. Each one is sized to its new spot. */
+  function openMove(key){
+    var slot=key.split('|')[1], d=+key.slice(1,key.indexOf('|')), am=/breakfast/i.test(slot), l=[];
+    planDays().forEach(function(ms,di){ ms.forEach(function(x){ if(x.key!==key&&!x.leftover&&!/shake/i.test(x.meal.slot)&&/breakfast/i.test(x.meal.slot)===am) l.push({key:x.key,d:di,meal:x.meal}); }); });
+    $('#sheet').innerHTML=sheetHead(keyName(key),'Trade places with which meal?')+(l.map(function(o,i){return '<div class="swrow" data-mv="'+i+'"><div><b>'+esc(dayName(o.d)+' '+o.meal.slot.toLowerCase())+'</b><small>'+esc(o.meal.name)+'</small></div><span>⇄</span></div>'}).join('')||'<div class="empty">No other meal to trade with yet.</div>');
+    $('#sheet').onclick=function(ev){ var b=ev.target.closest('[data-mv]'); if(!b) return; var k2=l[+b.dataset.mv].key;
+      var take=function(k){ return ST.fix[k]?{fix:JSON.parse(JSON.stringify(ST.fix[k]))}:{meal:JSON.parse(JSON.stringify(CUR[k])), sw:(modFor(k)||{}).swaps, from:k}; }, A=take(key), B=take(k2);
+      var put=function(k,v){ delete ST.fix[k]; delete ST.useSaved[k]; delete ST.useMeal[k]; delete ST.mods[k]; if(v.fix) ST.fix[k]=v.fix; else ST.useMeal[k]={meal:v.meal, tag:'Moved from '+dayName(+v.from.slice(1,v.from.indexOf('|')))}; };
+      put(key,B); put(k2,A); DECKS={};
+      [[key,B],[k2,A]].forEach(function(x){ if(x[1].fix) return; var k=x[0], md=x[1].sw?{swaps:JSON.parse(JSON.stringify(x[1].sw))}:{}, s=deckFor(+k.slice(1,k.indexOf('|'))).slots.filter(function(y){return y.name===k.split('|')[1]})[0];
+        md.scale=s?Math.max(.4,Math.min(2.5,Math.round((s.target.protein||1)/Math.max(1,applyMods(x[1].meal,md).p)*20)/20)):1; ST.mods[k]=md; });
+      save(); $('#sheetBg').hidden=true; renderMeals(); renderWeek(); toast('Moved. Both meals fit their new spot.'); };
+  }
+  /* SAME MEAL, MORE DAYS (Dec 17 call): "I eat the same breakfast every day." */
+  function pickDays(key, m, done){
+    var d0=+key.slice(1,key.indexOf('|')), n=key.split('|')[1], on=[d0], ok=[]; for(var i=0;i<nDays();i++) if(dayNames(i).indexOf(n)>=0) ok.push(i);
+    if(ok.length<2){ done([d0]); return; }
+    function paint(){ var all=on.length===ok.length; $('#sheet').innerHTML=sheetHead(n,m.name)+'<span class="lbl">Which days?</span><div class="pills"><button class="pill'+(all?' on':'')+'" data-pa="1">Every day</button>'+ok.map(function(i){return '<button class="pill'+(on.indexOf(i)>=0?' on':'')+'" data-pd="'+i+'">'+dayName(i)+'</button>'}).join('')+'</div><button class="btn" data-done="1" style="width:100%;margin-top:14px">Add to my plan</button>'; }
+    paint(); $('#sheetBg').hidden=false; $('#sheet').onclick=function(ev){ var b=ev.target.closest('[data-pa],[data-pd],[data-done]'); if(!b) return;
+      if(b.dataset.pa){ on=on.length===ok.length?[d0]:ok.slice(); paint(); } else if(b.dataset.pd!=null){ toggleIn(on,+b.dataset.pd); paint(); } else if(on.length) done(on); else toast('Pick at least one day'); };
+  }
+  function useSavedOn(key, it){ var n=key.split('|')[1];
+    pickDays(key,it.meal,function(days){ days.forEach(function(i){ var k=pre()+i+'|'+n; delete ST.fix[k]; delete ST.useSaved[k]; delete ST.useMeal[k]; delete ST.mods[k];
+      if(it.meal.out) ST.fix[k]={meal:JSON.parse(JSON.stringify(it.meal))}; else ST.useSaved[k]=it.id; });
+      DECKS={}; save(); $('#sheetBg').hidden=true; renderWeek(); renderMeals(); toast(days.length>1?'Added to '+days.length+' days':'Added to your plan'); }); }
   /* type in any meal: name, label, numbers */
   function openOwn(key, label){
     var labs=[]; ST.saved.forEach(function(x){ if(x.meal.label&&labs.indexOf(x.meal.label)<0) labs.push(x.meal.label); }); restaurantChains().forEach(function(c){ if(labs.indexOf(c)<0) labs.push(c); });
@@ -1073,8 +1118,7 @@ window.MB_BOOT=function(){
       +list.map(function(it){ var m=applyMods(it.meal,it.mod); return '<div class="swrow" data-pick="'+esc(it.id)+'"><div><b>'+esc(m.name)+'</b><small>'+esc(m.slot)+' · '+r0(m.cal)+' cal · '+r0(m.p)+'g protein</small></div><span>›</span></div>'; }).join('');
     $('#sheetBg').hidden=false;
     $('#sheet').onclick=function(e){ var r=e.target.closest('[data-pick]'); if(!r) return;
-      var pk=list.filter(function(x){return x.id===r.dataset.pick})[0]; delete ST.fix[key]; delete ST.useSaved[key]; delete ST.useMeal[key]; DECKS={};
-      if(pk&&pk.meal.out) ST.fix[key]={meal:JSON.parse(JSON.stringify(pk.meal))}; else ST.useSaved[key]=r.dataset.pick; delete ST.mods[key]; renderWeek(); save(); $('#sheetBg').hidden=true; renderMeals(); toast('Saved meal added to your plan'); };
+      useSavedOn(key, list.filter(function(x){return x.id===r.dataset.pick})[0]); };
   }
 
   /* ---------- add to Cronometer ----------
@@ -1196,6 +1240,7 @@ window.MB_BOOT=function(){
     Object.keys(tot).forEach(function(k){ var o=tot[k]; if(!(o.g>=1)) return;
       for(var i=0;i<PREP.length;i++){ if(PREP[i].rx.test(o.name) && !PREP[i].no.test(o.name)){ groups[i].push(o); return; } } });
     var html='<div class="gsteps" style="margin-bottom:12px">Everything you cook on prep day for <b>'+DN+'</b>. The left number is one meal\'s portion, the right is the total to cook.</div>';
+    if(parseInt(DN,10)>4) html+='<div class="gsteps" style="margin-bottom:12px"><b>Freeze part of it.</b> Cooked food keeps 3 to 4 days in the fridge. Keep the first 3 days there. Freeze the rest, then move it to the fridge the night before.</div>';
     PREP.forEach(function(g,i){ var l=groups[i].sort(function(a,b){return b.g-a.g}); if(!l.length) return;
       html+='<div class="prepc"><h3>'+g.t+'</h3><div class="how">'+g.how+'</div>'
         +'<div class="gcols"><span>Per meal</span><span style="width:86px">Total</span></div>'
@@ -1293,6 +1338,15 @@ window.MB_BOOT=function(){
   }
   function sumM(items){ return items.reduce(function(a,o){var m=macrosOf(o.f,o.u); o.m=m; a.kcal+=m.kcal;a.p+=m.p;a.c+=m.c;a.f+=m.f; return a},{kcal:0,p:0,c:0,f:0}); }
   var FATTY=0.4;   // fat g per protein g: 80/20 beef, ribeye, salmon, whole eggs, tofu... the protein IS the fat
+  /* MAKE MORE THAN ONE (Dec 17 call): same meal, bigger batch. The meal's own numbers stay per serving. */
+  var BATCH=1;
+  function batchHTML(rows, what, redraw){
+    var box=document.createElement('div'); box.className='batch';
+    box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>How many are you making?</b><select class="sel" style="width:auto" aria-label="How many are you making?">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option value="'+n+'"'+(n===BATCH?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div>'
+      +(BATCH>1?'<p class="sub" style="margin:8px 0 4px">Get this much out, then split it into <b>'+BATCH+' '+what+'</b>.</p><ul class="ings">'+rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join('')+'</ul>'+(BATCH>4?'<div class="how">'+(what!=='meals'?'These keep about 4 days in the fridge. Make the rest midweek.':'Keeps 3 to 4 days in the fridge. Freeze the rest.')+'</div>':''):'');
+    box.querySelector('select').onchange=function(){ BATCH=+this.value; redraw(); }; return box;
+  }
+  function times(v,l){ var x=Math.round(v*BATCH*4)/4; return x+' '+l; }
   function renderBowl(){
     var bt=bowlTarget(), T=bt.t, am=/breakfast/i.test(BOWL.slot);
     $('#bGap').hidden=!bt.custom;
@@ -1414,6 +1468,7 @@ window.MB_BOOT=function(){
     AP.items.concat(AC.items, AFr.items, AF.items).forEach(function(o){ var w=weightFromUnits(o.f, o.m.units); bparts.push({n:o.f.n+(isRaw(o.f)?' (raw)':''), units:w, u:'g', gpe:0}); });
     vn.forEach(function(n){ bparts.push({n:n, units:vg[n], u:'g', gpe:0}); });
     CUR.bowl={name:m.name, slot:m.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:Y?'Stir any protein powder into the yogurt first so it stays smooth. Top with the fruit, the oats or granola, and the nuts or seeds.':'Cook the protein, warm the carb, pile it in a bowl with the veggies, and finish with the fat.', parts:bparts};
+    $('#bowlOut .acts').before(batchHTML(AP.items.concat(AC.items,AFr.items,AF.items).map(function(o){ var sp=inputSpec(o.f); return [o.f.n, times(sp.from(o.fixed?o.u:o.m.units),sp.lbl)]; }).concat(vn.map(function(n){return [n, times(Math.round(vg[n]),'g')]})), Y?'bowls':'meals', renderBowl));
     $('#bowlSave2').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.bowl));
       ST.saved.unshift({id:String(Date.now()), from:Y?'yogurt':'bowl', type:'goto', tgt:slotCal(snap.slot), meal:snap, mod:{}}); save(); toast((Y?'Yogurt bowl':'Bowl')+' saved to My go-to meals');
@@ -1558,6 +1613,7 @@ window.MB_BOOT=function(){
     var oparts=J.items.map(function(it){ return {n:it.cat==='oats'?(gf?'certified gluten-free old-fashioned oats':'old-fashioned oats'):it.n, units:it.g, u:'g', gpe:0}; });
     oparts.push({n:LQ.n, units:J.liquid, u:'g', gpe:0});
     CUR.oats={name:name, slot:JAR.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:how+' '+OATS_SOAK, parts:oparts, nocook:true};
+    $('#oatsOut .acts').before(batchHTML(J.items.map(function(it){return [it.n, times(Math.round(it.g),'g')]}).concat([[LQ.n, times(J.liquid,'g')]]),'jars',renderOats));
     $('#oatsSave').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.oats));
       ST.saved.unshift({id:String(Date.now()), from:'oats', type:'goto', tgt:slotCal(snap.slot), meal:snap, mod:{}}); save(); toast('Jar saved to My go-to meals');
@@ -1640,7 +1696,7 @@ window.MB_BOOT=function(){
     var four=ST.freq==='4'&&!DIY; $('#trainBox').hidden=!four; $('#shakeBox').hidden=!hasShake();
     if(four){ var nm=(mealNames()||[]).join('|'), on=TRAIN.filter(function(t){return t[2].join('|')===nm})[0], any=/workout/.test(nm);
       $('#trainPills').innerHTML=TRAIN.map(function(t){ return '<button class="pill'+((on?on===t:(!any&&!t[0]))?' on':'')+'" data-train="'+t[0]+'">'+t[1]+'</button>'; }).join('');
-      $('#trainNote').innerHTML=any?(ST.split==='custom'?'Your own % split is on, so it wins. Tap <b>Automatic</b> to use workout timing.':'Protein stays even. More of your carbs go before and after you train, and most of your fat goes to the other meals.'):'Pick a time and two of your meals become <b>Pre-workout</b> and <b>Post-workout</b>.'; }
+      $('#trainNote').innerHTML=any?(ST.split==='custom'?'Your own % split is on, so it wins. Tap <b>Automatic</b> to use workout timing.':'Protein stays even. More of your carbs go before and after you train, and most of your fat goes to the other meals.'):'Pick a time and two of your meals become <b>Pre-workout</b> and <b>Post-workout</b>. Eat breakfast, then train? Pick <b>Morning</b>. Breakfast is your pre-workout meal.'; }
     if(hasShake()){ var SH=shakeInfo(), w=ST.powder||{};
       $('#shakePills').innerHTML=[25,30,40,50].concat([25,30,40,50].indexOf(+ST.shakeG)<0?[+ST.shakeG]:[]).sort(function(a,b){return a-b}).map(function(g){return '<button class="pill'+(+ST.shakeG===g?' on':'')+'" data-shg="'+g+'">'+g+' g protein</button>'}).join('');
       $('#shakeNote').innerHTML='<b>'+r0(SH.cal)+' cal · '+r0(SH.p)+'g protein</b> · about '+r0(SH.grams)+' g of powder. It comes off your day first. Your meals cover the rest.';
@@ -1650,7 +1706,7 @@ window.MB_BOOT=function(){
     ST.names=TRAIN.filter(function(t){return t[0]===b.dataset.train})[0][2].slice(); namesChanged(); });
   /* workout meals start as Basic: quick foods hit the low-fat numbers closest. She can switch them to Recipe. */
   function namesChanged(){ (ST.names||[]).forEach(function(n){ if(WORKOUT_KINDS.indexOf(n)>=0 && !(ST.wkSeen||{})[n]){ ST.wkSeen=ST.wkSeen||{}; ST.wkSeen[n]=1; if(ST.basic.indexOf(n)<0) ST.basic.push(n); } });
-    ST.built=false; (DECK=null,DECKS={}); save(); renderMealTable(); }
+    (DECK=null,DECKS={}); save(); renderMealTable(); }
   function shakeChanged(){ (DECK=null,DECKS={}); save(); renderMealTable(); }
   $('#shakePills').addEventListener('click',function(ev){ var b=ev.target.closest('[data-shg]'); if(!b) return; ST.shakeG=+b.dataset.shg; shakeChanged(); });
   ['pwG','pwCal','pwP','pwC','pwF'].forEach(function(id){ $('#'+id).addEventListener('change',function(){
@@ -1665,28 +1721,35 @@ window.MB_BOOT=function(){
   function isLeft(d,n){ return !!(ST.coec && /lunch/i.test(n) && d>0 && !fixOf(d,n) && !ownLunch(d,n) && dayNames(d-1).indexOf('Dinner')>=0 && !fixOf(d-1,'Dinner')); }
   function slotSay(d,n){ if(isLeft(d,n)) return 'Leftovers'; var f=fixOf(d,n); if(f) return f.free?'Free meal':(f.meal.label||f.meal.name); var us=ST.useSaved['w'+d+'|'+n], sv=us&&ST.saved.filter(function(x){return x.id===us})[0]; if(sv) return sv.meal.name; return dayBasic(d).indexOf(n)>=0?'Basic':'Recipe'; }
   function renderWeek(){ if(DIY) return; $('#weekCard').hidden=false; $('#togWeek').classList.toggle('on',weekOn());
+    $('#weekSum').textContent=weekOn()?(on421()?'4-2-1':'Monday to Sunday'):ST.days+' day'+(ST.days>1?'s':'');
+    $('#tog421').hidden=!(CAN421&&weekOn()); $('#tog421').classList.toggle('on',on421());
     if(!weekOn()){ $('#weekRows').innerHTML=''; $('#weekNote').textContent=''; return; }
     $('#weekRows').innerHTML=WD.map(function(w,d){ var f=dayFreq(d), ns=dayNames(d), cfg=dayCfg(d), tr=/workout/.test(ns.join());
-      return '<details class="wday" data-wd="'+d+'"'+(OPENDAY===d?' open':'')+'><summary><b>'+w+'</b><span>'+ns.map(function(n){return '<i>'+esc(n)+'</i> '+esc(slotSay(d,n))}).join('<br>')+(/shake/.test(f)?'<br><i>Shake</i> '+ST.shakeG+'g protein':'')+'</span></summary><div class="wbody">'
+      return '<details class="wday" data-wd="'+d+'"'+(OPENDAY===d?' open':'')+'><summary><b>'+w+'</b><span>'+(on421()?'<i>'+DAYT[dayType(d)]+' day</i> · '+flexed(dayMult(d)).calories.toLocaleString()+' cal<br>':'')+ns.map(function(n){return '<i>'+esc(n)+'</i> '+esc(slotSay(d,n))}).join('<br>')+(/shake/.test(f)?'<br><i>Shake</i> '+ST.shakeG+'g protein':'')+'</span></summary><div class="wbody">'
+        +(on421()?'<div class="mrow"><b>Kind of day</b><select class="sel" data-w4="'+d+'">'+['mod','low','high'].map(function(t){return '<option value="'+t+'"'+(dayType(d)===t?' selected':'')+'>'+DAYT[t]+'</option>'}).join('')+'</select></div>':'')
         +'<div class="mrow"><b>Meals this day</b><select class="sel" data-wf="'+d+'">'+FREQUENCY_ORDER.map(function(x){return '<option value="'+x+'"'+(x===f?' selected':'')+'>'+(/shake/.test(x)?x.replace('shake','protein shake'):x+' meals')+'</option>'}).join('')+'</select></div>'
         +(mealsPerDay(f)===4?'<div class="mrow"><b>Training</b><select class="sel" data-wt="'+d+'">'+TRAIN.map(function(t){return '<option value="'+t[0]+'"'+(t[2].join()===ns.join()?' selected':'')+'>'+(t[0]?t[1]:'Not today')+'</option>'}).join('')+'</select></div>':'')
         +ns.map(function(n){ var x=fixOf(d,n), v=isLeft(d,n)?'left':x?(x.free?'free':'out'):(dayBasic(d).indexOf(n)>=0?'basic':'recipe');
-          return '<div class="mrow"><b>'+esc(n)+'</b><select class="sel" data-ws="'+d+'|'+esc(n)+'">'+(/lunch/i.test(n)&&ST.coec&&d>0&&dayNames(d-1).indexOf('Dinner')>=0&&!fixOf(d-1,'Dinner')?[['left','Leftovers from '+WD[d-1]]]:[]).concat([['recipe','Recipe'],['basic','Basic'],['free','Free meal']]).concat(x&&x.meal?[['out',(x.meal.label||'My meal')+': '+x.meal.name]]:[]).concat([['pick','Eating out…'],['own','Type in a meal…']]).concat(ST.saved.length?[['saved','One of my saved meals…']]:[]).map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></div>'; }).join('')
+          return '<div class="mrow"><b>'+esc(n)+'</b><select class="sel" data-ws="'+d+'|'+esc(n)+'">'+(/lunch/i.test(n)&&ST.coec&&d>0&&dayNames(d-1).indexOf('Dinner')>=0&&!fixOf(d-1,'Dinner')?[['left','Leftovers from '+WD[d-1]]]:[]).concat([['recipe','Recipe'],['basic','Basic'],['free','Free meal']]).concat(x&&x.meal?[['out',(x.meal.label||'My meal')+': '+x.meal.name]]:[]).concat([['pick','Eating out…'],['cafe','Cafeteria meal…'],['own','Type in a meal…']]).concat(ST.saved.length?[['saved','One of my saved meals…']]:[]).map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></div>'; }).join('')
         +'</div></details>'; }).join('');
     var c=freeInfo(); $('#weekNote').innerHTML=c>2?'That\'s <b>'+c+' free meals</b>. Two a week are already built into your numbers. More than two slows things down.':c?'<b>'+c+' free meal'+(c>1?'s':'')+'</b> this week. Two are built into your numbers.':'Two free meals a week are built into your numbers. Pick the days you want them.';
+    if(on421()){ var sc=sched421(ST.sched421), avg=Math.round(sc.reduce(function(a,t){return a+FTO_MULT[t]},0)/7*flexed().calories), lf=WD.filter(function(w,d){return sc[d]==='low'&&dayNames(d).some(function(n){var f=fixOf(d,n);return f&&f.free})}), bad=WD.filter(function(w,d){return sc[d]==='low'&&d>0&&sc[d-1]==='high'});
+      $('#weekNote').innerHTML+='<br>Your week averages <b>'+avg.toLocaleString()+' cal a day</b>.'+(sc.filter(function(t){return t==='low'}).length!==2||sc.filter(function(t){return t==='high'}).length!==1?' A 4-2-1 week is two low days and one high day.':'')+(lf.length?' Keep free meals off your low day ('+lf.join(', ')+').':'')+(bad.length?' Move the low day away from the day after your high day.':''); }
     $all('.wday').forEach(function(x){ x.addEventListener('toggle',function(){ if(x.open) OPENDAY=+x.dataset.wd; else if(OPENDAY===+x.dataset.wd) OPENDAY=-1; }); });
   }
-  $('#togWeek').addEventListener('click',function(){ ST.weekOn=!ST.weekOn; DECKS={}; save(); renderWeek(); });
+  $('#togWeek').addEventListener('click',function(){ ST.weekOn=!ST.weekOn; DECKS={}; save(); renderWeek(); renderMeals(); });
+  $('#tog421').addEventListener('click',function(){ ST.w421=!ST.w421; DECKS={}; save(); renderWeek(); renderMeals(); });
   $('#weekRows').addEventListener('change',function(ev){ var t=ev.target, D=t.dataset;
-    if(D.wf!=null){ dayCfg(+D.wf).freq=t.value; }
+    if(D.w4!=null){ ST.sched421=sched421(ST.sched421).slice(); ST.sched421[+D.w4]=t.value; }
+    else if(D.wf!=null){ dayCfg(+D.wf).freq=t.value; }
     else if(D.wt!=null){ dayCfg(+D.wt).train=t.value; if(t.value){ var k=dayCfg(+D.wt); k.k=k.k||{}; WORKOUT_KINDS.forEach(function(n){ if(!k.k[n]) k.k[n]='basic'; }); } }
     else if(D.ws!=null){ var d=+D.ws.split('|')[0], n=D.ws.split('|')[1], key='w'+d+'|'+n, v=t.value;
       if(v==='out') return;
-      if(v==='pick'){ renderWeek(); openOut(key); return; } if(v==='own'){ renderWeek(); openOwn(key); return; }
+      if(v==='pick'){ renderWeek(); openOut(key); return; } if(v==='own'){ renderWeek(); openOwn(key); return; } if(v==='cafe'){ renderWeek(); openCafe(key); return; }
       if(v==='saved'){ renderWeek(); openUseSaved(key); return; }
       delete ST.fix[key]; delete ST.useSaved[key]; delete ST.useMeal[key]; delete ST.mods[key];
       if(v==='free') ST.fix[key]={free:1}; else if(v==='left'){ var wl=dayCfg(d); if(wl.k) delete wl.k[n]; } else { var w=dayCfg(d); w.k=w.k||{}; w.k[n]=v; } }
-    DECKS={}; save(); renderWeek(); });
+    DECKS={}; save(); renderWeek(); if(!$('#v-meals').hidden) renderMeals(); });
   function renderMealTable(){
     renderTrain(); renderWeek();
     var F=flexed(), S=mealSplit({calories:F.calories,protein:F.protein,carbs:F.carbs,fat:F.fat}, ST.freq, ST.shakeG, null, mealNames());
@@ -1731,7 +1794,7 @@ window.MB_BOOT=function(){
     var nm=b.dataset.mn, i=ST.basic.indexOf(nm);
     if(b.dataset.mt==='basic' && i<0) ST.basic.push(nm);
     if(b.dataset.mt==='recipe' && i>=0) ST.basic.splice(i,1);
-    ST.built=false; (DECK=null,DECKS={}); save(); renderMealTable();
+    (DECK=null,DECKS={}); save(); renderMealTable();   // her plan rebuilds itself; it never goes empty (Dec 17 call)
   });
   function infoSheet(){
     $('#sheet').innerHTML='<button class="x" aria-label="Close">×</button><h2 style="margin:0 0 10px">Basic or recipe?</h2>'
@@ -1877,6 +1940,7 @@ window.MB_BOOT=function(){
           var row=r&&r.data&&r.data[0]; if(row && row.status!=='hold' && row.data && row.data.targets) plan={targets:row.data.targets};
         }, function(){});
       intakeP.then(function(){
+      window.MB_421=P.indexOf('coaching')>=0;
       window.MB_MEMBER={id:c.id, name:c.name, sex:c.sex,
         cal:num(plan,['calories','cal','pfs.calories','targets.calories']), pro:num(plan,['protein','pro','pfs.protein','targets.protein']),
         carb:num(plan,['carbs','carb','carbTarget','pfs.carbs','targets.carbs','targets.carb','targets.carbTarget']), fat:num(plan,['fat','pfs.fat','targets.fat']),
