@@ -114,7 +114,7 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .ings{list-style:none;margin:0;padding:0;font-size:13.5px;flex:1}
 .ings li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
 .ings li:first-child{border-top:0}
-.ings .q{font-weight:800;white-space:nowrap}
+.ings .q{font-weight:800;white-space:nowrap;text-align:right}
 .ings .sw{border:0;background:none;color:var(--olive);font-weight:800;font-size:12px;cursor:pointer;padding:0 0 0 6px;white-space:nowrap}
 .ings .swapped{color:var(--gold-tx)}
 .lo{font-size:12px;font-weight:700;color:var(--gold-tx);background:var(--gold-soft);border-radius:8px;padding:6px 9px;margin-bottom:8px}
@@ -175,6 +175,8 @@ table.meals input{width:56px;text-align:right;padding:6px 6px;min-height:36px;fo
 .amt .hv.ed{border-color:var(--gold);background:var(--gold-soft)}
 .amt .ul{font-weight:800;font-size:13px}
 .amt .fn{font-weight:600}
+.st{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.02em;line-height:1;padding:3px 6px;border-radius:6px;background:#E9EEE6;color:#3A4A31;vertical-align:1px;white-space:nowrap}
+.ings .alt{display:block;font-size:11.5px;font-weight:600;color:var(--ink);opacity:.72;margin-top:2px;text-align:right}
 .cooked{font-size:12px;color:var(--muted);margin:3px 0 0 22px}
 .adj .sw{border:0;background:none;color:var(--olive);font-weight:800;text-decoration:underline;cursor:pointer;padding:0;font-size:12.5px}
 .adj{font-size:12.5px;font-weight:700;color:var(--gold-tx);background:var(--gold-soft);border-radius:8px;padding:8px 10px;margin-bottom:8px}
@@ -460,7 +462,7 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
 
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=7"></script>
-<script src="../nutrition-engine.js?v=85"></script>
+<script src="../nutrition-engine.js?v=86"></script>
 <script>
 window.MB_BOOT=function(){
   var $=function(s,r){return (r||document).querySelector(s)};
@@ -686,6 +688,36 @@ window.MB_BOOT=function(){
     var g=partGrams(p,sc); if(g!=null) return fmtGrams(g);
     return (Math.round(p.units*sc*4)/4)+' '+(p.u||'');
   }
+  /* RAW, COOKED OR DRY on every portion (Jayme, Dec 18). The rule lives in nutrition-engine.js (partState).
+     Meat leads with its raw weight and shows cooked under it. Grains show the weight they are counted at,
+     with the other one under it. {n: clean name, q: amount, st: state, alt: the other weight} */
+  function partView(pt, sc){
+    if(pt.swap){ var sq=String(pt.swap.qty), m=/\((?:[^()]*, )?(raw|cooked|dry|drained|ready to eat)[^()]*\)/.exec(sq); return {n:pt.swap.name, q:sq, st:'', alt:'', full:!!m}; }
+    var st=partState(pt), g=partGrams(pt,sc||1);
+    if(!st || pt.u==='taste' || !(pt.units>0.05)) return {n:pt.n, q:partText(pt,sc), st:'', alt:''};
+    var nm=stateName(pt.n);
+    if(g==null || pt.u==='ea') return {n:nm, q:partText(pt,sc), st:st, alt:''};
+    var w=weighView(pt.n, st, g);
+    return {n:nm, q:fmtGrams(w.g), st:w.st, alt:w.g2?'about '+fmtGrams(w.g2)+' '+w.st2:''};
+  }
+  function stTag(st){ return st?' <span class="st">'+esc(st)+'</span>':''; }
+  function viewText(v){ return v.q+(v.st?' '+v.st:''); }
+  /* Recipes saved before Dec 18 kept cup amounts weighed as water (a cup of oats as 240 g). Put the real
+     weight back once, from the recipe itself. The calories were always right and do not change. */
+  function fixOldWeights(m){
+    if(!m || m.wv || !m.parts || typeof RECIPE_LIBRARY==='undefined') return m;
+    if(!m.parts.some(function(p){return p.sec})) return m;
+    var r=RECIPE_LIBRARY.filter(function(x){return x.name===m.name})[0]; if(!r) return m;   // library not in yet: try again on the next render
+    m.wv=1;
+    m.parts.forEach(function(p){ if(p.u!=='g'||p.sv) return;
+      var g=r.ing.filter(function(x){return x[2]===p.n})[0]; if(!g||!g[0]) return;
+      var old={cup:240,tbsp:15,tsp:5,slice:15}[g[1]]; if(!old || RECIPE_UNIT_G[g[1]][g[2]]) return;
+      var w=recipeWeigh(g[0],g[1],g[2],g[4],foodState(g[2],g[5])); if(w[1]==='g') p.units*=(w[0]/g[0])/old;
+      else if(w[1]==='ea'){ p.units=p.units/old; p.u='ea'; p.gpe=w[3]; }
+      else if(w[1]===g[1]){ p.units=p.units/old; p.u=g[1]; }
+    });
+    return m;
+  }
   function macroChips(m){
     return '<div class="mac"><span class="k">'+r0(m.cal)+' cal</span><span class="p">'+r0(m.p)+'g P</span><span class="c">'+r0(m.c)+'g C</span><span class="f">'+r0(m.f)+'g F</span></div>';
   }
@@ -698,7 +730,7 @@ window.MB_BOOT=function(){
   /* ---------- meal snapshots: one shape for plan meals, saved meals and bowls ---------- */
   function snapFromOption(o, slot){
     return {name:o.name, slot:slot, cal:o.cal, p:o.protein, c:o.carbs, f:o.fat,
-      parts:(o.parts||[]).map(function(p){return {n:p.n, units:p.units, u:p.u, gpe:p.gpe||0, sec:p.sec||''}}),
+      parts:(o.parts||[]).map(function(p){return {n:p.n, units:p.units, u:p.u, gpe:p.gpe||0, sec:p.sec||'', st:partState(p), sv:1}}), wv:1,
       how:(o.recipe&&o.recipe.how)||'', nocook:!!o.nocook, subs:o.subs&&o.subs.length?o.subs:null};
   }
   function applyMods(m, mod){
@@ -711,15 +743,16 @@ window.MB_BOOT=function(){
      When that number changes, or it moves to a bigger or smaller meal, the portions move with it. Older
      saves have no number on file and stay as saved. */
   function slotCal(name){ if(!DECK) build(); var s=DECK.slots.filter(function(x){return x.name===name})[0]; if(!s) return 0; var t=s.target; return t.calories||Math.round((t.protein||0)*4+(t.carbs||0)*4+(t.fat||0)*9); }
-  function fitted(it, slot, tc){ var m=JSON.parse(JSON.stringify(it.meal)), now=tc||slotCal(slot||m.slot), k=(it.tgt>0&&now>0)?Math.max(.5,Math.min(2,now/it.tgt)):1;
+  function fitted(it, slot, tc){ fixOldWeights(it.meal); var m=JSON.parse(JSON.stringify(it.meal)), now=tc||slotCal(slot||m.slot), k=(it.tgt>0&&now>0)?Math.max(.5,Math.min(2,now/it.tgt)):1;
     if(m.out||Math.abs(k-1)<0.02) k=1; m.cal*=k; m.p*=k; m.c*=k; m.f*=k; m.parts.forEach(function(pt){pt.units*=k}); m.fit=k; return m; }
   function mealTile(m, key, opts){
     opts=opts||{}; var isSh=/shake/i.test(m.slot)&&!opts.savedId&&!m.out;
     if(m.free) return '<div class="meal" data-key="'+esc(key)+'"><div class="top"><div><div class="slot">'+esc(m.slot)+'</div><div class="nm">Free meal</div></div></div><div class="how">Pick a real protein. Have a fruit or veggie, even on the drive there. Stop at about 80% full. Nothing to count. Your other meals today already made room.</div><div class="acts"><button class="btn ghost sm" data-change="'+esc(key)+'">↻ Change meal</button></div></div>';
     var isSaved=ST.saved.some(function(s){return s.id===key || (opts.savedId && s.id===opts.savedId)});
     var lines=m.parts.map(function(pt,i){
-      var label=pt.swap? '<span class="swapped">'+esc(pt.swap.name)+'</span>' : esc(pt.n);
-      var qty=pt.swap? esc(pt.swap.qty) : esc(partText(pt,m.scale));
+      var v=partView(pt,m.scale);
+      var label=pt.swap? '<span class="swapped">'+esc(pt.swap.name)+'</span>' : esc(v.n);
+      var qty=esc(v.q)+stTag(v.st)+(v.alt?'<small class="alt">'+esc(v.alt)+'</small>':'');
       var canSwap=!isSh && !m.out && !!(typeof swapFind==='function' && swapFind(pt.n));
       return '<li><span>'+label+'</span><span><span class="q">'+qty+'</span>'+(canSwap?'<button class="sw" data-swap="'+i+'" data-key="'+esc(key)+'">Swap</button>':'')+'</span></li>';
     }).join('');
@@ -785,10 +818,11 @@ window.MB_BOOT=function(){
     /* what to cook tonight = tonight's plate + tomorrow's lunch */
     days.forEach(function(meals,d){ meals.forEach(function(x){ if(!x.feeds) return; var lo=days[d+1].filter(function(y){return y.leftover})[0]; if(!lo) return;
       x.cook=x.meal.parts.map(function(pt,i){ var q=lo.meal.parts[i]; if(!q||pt.swap||q.swap||pt.u==='taste') return null; 
-        if(pt.u==='ea'){ var n1=Math.max(1,Math.round(pt.units*(x.meal.scale||1)*2)/2), n2=Math.max(1,Math.round(q.units*(lo.meal.scale||1)*2)/2); return {n:pt.n,t:String(n1+n2),a:String(n1),b:String(n2)}; }
+        if(pt.u==='ea'){ var n1=Math.max(1,Math.round(pt.units*(x.meal.scale||1)*2)/2), n2=Math.max(1,Math.round(q.units*(lo.meal.scale||1)*2)/2); return {n:stateName(pt.n)+stateTag(partState(pt)),t:String(n1+n2),a:String(n1),b:String(n2)}; }
         var a=partGrams(pt,x.meal.scale||1), b=partGrams(q,lo.meal.scale||1); if(a==null||b==null||a+b<20) return null;
+        var bs=shopGrams(pt.n, partState(pt), 1); a*=bs.g; b*=bs.g;   /* the amount you cook: meat raw, grains dry */
         var st=ST.units==='oz'?14.175:5; a=Math.round(a/st)*st; b=Math.round(b/st)*st;   /* round first, so the two plates add up to the total */
-        return {n:pt.n,t:fmtGrams(a+b),a:fmtGrams(a),b:fmtGrams(b)}; }).filter(Boolean); }); });
+        return {n:stateName(pt.n)+stateTag(bs.st),t:fmtGrams(a+b),a:fmtGrams(a),b:fmtGrams(b)}; }).filter(Boolean); }); });
     return days;
   }
   /* week plans count from this Monday, so the dashboard always lands on today's weekday */
@@ -818,7 +852,7 @@ window.MB_BOOT=function(){
     try{
       var snap={v:1, at:Date.now(), builtAt:weekOn()?monday():(ST.builtAt||Date.now()), week:weekOn(), diy:DIY, days:days.map(function(meals){ return meals.map(function(x){
         var m=x.meal; return {slot:m.slot, name:m.name, cal:r0(m.cal), p:r0(m.p), lo:x.leftover||'',
-          items:(m.parts||[]).map(function(pt){ return pt.swap?{n:pt.swap.name,q:pt.swap.qty}:{n:pt.n,q:partText(pt,m.scale)}; })}; }); })};
+          items:(m.parts||[]).map(function(pt){ return pt.swap?{n:pt.swap.name,q:pt.swap.qty}:(function(v){return {n:v.n,q:viewText(v)+(v.alt?' ('+v.alt+')':'')}})(partView(pt,m.scale)); })}; }); })};
       localStorage.setItem('lp_today_meals_v1'+SUFFIX, JSON.stringify(ST.built?snap:{v:1,days:[]}));
     }catch(e){}
     $('#planWrap').innerHTML=days.map(function(meals,d){
@@ -1081,6 +1115,7 @@ window.MB_BOOT=function(){
     var pt=base.parts[i], hit=swapFind(pt.n); if(!hit) return;
     var f=hit.food, units=(pt.u==='g'&&f.u==='g')?pt.units:((partGrams(pt,1)||0)/((GRAMS_PER_UNIT[f.n])||1))||1;
     if(f.u==='oz') units=(partGrams(pt,1)||0)/28.35;
+    if(f.u==='oz'||f.u==='g') units=dbGrams(pt, units);   /* recipe chicken is weighed raw, recipe rice dry; the swap table is cooked */
     var res=foodSwaps(pt.n, units, {style:ST.style, allergies:ST.allergies});
     if(res && res.swaps){
       /* substitutes: nothing they said they don't eat, and like-for-like first (yogurt -> cottage cheese before beef) */
@@ -1126,9 +1161,9 @@ window.MB_BOOT=function(){
      here", cronometer.com/blog/recipe-importer). One ingredient per line, grams first. Swaps and
      portion changes carry through because the lines come from the meal as shown. */
   function cleanQty(q){
-    var raw=/\(raw/.test(q);
+    var sm=/\((?:[^()]*, )?(raw|cooked|dry)/.exec(q);
     q=String(q).replace(/\s*\([^)]*\)/g,'').replace(/(\d*)([¼½¾])/g,function(m,d,f){ return (d||'0')+({'¼':'.25','½':'.5','¾':'.75'})[f]; }).trim();
-    return q+(raw?', raw':'');
+    return q+(sm?', '+sm[1]:'');
   }
   function p1(q){ return q||'1'; }
   function cronoLines(m){
@@ -1137,17 +1172,9 @@ window.MB_BOOT=function(){
       if(pt.swap) return cleanQty(pt.swap.qty);
       if(pt.u==='out') return (p1(pt.q))+' '+pt.n+(m.label?' ('+m.label+')':'');
       if(pt.u==='taste' || !(pt.units>0.05) || /^water$/i.test(pt.n)) return null;
-      var nm=String(pt.n).replace(/\s*\(raw\)/,', raw'), g=partGrams(pt,sc);
       /* SAY THE STATE (Jayme's Dec 10 Cronometer test): "40 g white rice" read as cooked or dry is a 3x
-         difference. Core foods carry it in their USDA source; recipe meat and fish are weighed raw. */
-      if(pt.st && !/\b(raw|cooked|dry|uncooked)\b/i.test(nm)) nm+=', '+pt.st;   /* recipe grains: state set by the Dec 12 USDA audit */
-      if(!/\b(raw|cooked|dry|uncooked|canned|baked|boiled)\b/i.test(nm)){
-        var fd=(typeof swapFind==='function')&&swapFind(pt.n), src=fd&&fd.food&&fd.food.src||'';
-        if(/(rolled|old-fashioned) oats$/i.test(nm)) nm+=', dry';
-        else if(/cooked|boiled|baked|roasted|grilled/i.test(src)) nm+=', cooked';
-        else if(/\bdry\b|uncooked/i.test(src)) nm+=', dry';
-        else if(!fd && /beef|chicken|turkey|pork|fish|salmon|\bcod\b|tilapia|shrimp|prawn|steak|sirloin|bison|lamb|scallop|tuna fillet/i.test(nm) && !/canned|rotisserie|smoked|deli|jerky|sausage|bacon|broth|stock|roast(ed)? turkey/i.test(nm)) nm+=', raw';
-      }
+         difference. One rule for the whole app: partState in nutrition-engine.js. */
+      var cs=partState(pt), nm=cs?stateName(pt.n)+(/ready|drained/.test(cs)?'':', '+cs):String(pt.n), g=partGrams(pt,sc);
       if(g!=null) return Math.round(g)+' g '+nm;
       return (Math.round(pt.units*sc*4)/4)+' '+(pt.u||'')+' '+nm;
     }).filter(Boolean);
@@ -1190,8 +1217,12 @@ window.MB_BOOT=function(){
       x.meal.parts.forEach(function(pt){
         var name=pt.swap?pt.swap.name:pt.n, sec=pt.swap?'Swapped in':(pt.sec||foodSection(pt.n)||'Pantry and spices');
         if(/^water$/i.test(name)) return;   // tap water is not a grocery
-        var k=sec+'|'+name, g=pt.swap?null:partGrams(pt,x.meal.scale);
-        var o=tot[k]=tot[k]||{sec:sec,name:name,g:0,ea:0,txt:[],oth:{},taste:false,n:0};
+        /* Buy weight: meat raw, grains dry, whatever the meal card counts. Same food, one line. */
+        var gst=pt.swap?'':partState(pt), g=pt.swap?null:partGrams(pt,x.meal.scale);
+        if(g!=null && pt.u!=='ea'){ var sg=shopGrams(name,gst,g); g=sg.g; gst=sg.st; }
+        if(gst) name=stateName(name);
+        var k=sec+'|'+name+(gst?'|'+gst:'');
+        var o=tot[k]=tot[k]||{sec:sec,name:name,st:gst,g:0,ea:0,txt:[],oth:{},taste:false,n:0};
         o.n+=mult;   // how many meals it goes into, for the per-meal column
         if(pt.swap) o.txt.push(pt.swap.qty+(mult>1?' ×2':''));
         else if(pt.u==='taste' || !(pt.units>0.05)) o.taste=true;
@@ -1213,8 +1244,8 @@ window.MB_BOOT=function(){
         Object.keys(o.oth).forEach(function(u){ bits.push((Math.round(o.oth[u]*4)/4)+' '+u); });
         var amt=o.txt.length?o.txt.join(' + '):(bits.length?bits.join(' + '):'as needed');
         var per=(!o.txt.length && o.g>=1 && o.n>0)?fmtGrams(o.g/o.n):(!o.txt.length && o.ea && o.n>0)?String(Math.round(o.ea/o.n*2)/2):'';
-        var id=sec+'|'+o.name;
-        return '<div class="gitem'+(chk[id]?' on':'')+'" data-g="'+esc(id)+'"><span class="box">✓</span><span class="gn">'+esc(o.name)+(chk[id]?'<span class="have">Have it</span>':'')+'</span><span class="gm">'+esc(per)+'</span><span class="ga">'+esc(amt)+'</span></div>';
+        var id=sec+'|'+o.name;   // one key per food, so checked items stay checked
+        return '<div class="gitem'+(chk[id]?' on':'')+'" data-g="'+esc(id)+'"><span class="box">✓</span><span class="gn">'+esc(o.name)+stTag(o.st)+(chk[id]?'<span class="have">Have it</span>':'')+'</span><span class="gm">'+esc(per)+'</span><span class="ga">'+esc(amt)+'</span></div>';
       }).join('')+'</div>';
     }).join('');
     $all('#gList .gitem').forEach(function(el){ el.addEventListener('click',function(){
@@ -1239,12 +1270,12 @@ window.MB_BOOT=function(){
     var groups=PREP.map(function(){return []});
     Object.keys(tot).forEach(function(k){ var o=tot[k]; if(!(o.g>=1)) return;
       for(var i=0;i<PREP.length;i++){ if(PREP[i].rx.test(o.name) && !PREP[i].no.test(o.name)){ groups[i].push(o); return; } } });
-    var html='<div class="gsteps" style="margin-bottom:12px">Everything you cook on prep day for <b>'+DN+'</b>. The left number is one meal\'s portion, the right is the total to cook.</div>';
+    var html='<div class="gsteps" style="margin-bottom:12px">Everything you cook on prep day for <b>'+DN+'</b>. The left number is one meal\'s portion, the right is the total to cook. Both are the weight before cooking unless it says cooked.</div>';
     if(parseInt(DN,10)>4) html+='<div class="gsteps" style="margin-bottom:12px"><b>Freeze part of it.</b> Cooked food keeps 3 to 4 days in the fridge. Keep the first 3 days there. Freeze the rest, then move it to the fridge the night before.</div>';
     PREP.forEach(function(g,i){ var l=groups[i].sort(function(a,b){return b.g-a.g}); if(!l.length) return;
       html+='<div class="prepc"><h3>'+g.t+'</h3><div class="how">'+g.how+'</div>'
         +'<div class="gcols"><span>Per meal</span><span style="width:86px">Total</span></div>'
-        +l.map(function(o){ return '<div class="prow"><span class="pn">'+esc(o.name.replace(/\s*\(raw\)/,''))+'<small>'+o.n+' meal'+(o.n>1?'s':'')+(/\(raw\)/.test(o.name)?' · weigh raw':'')+'</small></span><span class="pq">'+fmtGrams(o.g/o.n)+'</span><span class="pt">'+lb(o.g)+'</span></div>'; }).join('')+'</div>'; });
+        +l.map(function(o){ return '<div class="prow"><span class="pn">'+esc(o.name)+stTag(o.st)+'<small>'+o.n+' meal'+(o.n>1?'s':'')+(function(v){return v.g2?' · about '+fmtGrams(v.g2)+' '+v.st2+' each':''})(weighView(o.name,o.st,o.g/o.n))+'</small></span><span class="pq">'+fmtGrams(o.g/o.n)+'</span><span class="pt">'+lb(o.g)+'</span></div>'; }).join('')+'</div>'; });
     if(html.indexOf('prepc')<0) html+='<div class="empty">Nothing in this plan needs cooking ahead. Everything is quick or no-cook.</div>';
     $('#gPrep').innerHTML=html;
   }
@@ -1293,11 +1324,11 @@ window.MB_BOOT=function(){
   /* Amount boxes are editable. An edited food keeps exactly what the member typed (BOWL.caps holds
      engine units); the other picks in that group split what is left. */
   function inputSpec(f){
-    var raw=isRaw(f), gpu=f.gpu||GRAMS_PER_UNIT[f.n]||0;
-    if(f.u==='oz') return {lbl:'oz'+(raw?' raw':''), to:function(v){return v*(raw?RAWCOOK_YIELD:1)}, from:function(u){return Math.round(u/(raw?RAWCOOK_YIELD:1)*4)/4}};
-    if(f.u==='g')  return {lbl:'g', to:function(v){return v}, from:function(u){return Math.round(u)}};
+    var raw=isRaw(f), gpu=f.gpu||GRAMS_PER_UNIT[f.n]||0, ds=dbState(f); ds=ds?' '+ds:'';
+    if(f.u==='oz') return {lbl:'oz'+(raw?' raw':ds), to:function(v){return v*(raw?RAWCOOK_YIELD:1)}, from:function(u){return Math.round(u/(raw?RAWCOOK_YIELD:1)*4)/4}};
+    if(f.u==='g')  return {lbl:'g'+ds, to:function(v){return v}, from:function(u){return Math.round(u)}};
     if(f.whole)    return {lbl:f.u||'each', to:function(v){return v}, from:function(u){return Math.round(u*2)/2}};
-    if(gpu)        return {lbl:'g', to:function(v){return v/gpu}, from:function(u){return Math.round(u*gpu)}};
+    if(gpu)        return {lbl:'g'+ds, to:function(v){return v/gpu}, from:function(u){return Math.round(u*gpu)}};
     return {lbl:f.u||'', to:function(v){return v}, from:function(u){return Math.round(u*4)/4}};
   }
   function allocate(foods, target, anchor){
@@ -1431,12 +1462,13 @@ window.MB_BOOT=function(){
     function groupRows(A, label, color){
       return A.items.map(function(o){
         var sp=inputSpec(o.f), u=o.fixed?o.u:o.m.units;
-        var sub=isRaw(o.f)?'about '+fracText(Math.round(u*2)/2)+' oz cooked':'';
+        var sub=isRaw(o.f)?'about '+fracText(Math.round(u*2)/2)+' oz cooked':'', dr=dbState(o.f)==='cooked'&&!isRaw(o.f)?dryRatio(o.f.n):0;
+        if(dr) sub='about '+fmtGrams(weightFromUnits(o.f,u)/dr)+' dry';
         return amtRow(o.f.n, sp.from(u), sp.lbl, color, o.fixed, sub);
       }).join('')+(A.short>1?'<li class="short">About '+Math.round(A.short)+'g '+label+' short.'+(label==='protein'?'<br><button class="sw2" data-fill="p">Increase my protein to cover it</button>':' Bump an amount up.')+'</li>':'');
     }
     var vegRows=vn.map(function(n){
-      return amtRow(n, Math.round(vg[n]), 'g', 'var(--veg)', BOWL.caps[n]!=null, '');
+      return amtRow(n, Math.round(vg[n]), 'g raw', 'var(--veg)', BOWL.caps[n]!=null, '');
     }).join('');
     var anyEdit=Object.keys(BOWL.caps).length>0;
     $('#bowlOut').innerHTML='<div class="meal"><div class="top"><div><div class="slot">'+esc(BOWL.slot)+' · Your '+(Y?'yogurt bowl':'bowl')+'</div><div class="nm">'+esc(m.name)+'</div></div></div>'
@@ -1465,10 +1497,10 @@ window.MB_BOOT=function(){
       AP.items.forEach(function(o){ BOWL.caps[o.f.n]=o.u*k; }); renderBowl(); toast('Protein increased to cover the meal');
     };
     var bparts=[];
-    AP.items.concat(AC.items, AFr.items, AF.items).forEach(function(o){ var w=weightFromUnits(o.f, o.m.units); bparts.push({n:o.f.n+(isRaw(o.f)?' (raw)':''), units:w, u:'g', gpe:0}); });
-    vn.forEach(function(n){ bparts.push({n:n, units:vg[n], u:'g', gpe:0}); });
+    AP.items.concat(AC.items, AFr.items, AF.items).forEach(function(o){ var w=weightFromUnits(o.f, o.m.units); bparts.push({n:o.f.n+(isRaw(o.f)?' (raw)':''), units:w, u:'g', gpe:0, st:isRaw(o.f)?'raw':dbState(o.f), sv:1}); });
+    vn.forEach(function(n){ bparts.push({n:n, units:vg[n], u:'g', gpe:0, st:'raw', sv:1}); });
     CUR.bowl={name:m.name, slot:m.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:Y?'Stir any protein powder into the yogurt first so it stays smooth. Top with the fruit, the oats or granola, and the nuts or seeds.':'Cook the protein, warm the carb, pile it in a bowl with the veggies, and finish with the fat.', parts:bparts};
-    $('#bowlOut .acts').before(batchHTML(AP.items.concat(AC.items,AFr.items,AF.items).map(function(o){ var sp=inputSpec(o.f); return [o.f.n, times(sp.from(o.fixed?o.u:o.m.units),sp.lbl)]; }).concat(vn.map(function(n){return [n, times(Math.round(vg[n]),'g')]})), Y?'bowls':'meals', renderBowl));
+    $('#bowlOut .acts').before(batchHTML(AP.items.concat(AC.items,AFr.items,AF.items).map(function(o){ var sp=inputSpec(o.f); return [o.f.n, times(sp.from(o.fixed?o.u:o.m.units),sp.lbl)]; }).concat(vn.map(function(n){return [n, times(Math.round(vg[n]),'g raw')]})), Y?'bowls':'meals', renderBowl));
     $('#bowlSave2').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.bowl));
       ST.saved.unshift({id:String(Date.now()), from:Y?'yogurt':'bowl', type:'goto', tgt:slotCal(snap.slot), meal:snap, mod:{}}); save(); toast((Y?'Yogurt bowl':'Bowl')+' saved to My go-to meals');
@@ -1580,7 +1612,7 @@ window.MB_BOOT=function(){
       var hint=unitHint(it.n, it.g);
       return '<li class="bl"><div class="amt"><i class="dot" style="background:'+COLR[it.cat]+'"></i>'
         +'<input class="in hv'+(it.fixed?' ed':'')+'" data-ocap="'+esc(key)+'" inputmode="decimal" value="'+r0(it.g)+'">'
-        +'<span class="ul">g</span><span class="fn">'+esc(lbl)+'</span></div>'+(hint?'<div class="cooked">'+esc(hint)+'</div>':'')+'</li>';
+        +'<span class="ul">g'+(it.cat==='oats'?' dry':'')+'</span><span class="fn">'+esc(lbl)+'</span></div>'+(hint?'<div class="cooked">'+esc(hint)+'</div>':'')+'</li>';
     }).join('');
     var hasPow=JAR.p.some(function(n){return !OATS_WET_W[n]}), hasPB=JAR.f.some(function(n){return /butter/.test(n)});
     var wetNm=JAR.p.filter(function(n){return OATS_WET_W[n]}).map(function(n){return /cottage/.test(n)?'cottage cheese':'yogurt'})[0]||'yogurt';
@@ -1610,10 +1642,10 @@ window.MB_BOOT=function(){
       renderOats();
     }); });
     var rs=$('#oatsReset'); if(rs) rs.onclick=function(){ JAR.caps={}; renderOats(); };
-    var oparts=J.items.map(function(it){ return {n:it.cat==='oats'?(gf?'certified gluten-free old-fashioned oats':'old-fashioned oats'):it.n, units:it.g, u:'g', gpe:0}; });
-    oparts.push({n:LQ.n, units:J.liquid, u:'g', gpe:0});
+    var oparts=J.items.map(function(it){ return {n:it.cat==='oats'?(gf?'certified gluten-free old-fashioned oats':'old-fashioned oats'):it.n, units:it.g, u:'g', gpe:0, st:it.cat==='oats'?'dry':dbState(food(it.n)), sv:1}; });
+    oparts.push({n:LQ.n, units:J.liquid, u:'g', gpe:0, st:'', sv:1});
     CUR.oats={name:name, slot:JAR.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:how+' '+OATS_SOAK, parts:oparts, nocook:true};
-    $('#oatsOut .acts').before(batchHTML(J.items.map(function(it){return [it.n, times(Math.round(it.g),'g')]}).concat([[LQ.n, times(J.liquid,'g')]]),'jars',renderOats));
+    $('#oatsOut .acts').before(batchHTML(J.items.map(function(it){return [it.n, times(Math.round(it.g),it.cat==='oats'?'g dry':'g')]}).concat([[LQ.n, times(J.liquid,'g')]]),'jars',renderOats));
     $('#oatsSave').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.oats));
       ST.saved.unshift({id:String(Date.now()), from:'oats', type:'goto', tgt:slotCal(snap.slot), meal:snap, mod:{}}); save(); toast('Jar saved to My go-to meals');

@@ -539,7 +539,7 @@ a{color:inherit;text-decoration:none}
   <div class="row2"><span style="padding:6px 4px;color:#999">Nutrition:</span><button data-n="starter">Starter</button><button data-n="works">In the works</button><button data-n="system">System built</button></div>
 </div>
 
-<script src="../nutrition-engine.js"></script>
+<script src="../nutrition-engine.js?v=86"></script>
 <script>
 /* LIVE = null in ?demo=1 preview; otherwise the signed-in member (see the boot script at the bottom). */
 window.MY_BOOT=function(LIVE){
@@ -1017,10 +1017,10 @@ window.MY_BOOT=function(LIVE){
     }).join('');
   }
   function qtyOnly(f,u){
-    var q=displayUnits(f,u);
-    if(f.u==='oz') return rawCookOK(f.n,f.k) ? fracText(ozRawFromCooked(q))+' oz raw<small>about '+fracText(ozCookedFromRaw(ozRawFromCooked(q)))+' oz cooked</small>' : fracText(Math.round(q*2)/2)+' oz';
+    var q=displayUnits(f,u), stx=dbState(f); stx=stx?' '+stx:'';   /* every portion says raw, cooked or dry (Dec 18) */
+    if(f.u==='oz') return rawCookOK(f.n,f.k) ? fracText(ozRawFromCooked(q))+' oz raw<small>about '+fracText(ozCookedFromRaw(ozRawFromCooked(q)))+' oz cooked</small>' : fracText(Math.round(q*2)/2)+' oz'+stx;
     var gr=f.gpu?'<small>'+Math.round(q*f.gpu)+' g</small>':'';
-    if(f.u==='g') return q+' g';
+    if(f.u==='g'){ var dr=stx===' cooked'?dryRatio(f.n):0; return q+' g'+stx+(dr?'<small>about '+Math.round(q/dr/5)*5+' g dry</small>':''); }
     return fracText(q)+(f.u?' '+pluralUnit(f.u,q):(f.desc?' '+f.desc:''))+gr;
   }
   $('#pflC').addEventListener('click',function(e){ var b=e.target.closest('[data-c]'); if(b){ pcat=b.dataset.c; drawFoods(); } });

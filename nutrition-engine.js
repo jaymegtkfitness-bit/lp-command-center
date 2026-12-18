@@ -866,8 +866,9 @@ function recipeIngredients(r, sel){
         subs.push([name, to]); name=to;
       }
     }
-    var w=recipeWeigh(g[0], g[1], name, g[4]);
-    out.push([w[0], w[1], w[2], g[4], w[3]||0]);
+    var st=foodState(name, name===g[2] ? g[5] : (g[5] || foodState(g[2], '')));
+    var w=recipeWeigh(g[0], g[1], name, g[4], st);
+    out.push([w[0], w[1], w[2], g[4], w[3]||0, st]);
   }
   out.subs=subs;
   return out;
@@ -974,6 +975,99 @@ function subFor(name, sel){
   return null;
 }
 
+/* ===== RAW, COOKED OR DRY (Jayme, Dec 18 2026) =====
+   RULE: every portion we print says which weight it is. One shared rule for every tool, recipe, plan,
+   prep list and grocery list. States: raw | cooked | dry | drained (canned) | ready to eat | ''.
+   '' = a food with no cooked version to confuse it with (fruit, dairy, nuts, oils, bread, powders).
+   Recipe ingredients can carry a state from the Dec 12 USDA audit (g[5]); there 'dry' means "not cooked",
+   so on meat it means raw. Meats with no state were counted at RAW weight (checked Dec 18 against each
+   recipe's protein). Never guess a new one: check which weight the macros used first. */
+var ST_SKIP=/\bmilk\b|yogurt|cheese|ricotta|kefir|\bbutter\b|\boils?\b|flour|bread|tortilla|\bwraps?\b|bagel|muffin|cracker|chips|rice cake|granola|powder|protein bar|vinegar|sauce|dressing|broth|stock|juice|\bnuts?\b|almond|cashew|walnut|pecan|peanut|pistachio|\bseeds?\b|hemp|hummus|tahini|mayonnaise|sour cream|applesauce|popcorn|\bwater\b|coconut|\broll\b|cooking spray|ghee|jerky|aminos|olives|avocado|\bpita\b/;
+var ST_MEAT=/chicken|turkey|beef|steak|salmon|shrimp|prawn|pork|fish|\bcod\b|tilapia|halibut|haddock|trout|tuna|mahi|crab|scallop|lobster|bison|lamb|venison|sirloin|tenderloin|filet|flank|ribeye|brisket|bacon|prosciutto|\bham\b|sausage/;
+var ST_GRAIN=/\brice\b|\boats?\b|oatmeal|quinoa|pasta|rotini|penne|spaghetti(?!.*squash)|noodle|couscous|barley|farro|bulgur|\bgrits\b/;
+var ST_BEAN=/lentil|\bbeans?\b|chickpea|garbanzo|edamame|split pea/;
+function foodState(name, st){
+  var n=String(name||'').toLowerCase(), grain=ST_GRAIN.test(n) && !/cauliflower|zucchini/.test(n);
+  if(/hard-boiled/.test(n)) return 'cooked';
+  if(/sun-dried/.test(n)) return '';
+  if(/egg noodle/.test(n)) return /cooked/.test(n)?'cooked':(st||'dry');
+  if(/egg whites?\b/.test(n)) return 'raw';
+  if(/^(whole )?eggs?$|egg yolk/.test(n)) return '';
+  if(/\bcan\b|\bcanned\b/.test(n) && !/milk|cream/.test(n)) return 'drained';
+  if(/pasta/.test(n) && !/sauce/.test(n)) return /cooked/.test(n) ? 'cooked' : (st||'dry');
+  if(ST_SKIP.test(n) && !/squash$|squash \(/.test(n)) return '';
+  if(/smoked|\bdeli\b|prosciutto|\bham\b|roast (turkey|chicken)|roasted turkey|rotisserie|seitan/.test(n)) return 'ready to eat';
+  if(/\(raw\)|\braw\b|sushi/.test(n)) return 'raw';
+  if(/uncooked|\bdry\b/.test(n)) return 'dry';
+  if(/cooked|boiled|broiled|steamed|shredded chicken|\bbacon\b/.test(n)) return 'cooked';
+  if(/sausage/.test(n)) return '';
+  if(ST_MEAT.test(n)) return st==='cooked' ? 'cooked' : 'raw';
+  if(grain) return st || (/couscous|cream of rice/.test(n) ? 'cooked' : 'dry');
+  if(/green beans|string beans|snap/.test(n)) return st==='cooked'?'cooked':'raw';
+  if(ST_BEAN.test(n)) return st || 'cooked';
+  if(/tofu|tempeh/.test(n)) return st==='cooked'?'cooked':'raw';
+  if(/potato|squash|broccoli|cauliflower|spinach|\bpeppers?\b|zucchini|asparagus|mushroom|cabbage|brussels|carrot|onion|shallot|leek|kale|chard|bok choy|bok-choy|parsnip|beet|turnip|eggplant|\bcorn\b|\bpeas\b|plantain|celery|tomato|cucumber|lettuce|greens|arugula|romaine|radish|slaw|sprouts|vegetables?|collard/.test(n)) return st==='cooked'?'cooked':'raw';
+  return '';
+}
+/* Core foods (FOOD_DB): the USDA record each one is counted from says which weight it is. */
+function dbState(f){
+  if(!f) return '';
+  var s=String(f.src||'').toLowerCase(), n=String(f.n||'').toLowerCase();
+  if(f.cat==='fat' || f.cat==='fruit') return '';
+  if(/canned/.test(n)) return 'drained';
+  if(/deli|seitan/.test(n)) return 'ready to eat';
+  if(/egg whites/.test(n)) return 'raw';
+  if(f.k==='dairy' || f.k==='egg' || ST_SKIP.test(n) && !/squash/.test(n)) return '';
+  if(/\bdry\b/.test(s)) return 'dry';
+  if(/cooked|boiled|baked|prepared/.test(s)) return 'cooked';
+  return /tofu/.test(n) ? 'raw' : '';
+}
+/* The state of one plan part. New parts carry it (st). Meals saved before Dec 18 don't: recipe parts had a
+   section, core foods did not, and bowl parts said "(raw)" in the name. */
+function partState(pt){
+  if(!pt || pt.u==='taste' || pt.u==='out' || pt.shake) return '';
+  if(pt.veg) return 'raw';
+  if(pt.sv) return pt.st||'';
+  if(/\(raw\)/.test(String(pt.n))) return 'raw';
+  var f=foodByName(pt.n);
+  if(f && !pt.sec && !pt.recipe) return dbState(f);
+  if(!pt.sec && !pt.recipe && (FOOD_DB.veg||[]).indexOf(pt.n)>=0) return 'raw';
+  return foodState(pt.n, pt.st);
+}
+/* The food's name without a state word that the label already says. */
+function stateName(n){ return String(n).replace(/\s*\((raw|cooked|dry|cooked\/canned)\)/ig,'').replace(/,\s*(raw|cooked|dry)\b(?=[^()]*$)/i,'').replace(/, Cooked(?=[,)])/,'').replace(/^(cooked|dry) (?!roast)/i,''); }
+function stateTag(st){ return st ? ' ('+st+')' : ''; }
+/* Cooked weight per 1 of dry. The same ratios the buying amounts use. */
+function dryRatio(n){
+  n=String(n||'').toLowerCase(); if(!(ST_GRAIN.test(n)||/lentil/.test(n)) || /cream of rice|cauliflower/.test(n)) return 0;
+  return /wild/.test(n)?3 : /brown rice/.test(n)&&!/pasta/.test(n)?3.2 : /rice/.test(n)&&!/pasta|noodle/.test(n)?2.6 : /quinoa/.test(n)?3.3 : /couscous/.test(n)?2.7 : /barley/.test(n)?2.75 : /lentil/.test(n)&&!/pasta/.test(n)?2.6 : /pasta|rotini|penne|spaghetti|noodle/.test(n)?2.5 : 0;
+}
+/* Grams as counted -> the weight you put on the scale and buy: meat raw, grains dry. */
+function shopGrams(name, st, g){
+  var n=String(name||'').toLowerCase();
+  if(st==='cooked' && ST_MEAT.test(n) && !/bacon|shredded chicken/.test(n)) return {g:g/RAWCOOK_YIELD, st:'raw'};
+  var r=st==='cooked' ? dryRatio(n) : 0;
+  return r ? {g:g/r, st:'dry'} : {g:g, st:st};
+}
+/* What a meal card prints. Meat leads with raw and gives cooked under it. Cooked grains give dry under them. */
+function weighView(name, st, g){
+  var n=String(name||'').toLowerCase(), meat=ST_MEAT.test(n) && !/bacon|shredded chicken/.test(n);
+  if(meat && st==='cooked') return {g:g/RAWCOOK_YIELD, st:'raw', g2:g, st2:'cooked'};
+  if(meat && st==='raw')    return {g:g, st:'raw', g2:g*RAWCOOK_YIELD, st2:'cooked'};
+  var r=dryRatio(n);
+  if(r && st==='cooked') return {g:g, st:'cooked', g2:g/r, st2:'dry'};
+  if(r && st==='dry')    return {g:g, st:'dry', g2:g*r, st2:'cooked'};
+  return {g:g, st:st};
+}
+/* Grams of a plan part on the same basis FOOD_DB counts that food (so a swap compares like with like). */
+function dbGrams(pt, g){
+  var f=foodByName(pt.n), a=partState(pt), b=dbState(f);
+  if(!f || a===b) return g;
+  if(a==='raw' && b==='cooked' && ST_MEAT.test(f.n)) return g*RAWCOOK_YIELD;
+  var r=dryRatio(f.n); if(r && a==='dry' && b==='cooked') return g*r;
+  return g;
+}
+
 /* RECIPE WEIGHTS. Recipes were written in cups, spoons and pieces; they print in ounces (meat, fish)
    and grams (everything else). Gram weights are USDA household measures. Seasonings with no real
    calories print by name only; the recipe's own macros never change. */
@@ -990,25 +1084,64 @@ var RECIPE_UNIT_G={
   slice:{'bacon':8,'bacon medallions':12,'turkey bacon':15,'prosciutto':14},
   scoop:30, handful:30
 };
+/* HOUSEHOLD WEIGHTS for the full recipe library (Dec 18 2026). Until now any food missing from the list
+   above was weighed as water (240 g a cup, 15 g a tablespoon), so half a cup of oats printed 120 g instead
+   of 40 g. Grams per cup from USDA SR Legacy household measures; c2 = cooked cup. First match wins.
+   A food with no match keeps its cup or spoon. We never print a made-up gram weight. */
+var RECIPE_CUP_G=[
+  [/flour tortilla|crackers|chips/i,0],
+  [/almond flour/i,96],[/coconut flour/i,112],[/oat flour/i,104],[/chickpea flour/i,92],[/buckwheat/i,120],[/tapioca|cassava flour$/i,120],[/whole wheat flour/i,120],[/panko/i,60],[/bread crumbs/i,108],
+  [/steel cut/i,160],[/\boats\b|oatmeal/i,81,234],[/grits/i,156],
+  [/wild rice/i,160,164],[/rice noodle/i,0,176],[/egg noodle/i,38,160],[/spaghetti\/marinara/i,250],[/spaghetti$/i,91,140],[/brown rice$/i,185,202],[/riced cauliflower/i,107],[/rice vinegar/i,239],[/\brice\b/i,185,158],
+  [/quinoa/i,170,185],[/couscous/i,173,157],[/lentils/i,192,198],[/split peas/i,197,196],
+  [/whole pod edamame/i,0],[/edamame/i,155],[/navy beans|cannellini|great northern|white beans/i,180],[/kidney beans/i,177],[/black beans/i,172],[/chickpeas|garbanzo/i,164],[/green (string )?beans/i,100],[/hummus/i,246],[/tempeh/i,166],
+  [/almond butter|peanut butter|cashew butter|seed butter/i,256],[/slivered almonds/i,108],[/sliced almonds/i,92],[/almond milk yogurt|coconut (milk )?yogurt/i,240],[/(almond|oat|coconut) milk|coconut water|\bmilk\b|kefir/i,240],[/coconut cream/i,240],[/coconut oil|olive oil|avocado oil$|sesame oil|ghee/i,218],[/shredded coconut/i,80],[/coconut aminos/i,240],
+  [/almonds/i,143],[/walnuts/i,117],[/pecans/i,109],[/cashew/i,137],[/pistachio/i,123],[/macadamia/i,134],[/pine nuts/i,135],[/peanuts in shell/i,0],[/mixed nuts/i,137],[/peanuts/i,146],
+  [/chia/i,192],[/hemp/i,160],[/flaxseed meal/i,112],[/flax/i,165],[/pumpkin seeds/i,129],[/sunflower/i,128],[/sesame seeds/i,144],[/poppy/i,141],[/tahini/i,240],
+  [/mayonnaise/i,224],[/dressing|buffalo sauce/i,240],[/sour cream/i,230],[/heavy cream/i,238],[/cream cheese/i,232],[/^butter$/i,227],
+  [/cottage cheese/i,226],[/ricotta/i,246],[/yogurt/i,240],[/feta|queso fresco/i,150],[/parmesan/i,100],[/(cheddar|mozzarella|mexican|gruyere)/i,113],[/goat cheese|brie/i,144],
+  [/frozen strawberries/i,149],[/strawberries/i,152],[/dried.*blueberries/i,160],[/frozen blueberries/i,155],[/blueberries|^berries/i,148],[/raspberries/i,123],[/blackberries/i,147],[/dried cranberries/i,160],[/goji/i,90],[/cherries/i,154],[/grapes/i,151],[/cantaloupe|honeydew/i,165],[/watermelon/i,152],[/mango/i,165],[/pineapple/i,165],[/papaya/i,145],[/peaches/i,154],[/pomegranate aril/i,174],[/applesauce/i,244],[/juice|cider/i,244],
+  [/broccoli sprouts|alfalfa|microgreens/i,33],[/broccoli slaw|cole slaw|cabbage.*carrots/i,80],[/broccoli/i,91],[/cauliflower/i,107],[/shredded.*cabbage/i,70],[/cabbage/i,89],[/brussels/i,88],[/spinach/i,30],[/arugula/i,20],[/kale/i,21],[/chard/i,36],[/romaine|lettuce|greens/i,47],
+  [/(shredded|grated) carrots/i,110],[/carrots/i,128],[/cherry tomatoes/i,149],[/tomatoes/i,180],[/mushrooms/i,70],[/zucchini/i,124],[/summer squash/i,113],[/(butternut|acorn).*squash/i,140],[/cucumber/i,119],[/scallions|green onions/i,100],[/onions?/i,160],[/jalap/i,90],[/peppers?/i,149],[/asparagus/i,134],[/eggplant/i,82],[/snow or sugar/i,63],[/green peas/i,145],[/corn/i,145],[/beets/i,136],[/parsnips/i,133],[/radish/i,116],[/celery/i,101],[/sweet potato/i,133],[/potato/i,150],[/mixed vegetables/i,180],
+  [/kalamata|olives/i,135],[/avocado$/i,150],[/parsley/i,60],[/cilantro/i,16],[/basil|mint/i,42],[/rosemary/i,27],[/garlic/i,136],[/ginger/i,96],[/lemon zest/i,96],
+  [/rotisserie|shredded chicken/i,140],[/salted cod/i,0],[/egg white/i,243]];
+/* Grams for one whole piece (medium, USDA) and one slice. */
+var RECIPE_EACH_G=[[/lemon juice|^lemon$/i,48],[/lime juice|^lime$/i,30],[/^avocado$/i,136],[/^bananas?$/i,118],[/apples?$/i,182],[/^pears?$/i,178],[/^peach$/i,150],[/mandarin|tangerine|clementine/i,88],[/^oranges?$/i,131],[/kiwi/i,69],[/^grapefruit$/i,246],[/medjool|^date$/i,24],[/^fig$/i,50],
+  [/sweet potato/i,130],[/russet|^potato$/i,213],[/red potato/i,170],[/zucchini/i,196],[/summer squash/i,196],[/cucumber/i,201],[/(young )?green onions?$|scallion/i,15],[/onions?$/i,110],[/shallot/i,44],[/jalapeno|serrano/i,14],[/poblano/i,64],[/(bell|green|sweet) peppers?$|sweet pepper/i,119],
+  [/cherry tomatoes/i,17],[/roma/i,62],[/tomatoes$/i,123],[/^carrots$/i,61],[/^celery$/i,40],[/asparagus/i,16],[/^radish$/i,4.5],[/beets?$/i,82],[/kalamata/i,4],[/eggplant/i,458],[/portabella/i,84],[/^egg white$/i,33]];
+var RECIPE_SLICE_G=[[/bread/i,40],[/bacon/i,8],[/cheddar|mozzarella|swiss|colby/i,28],[/roast|turkey|chicken/i,28],[/prosciutto/i,14],[/tomato/i,20],[/onion/i,14],[/cucumber/i,7]];
+function weighLook(list, name){ for(var i=0;i<list.length;i++) if(list[i][0].test(name)) return list[i]; return null; }
+function cupGrams(name, st){ var h=weighLook(RECIPE_CUP_G, name); return h ? ((st==='cooked' && h[2]) || h[1] || 0) : 0; }
 var RECIPE_EACH_OZ={'salmon fillet':6,'chicken thigh':4,'shrimp':0.35,'can tuna in water':4};
 var RECIPE_EACH_RENAME={'corn cob':'corn kernels','egg whites':'liquid egg whites','chicken thigh':'chicken thigh (raw)','can tuna in water':'canned tuna'};
 var RECIPE_CALORIC_PS=/maple syrup|balsamic glaze|cacao nibs|curry paste|brewed coffee|lemon juice/;
-function recipeWeigh(q, u, name, sec){
+function recipeWeigh(q, u, name, sec, st){
+  var low=String(name).toLowerCase(), t, h;
   if(sec==='ps' && !RECIPE_CALORIC_PS.test(name)) return [0, 'taste', name];
+  if(/cooking spray/.test(low)) return [0, 'taste', name];
+  if(u==='lb'){ q=q*16; u='oz'; }
   if(u==='oz') return sec==='mf' ? [q, 'oz', name] : [q*28.35, 'g', name];
   if(u==='g') return [q, 'g', name];
   if(!u){
     if(/whole eggs/.test(name)) return [q, '', name];
     if(/^lemon$|^lime$/.test(name)) return [q*(name==='lemon'?48:30), 'g', name+' juice'];
-    if(RECIPE_EACH_OZ[name]) return [q*RECIPE_EACH_OZ[name], 'oz', RECIPE_EACH_RENAME[name]||name];
-    var e=RECIPE_UNIT_G.each[name];
+    if(RECIPE_EACH_OZ[low]) return [q*RECIPE_EACH_OZ[low], 'oz', RECIPE_EACH_RENAME[low]||name];
+    var e=RECIPE_UNIT_G.each[low] || ((h=weighLook(RECIPE_EACH_G, name))&&h[1]) || 0;
     if(e && name==='corn cob') return [q, 'ea', 'ear of corn', e];
+    if(e && /juice$/.test(low)) return [q*e, 'g', name];
     return e ? [q, 'ea', name, e] : [q, '', name];               // counted produce: "1/2 medium onion (55 g)" 
   }
-  if(u==='slice'){ var sl=RECIPE_UNIT_G.slice[name]||15; return [q*sl, 'g', name]; }
+  if(u==='slice'){
+    var sl=RECIPE_UNIT_G.slice[low] || ((h=weighLook(RECIPE_SLICE_G, name))&&h[1]) || 0;
+    return sl ? (/bread/.test(low) ? [q, 'ea', name, sl] : [q*sl, 'g', name]) : [q, u, name];
+  }
   if(u==='scoop'||u==='handful') return [q*RECIPE_UNIT_G[u], 'g', name];
   if(u==='clove') return [q*3, 'g', name];
-  var t=RECIPE_UNIT_G[u]; if(t) return [q*(t[name]||(u==='cup'?240:u==='tbsp'?15:5)), 'g', name];
+  t=RECIPE_UNIT_G[u];
+  if(t){
+    var per=t[low] || cupGrams(name, st)/({cup:1, tbsp:16, tsp:48}[u]||1);
+    return per ? [q*per, 'g', name] : [q, u, name];
+  }
   return [q, u, name];
 }
 var FRAC={0.25:'¼', 0.33:'⅓', 0.5:'½', 0.67:'⅔', 0.75:'¾', 0.13:'⅛'};
@@ -1030,27 +1163,30 @@ function recipeQty(q, u, name){
 }
 var RECIPE_DESC={banana:'medium', onion:'medium', 'red onion':'medium', tomato:'medium', 'bell pepper':'medium', 'red bell pepper':'medium',
   zucchini:'medium', cucumber:'medium', leek:'medium', shallot:'medium', avocado:'', kiwi:'', 'egg whites':'large'};
-function recipeLine(q, u, name, gpe){
+function recipeLine(q, u, name, gpe, st){
   if(u==='taste') return name;
+  if(st==null) st=foodState(name);
+  var tag=stateTag(st), label=name; if(st) name=stateName(name);
   if(u==='ea'){
     var wt=Math.round(q*(gpe||0)), d=RECIPE_DESC[name]!=null ? RECIPE_DESC[name] : '', nm=name;
     if(q>1 && !/s$/.test(nm)) nm = nm==='ear of corn' ? 'ears of corn' : /ch$|sh$/.test(nm) ? nm+'es' : nm+'s';
-    return fracText(q)+' '+(d?d+' ':'')+nm+(wt?' ('+wt+' g)':'');
+    return fracText(q)+' '+(d?d+' ':'')+nm+(wt?' ('+wt+' g'+(st?', '+st:'')+')':tag);
   }
-  if(u==='g') return q+' g '+name;
+  if(u==='g') return q+' g '+name+tag;
   var t=fracText(q), many=q>1;
-  if(!u && /^can /.test(name)) return t+' '+(many?'cans ':'can ')+name.slice(4);
+  if(!u && /^can /.test(name)) return t+' '+(many?'cans ':'can ')+name.slice(4)+tag;
   if(!u && !many && /eggs$/.test(name)) return t+' '+name.replace(/eggs$/,'egg');
-  if(!u) return t+' '+(many && !/s$/.test(name) && !/tuna|zucchini|shrimp|celery stick$|fillet$/.test(name) ? name+'s' : name);
+  if(!u) return t+' '+(many && !/s$/.test(name) && !/tuna|zucchini|shrimp|celery stick$|fillet$/.test(name) ? name+'s' : name)+tag;
   if(u==='oz'){   // recipe meats/fish: q is already RAW oz → show raw main + cooked equivalent
     var nmClean=name.replace(/\s*\(raw\)\s*$/i,'').replace(/,\s*raw\s*$/i,'');
-    if(rawCookOK(nmClean)) return dualOzRaw(q, nmClean);
-    return t+' oz '+nmClean;
+    if(ST_MEAT.test(nmClean.toLowerCase()) && st==='raw') return dualOzRaw(q, nmClean);
+    if(st==='cooked' && shopGrams(nmClean, st, 1).st==='raw') return dualOzRaw(ozRawFromCooked(q), nmClean);
+    return t+' oz '+nmClean+tag;
   }
   var uu=u;
   if(many && (u==='cup'||u==='slice'||u==='clove'||u==='scoop')) uu=u+'s';
   if(many && u==='handful') uu='handfuls';
-  return t+' '+uu+' '+name;
+  return t+' '+uu+' '+name+tag;
 }
 function recipeOption(r, target, sel, slot){
   var ing=recipeIngredients(r, sel); if(!ing) return null;
@@ -1059,7 +1195,7 @@ function recipeOption(r, target, sel, slot){
     /* She picked a different cut from the same family (96% ground beef for a lean ground beef recipe):
        name her cut. The macro difference between cuts in one family is small. */
     var keepSubs=ing.subs;
-    ing=ing.map(function(g){ return (g[3]==='mf' && proteinFamily(g[2])===fam && !/bacon|prosciutto/.test(g[2])) ? [g[0], g[1], mine[0], g[3]] : g; });
+    ing=ing.map(function(g){ return (g[3]==='mf' && proteinFamily(g[2])===fam && !/bacon|prosciutto/.test(g[2])) ? [g[0], g[1], mine[0], g[3], g[4], foodState(mine[0], g[5])] : g; });
     ing.subs=keepSubs;
   }
   var tCal=target.protein*4+target.carbs*4+target.fat*9, tP=target.protein;
@@ -1072,8 +1208,8 @@ function recipeOption(r, target, sel, slot){
     var sc=(g[3]==='ps') ? Math.min(s, 1.5) : s;
     if(g[3]==='vg' && glp1On(sel)) sc*=GLP1.vegFactor;   /* GLP-1: vegetables 20% smaller */
     var q=recipeQty(g[0]*sc, g[1], g[2]);
-    if(g[1]!=='taste') items.push(recipeLine(q, g[1], g[2], g[4]));
-    parts.push({n:g[2], units:q, u:g[1], gpe:g[4]||0, whole:!g[1]||g[1]==='ea', sec:RECIPE_SEC[g[3]]||'Fats, nuts and extras', recipe:r.id, st:g[5]||''});
+    if(g[1]!=='taste') items.push(recipeLine(q, g[1], g[2], g[4], g[5]));
+    parts.push({n:g[2], units:q, u:g[1], gpe:g[4]||0, whole:!g[1]||g[1]==='ea', sec:RECIPE_SEC[g[3]]||'Fats, nuts and extras', recipe:r.id, st:g[5]||'', sv:1});
   });
   var gap=tCal-tot.kcal;
   if(gap > tCal*0.05 && r.sides && r.sides.length){
@@ -1088,7 +1224,7 @@ function recipeOption(r, target, sel, slot){
       if(tot.kcal+mm.kcal <= tCal*1.10){
         tot.kcal+=mm.kcal; tot.p+=mm.p; tot.c+=mm.c; tot.f+=mm.f;
         items.push('on the side: '+fmtQty(sf, null, mm.units));
-        parts.push({n:sf.n, units:mm.units, u:sf.u||'', whole:!!sf.whole, side:true});
+        parts.push({n:sf.n, units:mm.units, u:sf.u||'', whole:!!sf.whole, side:true, st:dbState(sf), sv:1});
       }
     }
   }
@@ -1294,21 +1430,21 @@ function fmtQty(f, targetG, unitsOverride){
      print "2 bananas" while the calories were counted for 1.5. The printed portion and the counted
      portion must be the same number or the card is lying. */
   var units=(unitsOverride!=null)?unitsOverride:unitsFor(f,targetG);
-  var q=displayUnits(f, units);
+  var q=displayUnits(f, units), tag=stateTag(dbState(f));
   if(f.desc!=null && f.gpu){                                   // "1 medium banana (118 g)"
     var wt=Math.round(q*f.gpu);
     if(f.n==='grapefruit') return fracText(q/2)+' grapefruit ('+wt+' g)';
     if(f.n==='raisins') return fracText(q)+' mini box'+(q>1?'es':'')+' of raisins ('+wt+' g)';
     var unitWord = f.u && !/^(half|box)$/.test(f.u) && f.n.toLowerCase().indexOf(f.u)<0 ? ' '+pluralUnit(f.u,q) : '';
     var nm = f.n; if(q>1 && !unitWord && !/s$/.test(nm)) nm = /ch$|sh$/.test(nm) ? nm+'es' : nm+'s';
-    return fracText(q)+unitWord+' '+(f.desc ? f.desc+' ' : '')+nm+' ('+wt+' g)';
+    return fracText(q)+unitWord+' '+(f.desc ? f.desc+' ' : '')+nm+' ('+wt+' g'+(tag?', '+dbState(f):'')+')';
   }  if(f.whole){
     if(f.u && f.n.toLowerCase().indexOf(f.u.toLowerCase())>=0) return q+' '+(q!==1?f.n+'s':f.n);   // "2 corn tortillas", never "2 tortillas corn tortilla"
     if(f.u) return q+' '+pluralUnit(f.u,q)+' '+f.n;
     return q+' '+((q!==1 && !/s$/i.test(f.n)) ? f.n+'s' : f.n);   // "2 bananas", never "2 whole eggss"
   }
-  if(f.u==="oz"){ return rawCookOK(f.n, f.k) ? dualOzRaw(ozRawFromCooked(q), f.n) : (q+' oz '+f.n); }   // meat/fish: q is COOKED oz → show raw main
-  if(f.u==="g"){ return q+' g '+f.n; }
+  if(f.u==="oz"){ return rawCookOK(f.n, f.k) ? dualOzRaw(ozRawFromCooked(q), f.n) : (q+' oz '+f.n+tag); }   // meat/fish: q is COOKED oz → show raw main
+  if(f.u==="g"){ return q+' g '+f.n+tag; }
 
   return f.u? (q+' '+pluralUnit(f.u,q)+' '+f.n) : (q+' '+f.n);
 }
@@ -1429,7 +1565,7 @@ function fillMacro(cands, targetG, slot, seed, tierMax, starred, chosen, capScal
     var m=macrosOf(pk.f, pk.u);
     tot.kcal+=m.kcal; tot.p+=m.p; tot.c+=m.c; tot.f+=m.f;
     items.push(fmtQty(pk.f, null, pk.u));
-    parts.push({n:pk.f.n, units:m.units, u:pk.f.u||'', whole:!!pk.f.whole});   // structured, for shopping + prep
+    parts.push({n:pk.f.n, units:m.units, u:pk.f.u||'', whole:!!pk.f.whole, st:dbState(pk.f), sv:1});   // structured, for shopping + prep
   });
   /* `short` lets a caller say "your food list cannot reach this target" instead of hiding it. */
   return {items:items, parts:parts, hit:Math.round(covered), short:Math.max(0, Math.round(targetG-covered)),
@@ -1668,7 +1804,7 @@ function buildOption(P, C, F, V, target, slot, seed, vegIndex, tierMax, star, ch
   var parts=(rPro.parts||[]).concat(rCarb.parts||[], rFat.parts||[]);
   if(V && V.length){
     var vn=V[vegIndex%V.length], vc=(slot==='am'?1:1.5)*(V.scale||1), vg=vegGrams(vn, vc);
-    items.push(vg+' g '+vn);
+    items.push(vg+' g '+vn+' (raw)');
     parts.push({n:vn, veg:true, cups:vc, grams:vg});
   }
   /* Calories are now SUMMED FROM REAL PER-FOOD VALUES, not inferred as 4/4/9 from the anchor
@@ -1691,7 +1827,7 @@ function generateCompanions(sel, count, name){
   var want=count||COMPANIONS_PER_PLAN, mine=[].concat(sel.protein||[], sel.carb||[], sel.fat||[]);
   var DIS=dislikeRx(sel.dislikes);   // snacks must honour dislikes too (a removed food can't return as a snack)
   var boost=PROTEIN_BOOSTERS.map(function(b, idx){
-    var foods=b.parts.map(function(pt){ var f=foodByName(pt[0]); return {f:f, u:pt[1]*((f&&f.gpu)||1)}; });   // booster portions are written in the old serving units
+    var foods=b.parts.map(function(pt){ var f=foodByName(pt[0]); return {f:f, u:pt[1]*((f&&f.u==='g'&&f.gpu)||1)}; });   // booster portions are written in the old serving units
     if(foods.some(function(x){ return !x.f || !allowsFood(x.f, sel.style, sel.allergies) || !dislikesOk(DIS, x.f.n); })) return null;
     if(!dislikesOk(DIS, b.name)) return null;   // also catch the snack's own name (e.g. a disliked word in the title)
     /* strict: a snack cannot introduce a food she did not pick either */
@@ -1713,8 +1849,8 @@ function generateCompanions(sel, count, name){
       if(bad) return null;
     }
     var ing=recipeIngredients(r, sel); if(!ing) return null;
-    return {name:r.name, items:ing.filter(function(g){ return g[1]!=='taste'; }).map(function(g){ return recipeLine(recipeQty(g[0], g[1], g[2]), g[1], g[2], g[4]); }),
-            parts:ing.map(function(g){ return {n:g[2], units:recipeQty(g[0], g[1], g[2]), u:g[1], gpe:g[4]||0, whole:!g[1]||g[1]==='ea', sec:RECIPE_SEC[g[3]]||'Fats, nuts and extras', recipe:r.id}; }),
+    return {name:r.name, items:ing.filter(function(g){ return g[1]!=='taste'; }).map(function(g){ return recipeLine(recipeQty(g[0], g[1], g[2]), g[1], g[2], g[4], g[5]); }),
+            parts:ing.map(function(g){ return {n:g[2], units:recipeQty(g[0], g[1], g[2]), u:g[1], gpe:g[4]||0, whole:!g[1]||g[1]==='ea', sec:RECIPE_SEC[g[3]]||'Fats, nuts and extras', recipe:r.id, st:g[5]||'', sv:1}; }),
             cal:r.m[0], protein:r.m[1], carbs:r.m[2], fat:r.m[3], recipe:{id:r.id, how:r.how, scale:1}};
   }).filter(Boolean);
   if(recipeSnacks.length + boost.length >= Math.min(2, want)){
@@ -1727,7 +1863,7 @@ function generateCompanions(sel, count, name){
       if(x.recipe) return x;
       var t={kcal:0,p:0,c:0,f:0}, items=[], parts=[];
       x.foods.forEach(function(fd){ var m=macrosOf(fd.f, fd.u); t.kcal+=m.kcal; t.p+=m.p; t.c+=m.c; t.f+=m.f;
-        items.push(fmtQty(fd.f, null, fd.u)); parts.push({n:fd.f.n, units:m.units, u:fd.f.u||'', whole:!!fd.f.whole}); });
+        items.push(fmtQty(fd.f, null, fd.u)); parts.push({n:fd.f.n, units:m.units, u:fd.f.u||'', whole:!!fd.f.whole, st:dbState(fd.f), sv:1}); });
       return {name:x.b.name, items:items, parts:parts, cal:Math.round(t.kcal), protein:Math.round(t.p), carbs:Math.round(t.c), fat:Math.round(t.f)};
     });
   }
@@ -2000,7 +2136,7 @@ function generateMealOptions(it, sel, name){
         if(t.needs && !t.needs.every(function(nd){ return got.indexOf(nd)>=0; })) continue;
         if(t.lead && !t.lead.some(function(nd){ return got.indexOf(nd)>=0; })) continue;
         if(t.needsAny && !t.needsAny.some(function(nd){ return got.indexOf(nd)>=0; })) continue;
-        if(t.minUnits && (opt.parts||[]).some(function(x){ var fx=foodByName(x.n); return t.minUnits[x.n]!=null && x.units < t.minUnits[x.n]*((fx&&fx.gpu)||1)-1e-9; })) continue;
+        if(t.minUnits && (opt.parts||[]).some(function(x){ var fx=foodByName(x.n); return t.minUnits[x.n]!=null && x.units < t.minUnits[x.n]*((fx&&fx.u==='g'&&fx.gpu)||1)-1e-9; })) continue;
         var leadPart=(opt.parts||[]).filter(function(x){ return x.n===lead.n; })[0];
         if(!leadPart || (lead.p||0)*leadPart.units < opt.protein*(t.nocook && t.boost ? 0.3 : 0.55)) continue;   // the named protein has to carry the meal
         if(opt.protein < target.protein*gate[0] || Math.abs(opt.cal-tCalT) > tCalT*gate[1]) continue;   // a named meal that misses the numbers is not offered
@@ -2049,7 +2185,7 @@ function generateMealOptions(it, sel, name){
         var opt=buildOption(P,C,F,V,target,slot,seed,k+options.length,(abundanceTier(sel)||tier),star,chose);
         if(slot==='am' && (opt.parts||[]).some(function(x){ return /protein powder|yogurt|cottage/.test(x.n); })){
           /* A shake or yogurt breakfast does not get a handful of broccoli on the side. */
-          var vegItems=(opt.parts||[]).filter(function(x){ return x.veg; }).map(function(x){ return x.grams+' g '+x.n; });
+          var vegItems=(opt.parts||[]).filter(function(x){ return x.veg; }).map(function(x){ return x.grams+' g '+x.n+' (raw)'; });
           opt.parts=(opt.parts||[]).filter(function(x){ return !x.veg; });
           opt.items=opt.items.filter(function(x){ return vegItems.indexOf(x)<0; });
         }
@@ -2778,7 +2914,7 @@ var SHOP_INFO=(function(){
   var pk=function(size, word){ return function(g){ var k=n(g/size); return k+' '+word.replace('#', k>1?'s':''); }; };
   var dry=function(ratio){ return function(g){ return 'about '+Math.ceil(g/ratio/10)*10+' g dry'; }; };
   var G={
-    'potatoes':function(g){ return 'about '+lb(g)+' lb'; }, 'sweet potato':function(g){ return 'about '+lb(g)+' lb'; },
+    'potatoes':function(g){ return 'about '+lb(g)+' lb raw'; }, 'sweet potato':function(g){ return 'about '+lb(g)+' lb raw'; },
     'butternut squash':function(g){ return n(g/700)+' medium squash'; },
     'oats':function(g){ return g<=1100 ? 'one canister covers it' : n(g/1100)+' canisters'; },
     'lentils':dry(2.6), 'white rice':dry(2.6), 'brown rice':dry(3.2), 'quinoa':dry(3.3), 'couscous':dry(2.7), 'barley':dry(2.75),
@@ -2836,17 +2972,30 @@ function batchTotals(deck, option, days, withSnack, into){
   return {totals:totals, meals:meals};
 }
 function addPart(totals, pt, days){
-  if(pt.u==='ea') pt={n:pt.n, units:pt.units, u:'', whole:true, sec:pt.sec, recipe:pt.recipe, gpe:pt.gpe};
+  /* A recipe weighs its chicken raw and its rice dry; the core foods are counted cooked. Put both on the
+     same basis before adding, so the buying amount is right. */
+  if(pt.recipe && pt.st && stateName(pt.n)!==pt.n) pt=Object.assign({}, pt, {n:stateName(pt.n), st:partState(pt), sv:1});   // "cooked quinoa" and "quinoa" are one line
+  if(!pt.veg && !pt.shake && (pt.u==='oz'||pt.u==='g')){
+    var cf=foodByName(pt.n), k28=pt.u==='oz'?28.35:1;
+    if(cf && cf.u===pt.u){ if(partState(pt)!==dbState(cf)) pt=Object.assign({}, pt, {units:dbGrams(pt, pt.units*k28)/k28, st:dbState(cf), sv:1}); }
+    else if(pt.recipe){ var sg=shopGrams(pt.n, partState(pt), pt.units); pt=Object.assign({}, pt, {units:sg.g, st:sg.st, sv:1}); }
+  }
+  if(pt.u==='ea') pt={n:pt.n, units:pt.units, u:'', whole:true, sec:pt.sec, recipe:pt.recipe, gpe:pt.gpe, st:partState(pt), sv:1};
   var k=pt.n;
-  if(totals[k] && !pt.veg && !pt.shake && (totals[k].u||'')!==(pt.u||'')){
+  /* the plain side (grams) and the recipe (counted) are the same cucumber: add them by weight */
+  if(pt.veg){ var tv=totals[k], ge=tv && !tv.veg && !tv.u && (tv.gpe || RECIPE_UNIT_G.each[k] || 0);
+    if(ge){ tv.qty=tv.qty*ge; tv.u='g'; tv.whole=false; tv.veg=true; }
+    else if(tv && !tv.veg && tv.u!=='g') k=pt.n+' (g)'; }
+  else if(totals[k] && totals[k].veg && !pt.u && (pt.gpe || RECIPE_UNIT_G.each[k])) pt=Object.assign({}, pt, {units:(pt.units||0)*(pt.gpe||RECIPE_UNIT_G.each[k]), u:'g', whole:false});
+  if(totals[k] && !totals[k].veg && !pt.veg && !pt.shake && (totals[k].u||'')!==(pt.u||'')){
     var each=/cherry tomato/.test(pt.n)?0.6:(/olives/.test(pt.n)?0.14:0), tb=/green onion/.test(pt.n)?2:0;
     var eg=(typeof RECIPE_UNIT_G!=='undefined' && RECIPE_UNIT_G.each[pt.n]) || 0;   // a counted vegetable weighed elsewhere
     var conv={'g>':eg?1/eg:0, '>g':eg, '>oz':each, 'oz>':each?1/each:0, '>tbsp':tb, 'tbsp>':tb?1/tb:0, 'tsp>tbsp':1/3, 'tbsp>tsp':3, 'tbsp>oz':0.5, 'oz>tbsp':2, 'cup>oz':8, 'oz>cup':0.125};
     var r=conv[(pt.u||'')+'>'+(totals[k].u||'')];
-    if(r && !(pt.u==='cup' && /oil|milk/.test(pt.n))){ pt={n:pt.n, units:(pt.units||0)*r, u:totals[k].u, whole:pt.whole, sec:pt.sec, recipe:pt.recipe}; }
+    if(r && !(pt.u==='cup' && /oil|milk/.test(pt.n))){ pt={n:pt.n, units:(pt.units||0)*r, u:totals[k].u, whole:pt.whole, sec:pt.sec, recipe:pt.recipe, st:partState(pt), sv:1}; }
   }
-  if(totals[k] && !pt.veg && !pt.shake && (totals[k].u||'')!==(pt.u||'')) k=pt.n+' ('+(pt.u||'each')+')';
-  var t=totals[k]||(totals[k]={qty:0, u:pt.u||'', whole:!!pt.whole, veg:!!pt.veg, shake:!!pt.shake, sec:pt.sec||'', recipe:pt.recipe||''});
+  if(totals[k] && !totals[k].veg && !pt.veg && !pt.shake && (totals[k].u||'')!==(pt.u||'')) k=pt.n+' ('+(pt.u||'each')+')';
+  var t=totals[k]||(totals[k]={qty:0, u:pt.u||'', whole:!!pt.whole, veg:!!pt.veg, shake:!!pt.shake, sec:pt.sec||'', recipe:pt.recipe||'', st:partState(pt), gpe:pt.gpe||0});
   if(pt.veg) t.qty+=(pt.grams||vegGrams(pt.n, pt.cups))*days;
   else if(pt.shake) t.qty+=days;
   else t.qty+=(pt.units||0)*days;
@@ -2863,9 +3012,10 @@ function shopAmount(name, t){
   var v=shopRound(t.qty, t.u);
   if(t.u==='taste') return 'to taste';
   if(t.u==='ea') return Math.ceil(t.qty*4)/4+'';
-  if(t.u==='g') return v+' g'+(v>=454 ? ' (about '+(Math.ceil(v/453.6*4)/4)+' lb)' : '');
-  if(t.u==='oz' && t.recipe) return v+' oz'+(v>=16 ? ' (about '+(Math.ceil(v/16*4)/4)+' lb)' : '');
-  if(t.u==='oz') return v+' oz'+(info.sec==='Meat and fish'?' cooked':'');
+  var sw=t.st?' '+t.st:'';
+  if(t.u==='g') return v+' g'+sw+(v>=454 ? ' (about '+(Math.ceil(v/453.6*4)/4)+' lb)' : '');
+  if(t.u==='oz' && t.recipe) return v+' oz'+sw+(v>=16 ? ' (about '+(Math.ceil(v/16*4)/4)+' lb)' : '');
+  if(t.u==='oz') return v+' oz'+sw;
   return v+' '+pluralUnit(t.u, v);
 }
 var NO_COOK=/^(No cooking|Wash and portion|Cut fresh|Slice or shred|Rinse and drain\.$)/;
@@ -2890,7 +3040,7 @@ function shoppingList(deck, opts){
     if(t.veg){
       sec='Vegetables';
       var oz=t.qty/28.35;
-      need=Math.ceil(t.qty/5)*5+' g';
+      need=Math.ceil(t.qty/5)*5+' g raw';
       buy=VEG_SOLD[name] ? Math.ceil(oz/VEG_SOLD[name].oz)+' '+VEG_SOLD[name].each : 'about '+Math.max(0.5, Math.ceil(oz/16*2)/2)+' lb (fresh or frozen)';
     } else {
       sec=info.sec||t.sec||foodSection(name)||'Fats, nuts and extras';
@@ -2905,7 +3055,7 @@ function shoppingList(deck, opts){
   return {label:r.label, days:days, option:option, meals:bt.meals.map(function(m){ return {slot:m.slot, batch:m.batch||r.label, name:m.name||m.items.join(', ')}; }),
     sections:order.filter(function(s){ return secs[s]; }).map(function(s){
       return {name:s, items:secs[s].sort(function(a,b){ return a.name<b.name?-1:1; })}; }),
-    note:'Meal amounts are cooked portions. The buying amounts are estimates, rounded up so you never come up short.'};
+    note:'Every amount says raw, cooked or dry. Buy meat by its raw weight and grains by their dry weight. The buying amounts are estimates, rounded up so you never come up short.'};
 }
 /* A prep session for one batch: what to cook, how, safe temperatures, then how to pack it. */
 function prepGuide(deck, opts){
@@ -3201,9 +3351,9 @@ function mealIngredientLines(opt){
   var out=[];
   (opt.parts||[]).forEach(function(pt){
     if(pt.shake){ out.push((pt.grams||30)+' g protein powder'); return; }
-    if(pt.veg){ out.push((pt.grams||vegGrams(pt.n, pt.cups))+' g '+pt.n); return; }
+    if(pt.veg){ out.push((pt.grams||vegGrams(pt.n, pt.cups))+' g '+pt.n+', raw'); return; }
     if(pt.u==='taste') return;                                      // seasonings: no weight to log
-    var n=pt.n.replace(/\s*\((raw)\)/,', raw').replace(/\s*\((dry)\)/,', dry');
+    var cst=partState(pt), n=cst ? stateName(pt.n)+(/ready|drained/.test(cst)?'':', '+cst) : pt.n;
     var u=pt.u||'';
     var fdb=foodByName(pt.n);
     if(fdb && fdb.desc!=null && fdb.gpu){ out.push(Math.round(pt.units*fdb.gpu)+' g '+n); return; }
