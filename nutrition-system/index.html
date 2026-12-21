@@ -414,7 +414,28 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
     <button class="toolc" data-go="bowl"><span class="ti">🍽️</span><span class="tx"><b>Build a Bowl</b><span>Pick your protein, carb, veggies and fat.</span></span><span class="tc">›</span></button>
     <button class="toolc" data-go="oats"><span class="ti">🥣</span><span class="tx"><b>Overnight Oats</b><span>Make it tonight, eat it tomorrow.</span></span><span class="tc">›</span></button>
     <button class="toolc" data-go="yogurt"><span class="ti">🍓</span><span class="tx"><b>Yogurt Bowl</b><span>No cooking. Fruit, oats and a crunch.</span></span><span class="tc">›</span></button>
+    <!-- Feature drop, SHELVED (LP_FEATURES.labelScan). Shows only when the flag is on. -->
+    <button class="toolc" id="labelScanCard" hidden><span class="ti">📷</span><span class="tx"><b>Scan a Label</b><span>Snap the Nutrition Facts. It goes in My Foods.</span></span><span class="tc">›</span></button>
   </section>
+  <script>
+  /* ===== FEATURE RELEASES (Jayme, Dec 21 2026) =====
+     New features are built ahead and released on a schedule, one switch each. Turning a switch on
+     here shows it on the page; the server side is gated separately by plan (entitlements feature key).
+     Release queue and order: ~/Legacy-Performance-App/NUTRITION-SYSTEM-THREAD.md, "Feature release queue".
+     Testing before release: on localhost only, ?feature=labelScan turns one on (add &mock=1 for no server). */
+  window.LP_FEATURES = {
+    labelScan: false      // photo a Nutrition Facts label -> My Foods. Server: supabase/functions/scan-label (not deployed)
+  };
+  (function(){
+    var q=new URLSearchParams(location.search), f=q.get('feature');
+    if(f && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && f in window.LP_FEATURES) window.LP_FEATURES[f]=true;
+    if(window.LP_FEATURES.labelScan){
+      var c=document.getElementById('labelScanCard'); c.hidden=false;
+      var s=document.createElement('script'); s.src='../label-scan.js?v=1'; document.head.appendChild(s);
+      c.addEventListener('click',function(){ if(window.LabelScan) window.LabelScan.open(); });
+    }
+  })();
+  </script>
 
   <!-- ===================== EATING OUT (Jayme, Dec 17). Link: ?v=eat ===================== -->
   <section id="v-eat" hidden>
