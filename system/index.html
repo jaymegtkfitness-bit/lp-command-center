@@ -402,7 +402,7 @@ try{ new MutationObserver(function(){ lpSyncLogo(document.documentElement.classL
 
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=7"></script>
-<script src="../nutrition-engine.js?v=86"></script>
+<script src="../nutrition-engine.js?v=87"></script>
 <script>
 /* ======================= INPUTS ======================= */
 var LS_KEY = 'lp_system_inputs';
@@ -609,7 +609,7 @@ function build(){
         (FREE.extra
           ? 'Two are built into the plan. You chose ' + FREE.freeMeals + ', so your day comes down ' + FREE.cut + ' calories to ' + DAILY.calories.toLocaleString() + ' and every portion in this system is already sized for that.'
           : 'They are already inside your ' + DAILY.calories.toLocaleString() + ' calories. Nothing to earn first, nothing to make up after.') + '</p></div>' +
-      '<div class="tile pr"><b>It replaces, it never adds</b><p>A free meal takes the place of a meal in this plan. Dinner out replaces your dinner. You keep the rest of the day exactly as written.</p></div>' +
+      '<div class="tile pr"><b>It is already paid for</b><p>Two free meals a week are built into your daily number, which runs 100 calories a day under what it otherwise would. That is what buys them. Be honest about this one: almost nobody skips dinner because they are eating out later, so we price the free meal as food on top rather than food instead.</p></div>' +
       '<div class="tile pr"><b>One number, 600 to 800 calories</b><p>That is the only thing you watch on a free meal. Order what you actually want inside that range, eat it slowly, and stop when you are satisfied rather than stuffed.</p></div>' +
       '<div class="tile pr"><b>Protein and produce never flex</b><p>Hit your ' + DAILY.protein + 'g of protein and your fruit and vegetables that day anyway. Those two hold your muscle and your health steady no matter what the free meal is.</p></div>' +
       '<div class="tile pr"><b>Want more than two?</b><p>Every extra free meal costs 100 calories a day for that week. Four free meals means your daily number drops 200. The week still averages out, which is the only thing that decides the result.</p></div>' +
@@ -651,7 +651,10 @@ function build(){
     foot() + '</section>');
 
   /* 2b. how the numbers change: the whole adjustment method, so the PDF stands alone */
-  var LAD = (typeof PHASE_MULT !== 'undefined') ? (PHASE_MULT[IN.phase || 'Lean'] || PHASE_MULT.Lean) : [13,12,11];
+  /* Lean's ladder is activity-based since Dec 20 2026 (goal weight x 13 sitting / 14 lifts 3-4 /
+     15 lifts 4-5, then one step down at a time), so ask the engine rather than a fixed array. */
+  var LAD = (typeof leanLadder === 'function' && (IN.phase || 'Lean') === 'Lean') ? leanLadder(IN)
+          : (typeof PHASE_MULT !== 'undefined') ? (PHASE_MULT[IN.phase || 'Lean'] || PHASE_MULT.Lean) : [14,13,12];
   var GW = +IN.goalweight || 0;
   /* The ladder must start where the client ACTUALLY starts. When the numbers are set by hand the
      scale-derived rung 1 disagreed with the daily numbers on page one, so the document contradicted
@@ -671,6 +674,8 @@ function build(){
       '<div class="tile pr"><b>3. Look for a new low</b><p>Have you hit a new low weight in the last 10 to 14 days? If yes, change nothing. It is working. If no, and you were 85% consistent, make one move.</p></div>' +
       '<div class="tile pr"><b>4. Make one move, not two</b><p>Add steps first, about 2,000 more a day, because more walking beats less food. Only if that does not move it in another 10 to 14 days, drop one rung on the ladder below.</p></div>' +
     '</div>' +
+    '<h3 style="margin:18px 0 6px;font-size:.95rem">If your number is higher than what you eat now</h3>' +
+    '<p class="note">This happens more than you would think, and it is not a mistake in the math. Years of eating too little is why the number looks big. You do not jump to it. You climb: <b>add 100 calories a day, and hold that for a week.</b> Then another 100. Keep going until you reach your number. Expect one to three pounds in the first week or two, and expect almost all of it to be water and food in transit rather than fat. Protein stays where it is the whole way up. If the scale climbs more than three pounds above where you started and is still going after two check-ins, hold a week before the next step.</p>' +
     (rungs.length ? '<h3 style="margin:14px 0 4px;font-size:.95rem">Your ladder</h3><div class="steptbl"><div class="srow head"><span>Rung</span><span>Calories</span><span>Protein</span><span>When</span></div>' +
       rungs.map(function(r, i){ return '<div class="srow' + (i === 0 ? ' mine' : '') + '"><span>Rung ' + r.n + (i === 0 ? ' · where you start' : '') + '</span><span>' + r.cal.toLocaleString() + ' cal</span><span>' + r.pro + 'g protein</span><span>' + (i === 0 ? 'Start here' : 'Only after a stall') + '</span></div>'; }).join('') +
       '</div><p class="note">' + (LADSCALED ? 'Each rung down is one step of about ' + GW.toLocaleString() + ' calories, the same size step the system uses for everyone.' : 'Your goal weight times ' + LAD.join(', then ') + '.') + ' Protein never moves. You never go below the last rung: past that the answer is more movement or a break at maintenance, not less food.</p>' : '') +

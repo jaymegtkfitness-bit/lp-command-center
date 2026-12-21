@@ -12,7 +12,10 @@
 <!-- CANONICAL cold-traffic CNS page, served at dashboard.legacyperformance.co/build/.
      nutrition-plan.html is now only a redirect to here. Edit THIS file. -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Zoom locked (Jayme, Dec 21 2026): the app reads at one fixed size. iOS Safari ignores user-scalable, so pinch and double-tap are blocked below too. -->
+<style>html{touch-action:manipulation}</style>
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script>
 <title>Your Nutrition System | Legacy Performance</title>
 <meta name="description" content="Your Legacy Performance Nutrition System. Answer once, and your system builds on this page.">
 <meta name="robots" content="noindex">
@@ -1675,7 +1678,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
 <!-- bump ?v= whenever nutrition-engine.js changes, so returning visitors never run a stale engine -->
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=7"></script>
-<script src="../nutrition-engine.js?v=86"></script>
+<script src="../nutrition-engine.js?v=87"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../lp-auth.js?v=8"></script>
 <script>

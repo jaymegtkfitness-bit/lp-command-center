@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Zoom locked (Jayme, Dec 21 2026): the app reads at one fixed size. iOS Safari ignores user-scalable, so pinch and double-tap are blocked below too. -->
+<style>html{touch-action:manipulation}</style>
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script>
 <meta name="robots" content="noindex,nofollow">
 <title>Legacy Nutrition</title>
 <!-- Opens full screen from a phone's home screen, with its own name and icon. -->
@@ -539,7 +542,7 @@ a{color:inherit;text-decoration:none}
   <div class="row2"><span style="padding:6px 4px;color:#999">Nutrition:</span><button data-n="starter">Starter</button><button data-n="works">In the works</button><button data-n="system">System built</button></div>
 </div>
 
-<script src="../nutrition-engine.js?v=86"></script>
+<script src="../nutrition-engine.js?v=87"></script>
 <script>
 /* LIVE = null in ?demo=1 preview; otherwise the signed-in member (see the boot script at the bottom). */
 window.MY_BOOT=function(LIVE){
