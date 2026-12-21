@@ -10,11 +10,11 @@ function macrosFrom(cal, protein, sex){
   cal=Math.round(+cal); protein=Math.round(+protein);
   var rem=cal-protein*4;
   var floor=/^m/i.test(sex)?55:40;
-  /* Split the non-protein calories ~30% fat / 70% carb (was 40/60): leans into carbs and lands most
-     plans near ~20% fat of total, inside the AMDR (carb 45-65 / fat 20-35 / protein 10-35) and good for
-     the perimenopausal/menopausal avatar (protein anchors lean mass; fiber carbs fuel; fat stays floored,
-     never below essential — women 40g / men 55g). */
-  var fat=Math.max(floor, Math.round(rem*0.30/9));
+  /* FAT = 25% of TOTAL calories (Jayme ruling 3, 2026-12-20). Matches the 90-Day Roadmap, so the book
+     and the engine return the same grams. SUPERSEDES the 30%-of-post-protein-remainder split, which ran
+     about 5 points leaner and disagreed with every worked example in the book. The essential-fat floor
+     still holds (women 40 g / men 55 g): it only ever raises fat, never lowers it. Carbs take the rest. */
+  var fat=Math.max(floor, Math.round(cal*0.25/9));
   var carbs=Math.max(0, Math.round((rem-fat*9)/4));
   return {calories:cal, protein:protein, carbs:carbs, fat:fat};
 }
@@ -43,7 +43,11 @@ function estimateGoalWeight(w){
   var h=+w.height;   // inches
   if(isFinite(h) && h>0){
     var isF=/^f/i.test(w.sex||'');
-    var lbs = isF ? (100 + 5*(h-60)) : (106 + 6*(h-60));
+    /* Men: Hamwi, 106 + 6 per inch over 5 ft (~BMI 23.5). Women: inches x 4 - 120 (Jayme's own rule,
+       used to set Marnie's protein 2026-11-17), NOT Hamwi's 100 + 5, which lands BELOW BMI 22 at every
+       height (5'5" = 125 lb) -- a lean-athlete weight, and leaner than the men's line at the same build.
+       x4-120 lands near BMI 23, matching the men's formula. (Dec 21 2026.) */
+    var lbs = isF ? (4*h - 120) : (106 + 6*(h-60));
     return Math.round(Math.max(90, lbs));
   }
   var cw=+w.weight; return (isFinite(cw) && cw>0) ? Math.round(cw) : null;   // last resort: current weight
@@ -55,14 +59,61 @@ function estimateGoalWeight(w){
    Lean was 15/14/13/12 in CALCULATION_ENGINE.md; Jayme compressed it to 13/12/11 so the
    bottom of Lean lands one step above reverse territory. */
 var PHASE_MULT={
-  "Lean":         [12,11,10],      // Dec 12 2026 (Jayme): x12 with two free meals built in; 11, then 10 rarely needed
+  /* FALLBACKS ONLY for Lean and Sustain -- the real ladders come from leanLadder()/sustainLadder(),
+     which read the member's own training answer. Jayme ruled 13/14/15 on 2026-12-20; the flat Lean x12
+     of Dec 12 is RETIRED, and so is the flat x15 Sustain (ruling 6: maintenance must be activity-based). */
+  "Lean":         [14,13,12],
   "Strong":       [15,16,17],
   "Sustain":      [15,15,15],
   "Long":         [15,15,15],      // legacy alias for Sustain
   "Reverse Diet": [10,12,13]       // a reverse CLIMBS
 };
-var PROTEIN_PER_LB={"Lean":1.0,"Sustain":0.9,"Long":0.9,"Strong":0.8,"Reverse Diet":1.0};
-var REVERSE_THRESHOLD=10;          // intake / goal weight at or under this = reverse territory
+/* THE CALORIE LADDER, taught once (Jayme 2026-12-21): one scale from 10 to 17, 15 = maintenance at
+   GOAL weight for someone training 3-4 days. Down to lose, up to build. Where a member opens is set by
+   their training answer; where they end up is set by their own weekly average. */
+var LEAN_OPEN={
+  'none':       13,   // not lifting yet
+  'light':      13,   // 1 to 2 days a week, on and off
+  'cardio':     14,   // trains most days, just not with weights
+  'consistent': 14,   // 3 to 4 days a week
+  'serious':    15    // 5 or more days a week
+};
+/* Opening too HIGH self-corrects in two weeks (a flat fortnight drops them a rung); opening too LOW is
+   the error the system never catches, because nothing in the loop moves a cutting member back up. */
+var LEAN_OPEN_DEFAULT=14;
+function leanOpen(w){
+  var m=LEAN_OPEN[String((w&&w.training)||'').toLowerCase()];
+  return isFinite(m)?m:LEAN_OPEN_DEFAULT;
+}
+function leanLadder(w){ var m=leanOpen(w); return [m, m-1, m-2]; }
+/* Holding: the same activity line, plus ONE earned rung for a member who both TRAINS and is actually
+   LEAN (judged against height-based IBW, never against a goal they chose -- a 200 lb man at 5'10" who
+   names 200 as his goal is at goal weight and is not lean). Flat, not a ladder: maintenance has nowhere
+   to step. Finishes Jayme's ruling 6 of 2026-12-20. */
+function sustainLadder(w){
+  var m=leanOpen(w), cw=+(w&&w.weight)||0, gw=+(w&&w.goalweight)||0;
+  var tr=String((w&&w.training)||'').toLowerCase();
+  var trains=(tr==='cardio'||tr==='consistent'||tr==='serious');
+  var ibw=(typeof estimateGoalWeight==='function') ? (estimateGoalWeight(w)||0) : 0;
+  var isLean=(ibw>0 && cw>0) ? (cw<=ibw+10) : (cw>0 && gw>0 && cw-gw<=5);
+  if(trains && isLean) m=m+1;
+  return [m,m,m];
+}
+/* PROTEIN = 1 g per lb of GOAL weight, or of CURRENT weight when there is less than 20 lb to lose
+   (Jayme ruling 2, 2026-12-20 -- the roadmap's rule). The old per-phase 0.8/0.9 multipliers are
+   RETIRED and kept only so old callers do not throw. */
+var PROTEIN_BIG_LOSS_LB=20;
+function proteinTarget(w){
+  var gbw=+(w&&w.goalweight)||0, cw=+(w&&w.weight)||0;
+  if(!(gbw>0) && typeof estimateGoalWeight==='function') gbw=estimateGoalWeight(w)||0;
+  if(!(gbw>0) && !(cw>0)) return 0;
+  if(!(cw>0))  return Math.round(gbw);
+  if(!(gbw>0)) return Math.round(cw);
+  return Math.round((cw-gbw>=PROTEIN_BIG_LOSS_LB) ? gbw : cw);
+}
+var PROTEIN_PER_LB={"Lean":1.0,"Sustain":1.0,"Long":1.0,"Strong":1.0,"Reverse Diet":1.0};
+var REVERSE_THRESHOLD=10;
+var REVERSE_STEP_PER_WEEK=100;     // Dec 20 2026 (Jayme ruling 7): climb +100 cal/day per week          // intake / goal weight at or under this = reverse territory
 
 /* ===== TITRATION: the "no new low" rule (LOCKED 2026-09-01) =====
    You do NOT drop a phase on a schedule, and you do not drop it because one week looked flat.
@@ -116,15 +167,15 @@ function computePFS(w, track, phaseNum){
   var gbw=+w.goalweight;
   if(!isFinite(gbw) || gbw<=0) gbw=estimateGoalWeight(w);   // auto-estimate from height/sex when not provided
   if(!isFinite(gbw) || gbw<=0) return null;                 // truly no data at all → caller shows the "build" prompt, never NaN
-  var ladder=PHASE_MULT[track]||PHASE_MULT.Sustain;
+  var ladder = (track==='Lean')                    ? leanLadder(w)
+             : (track==='Sustain'||track==='Long') ? sustainLadder(w)
+             : (PHASE_MULT[track]||PHASE_MULT.Sustain);
   var n=Math.min(3, Math.max(1, Math.round(+phaseNum||1)));
   var mult=ladder[n-1];
-  var ppl=PROTEIN_PER_LB[track]||1.0;
-  /* Dec 14 2026 (Jayme): Strong protein = 0.8 g per lb of IDEAL weight (Hamwi, from height); every other
-     phase uses goal weight. No height on file -> goal weight. */
-  var protBase=gbw, h=+w.height;
-  if(track==='Strong' && isFinite(h) && h>0) protBase=estimateGoalWeight({height:h, sex:w.sex});
-  var base=macrosFrom(Math.round(gbw*mult), Math.round(protBase*ppl), w.sex);
+  /* Dec 20 2026 (Jayme ruling 2): ONE protein rule everywhere -- 1 g per lb of goal weight, or of
+     current weight when there is less than 20 lb to lose. Supersedes the per-phase 0.8/0.9 split and
+     the Strong-only Hamwi base. */
+  var base=macrosFrom(Math.round(gbw*mult), proteinTarget(w), w.sex);
   var tdee=computeTDEE(w);
   base.tdee=tdee; base.delta=base.calories-tdee;
   base.phase=track; base.phaseNum=n; base.multiplier=mult; base.goalweight=gbw;
@@ -150,8 +201,11 @@ function seasonPlan(w, extraKcal, capWks){
   var p1=computePFS(w,'Lean',1), p2=computePFS(w,'Lean',2);
   if(!p1||!p2||!(p1.tdee>0)) return null;
   var ex=+extraKcal||0, cap=+capWks||DIET_PHASE_CAP_WKS, work=cw-gw;
+  var ceil1pct=(cw>0)? cw*0.01 : LEAN_RATE_MAX;
   var rate=function(p){ var r=(p.tdee-p.calories+ex)*7/3500;
-    return Math.round(Math.min(LEAN_RATE_MAX,Math.max(LEAN_RATE_MIN,r))*100)/100; };
+    /* Same 1%-a-week ceiling as GOAL_PACE. LEAN_RATE_MAX stays only as the fallback when weight is
+       unknown; as the ceiling it was still clamping a 240 lb member to 1.5 lb a week. */
+    return Math.round(Math.min(ceil1pct,Math.max(LEAN_RATE_MIN,r))*100)/100; };
   var r1=rate(p1), r2=Math.max(rate(p2),r1);
   var slow=Math.ceil(work/r1), fast=Math.ceil(work/r2);
   return {work:Math.round(work), rate1:r1, rate2:r2, weeksLo:fast, weeksHi:slow, capWks:cap,
@@ -291,18 +345,22 @@ function reverseRead(thisCal, lastCal, weightDelta, hitProtein){
    by pounds to lose); the climb is anchored on the MEASURED tracking-week average (never the recall) and steps
    ~1 multiplier/week up to that target. SUPERSEDES reverseStart/reverseRead for the first-30-days path.
    No separate deficit before the Assign call. ===== */
-function monthOneMult(currentWeight, goalWeight){
-  return 15;   /* Dec 14 2026 (Jayme): maintenance = goal weight x15 for everyone; the old 13/14/15-by-pounds-to-lose tiers are retired.
-                 Below x12 climbs to x12 (3 steps, mapped on the roadmap call), then on toward x15. */
+/* Dec 20 2026 (Jayme ruling 6): "get rid of the gw x15 as maintenance idea. it needs to be activity
+   based like it is in the roadmap." A flat x15 handed a sedentary member several hundred calories over
+   their real maintenance. The third argument is the member record, so the activity line can be read;
+   it is optional, so every older two-argument caller still works. */
+function monthOneMult(currentWeight, goalWeight, w){
+  return (typeof leanOpen==='function') ? leanOpen(w) : (typeof LEAN_OPEN_DEFAULT!=='undefined' ? LEAN_OPEN_DEFAULT : 14);
 }
-function monthOneTarget(currentWeight, goalWeight){
-  return Math.round((+goalWeight||0)*monthOneMult(currentWeight, goalWeight));
+function monthOneTarget(currentWeight, goalWeight, w){
+  return Math.round((+goalWeight||0)*monthOneMult(currentWeight, goalWeight, w));
 }
 /* Start of the month-one climb, anchored on the MEASURED week (null before it's logged → deliver
    goal-weight maintenance). Below gw x12 (incl. the low-intake group) → start x12; measured between
    x12 and target → start where she is; at/above target → hold at goal-weight maintenance. */
-function monthOneStart(measuredAvg, currentWeight, goalWeight){
-  var gw=+goalWeight||0, target=monthOneTarget(currentWeight, goalWeight), floor=Math.round(gw*12);
+function monthOneStart(measuredAvg, currentWeight, goalWeight, w){
+  var gw=+goalWeight||0, target=monthOneTarget(currentWeight, goalWeight, w);
+  var floor=Math.round(gw*Math.max(10, monthOneMult(currentWeight, goalWeight, w)-2));
   var m=(measuredAvg!=null && +measuredAvg>0)?Math.round(+measuredAvg):null;
   if(m==null) return target;
   if(m<floor)  return floor;
@@ -311,15 +369,17 @@ function monthOneStart(measuredAvg, currentWeight, goalWeight){
 }
 /* Weekly month-one read: climb ~1 multiplier (≈ gw calories) per week toward goal-weight maintenance.
    Pause a step ONLY if weight is >3 lb above the tracking-week average AND still rising across 2 check-ins. */
-function monthOneRead(thisCal, currentWeight, goalWeight, lbsAboveTrackingAvg, risingTwoCheckins){
-  var gw=+goalWeight||0, target=monthOneTarget(currentWeight, goalWeight);
+function monthOneRead(thisCal, currentWeight, goalWeight, lbsAboveTrackingAvg, risingTwoCheckins, w){
+  var gw=+goalWeight||0, target=monthOneTarget(currentWeight, goalWeight, w);
   var cur=(thisCal!=null && +thisCal>0)?Math.round(+thisCal):null;
   if(cur==null) return {move:false, note:"Log this week's average calories so we can read your climb."};
   if(cur>=target) return {move:false, dir:"hold", note:"You're at your goal-weight maintenance. Hold here and dial in food quality — the first deficit comes after your Assign call."};
   if(lbsAboveTrackingAvg!=null && lbsAboveTrackingAvg>3 && risingTwoCheckins){
     return {move:false, dir:"pause", note:"Weight is more than 3 lb above your tracking-week average and still climbing — hold this step one more week and let it settle."};
   }
-  var next=Math.min(target, cur+gw);
+  /* Dec 20 2026 (Jayme ruling 7): the climb is +100 calories a DAY each week, not a whole multiplier
+     (which was ~gw calories, so 150-200 a day for most members and far too big a jump). */
+  var next=Math.min(target, cur+REVERSE_STEP_PER_WEEK);
   return {move:true, dir:"up", next:next, note:"Step up to about "+next+" — roughly one more multiplier toward your goal-weight maintenance. Expect 1–3 lb of water the first week; that's fuel landing, not fat."};
 }
 /* Maintenance-first STARTING macros for a member the coach hasn't assigned a real phase to yet.
@@ -333,10 +393,10 @@ function monthOneAnchor(w){
   if(!(gbw>0) && typeof estimateGoalWeight==='function') gbw=estimateGoalWeight(w);
   if(!(gbw>0)) return null;
   var cw=+w.weight; if(!(cw>0)) cw=gbw;
-  var ppl=(typeof PROTEIN_PER_LB!=='undefined' && PROTEIN_PER_LB.Lean)?PROTEIN_PER_LB.Lean:1.0;
-  var base=macrosFrom(monthOneTarget(cw,gbw), Math.round(gbw*ppl), w.sex);
+
+  var base=macrosFrom(monthOneTarget(cw,gbw,w), proteinTarget(w), w.sex);
   base.tdee=computeTDEE(w); base.delta=base.calories-base.tdee;
-  base.phase="Maintenance"; base.monthOne=true; base.multiplier=monthOneMult(cw,gbw); base.goalweight=gbw;
+  base.phase="Maintenance"; base.monthOne=true; base.multiplier=monthOneMult(cw,gbw,w); base.goalweight=gbw;
   return base;
 }
 
@@ -3297,7 +3357,10 @@ function freeMealDay(pfs, sex, shakeGrams, freeMealCal){
    Maintenance falls as she gets lighter because it is tied to her bodyweight. Calories step down one
    multiplier (one goal weight) every PHASE_WEEKS to the Lean floor at goal weight x 11.
    No week is quoted above 1% of bodyweight, the line past which muscle starts going with the fat. */
-var GOAL_PACE={maxPct:0.01, maxLb:1.5};   // never quote faster than 1.5 lb a week, or 1% of bodyweight
+/* Dec 20 2026 (Jayme ruling 5): the speed limit is 1% of CURRENT bodyweight a week. The flat 1.5 lb
+   ceiling is RETIRED -- it clamped a 240 lb member to 1.5 when 2.4 is allowed. maxLb is a large finite
+   number, NOT Infinity: JSON.stringify turns Infinity into null and Math.min(x,null) is 0. */
+var GOAL_PACE={maxPct:0.01, maxLb:99};
 var PHASE_WEEKS=16;
 var STEP_LEVELS=[{steps:5000, label:'5,000 steps'}, {steps:7500, label:'7,500 steps'},
                  {steps:10000, label:'10,000 steps'}, {steps:12000, label:'12,000 steps'}];
