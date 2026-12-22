@@ -489,6 +489,7 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
 <script src="../restaurant-data.js?v=9bbbcd2f"></script>
 <script src="../recipe-data.js?v=7"></script>
 <script src="../nutrition-engine.js?v=87"></script>
+<script src="tour.js?v=4"></script>
 <script>
 window.MB_BOOT=function(){
   var $=function(s,r){return (r||document).querySelector(s)};
@@ -1958,6 +1959,8 @@ window.MB_BOOT=function(){
   $all('#perSeg button').forEach(function(x){x.classList.toggle('on',x.dataset.per===ST.per)});
   $all('#splitSeg button').forEach(function(x){x.classList.toggle('on',x.dataset.split===ST.split)});
   show(({oats:'oats',yogurt:'yogurt',bowl:'bowl'})[q.get('build')] || ({setup:1,meals:1,saved:1,groceries:1,tools:1,eat:1}[q.get('v')]?((q.get('v')==='meals'||q.get('v')==='groceries')&&!ST.built?'setup':q.get('v')):'') || (ST.built?'meals':'setup'));
+  /* First-visit tour (Jayme, Dec 21): runs once per device, replay from the Tour button or ?tour=1 */
+  if(window.NSTour) NSTour.init({show:show, basic:BASIC, built:function(){return !!ST.built;}});
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
