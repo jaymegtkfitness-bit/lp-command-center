@@ -69,6 +69,8 @@ a{color:inherit;text-decoration:none}
 .stat .v small{font-size:13px;font-weight:700;color:var(--muted);margin-left:2px}
 
 .row{display:flex;align-items:center;gap:12px}
+a.row.ord{text-decoration:none;color:inherit}
+a.row.ord .pr{font-weight:900;white-space:nowrap}
 .row.atop{align-items:flex-start}
 .tg{font-size:12px;font-weight:700;color:var(--gold-text,#8A7638);margin-left:4px}
 .plate svg{display:block;width:100%;max-width:300px;margin:0 auto}
@@ -500,14 +502,32 @@ a{color:inherit;text-decoration:none}
     <div class="card" id="genNo" hidden><div class="t">🔒 Comes with the genetic test</div><div class="d" style="margin:6px 0 12px">Take the test, add your report here, and your 3 plates become 5 with your match marked.</div><a class="btn ghost" href="#" data-gentest>See the genetic test</a></div>
   </div>
 
-  <!-- Jayme, Dec 16: every $39 member can get these. No separate wellness tier. -->
+  <!-- Jayme, Dec 16: every $39 member can get these. No separate wellness tier.
+       Dec 22: direct BlueGenes Lab checkout links (WELLNESS-CHECKOUT-LINKS-2026-12-22.md). Prices = cost + $50. -->
   <div id="supBox">
-    <div class="sec">Testing and support</div>
+    <div class="sec" id="order">Order blood work</div>
+    <p class="d" style="margin:-4px 0 10px">An at-home kit. Pick one panel per kit.</p>
     <div class="card">
-      <div class="row"><div class="ico">🩸</div><div class="grow"><div class="t">Blood work</div><div class="d">An at-home kit or a lab draw.</div></div></div>
-      <div class="row"><div class="ico">🧬</div><div class="grow"><div class="t">Genetic test</div><div class="d">A one-time test that shapes your plates.</div></div></div>
-      <div class="row"><div class="ico">⚕️</div><div class="grow"><div class="t">Provider-guided support</div><div class="d">Starts with a licensed provider, who decides what's right for you.</div></div></div>
-      <div class="d" style="margin-top:12px">Open to every member and paid for separately. Want one? Message Jayme in the app.</div>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-comprehensive-wellness" target="_blank" rel="noopener"><div class="grow"><div class="t">Comprehensive Wellness</div></div><div class="pr">$299</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-female-hormone" target="_blank" rel="noopener"><div class="grow"><div class="t">Female Hormone</div></div><div class="pr">$279</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-cardiovascular" target="_blank" rel="noopener"><div class="grow"><div class="t">Cardiovascular</div></div><div class="pr">$269</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-mens-hormone" target="_blank" rel="noopener"><div class="grow"><div class="t">Men's Hormone</div></div><div class="pr">$259</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-glp-1" target="_blank" rel="noopener"><div class="grow"><div class="t">GLP-1</div></div><div class="pr">$249</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-metabolic-wellness" target="_blank" rel="noopener"><div class="grow"><div class="t">Metabolic Wellness</div></div><div class="pr">$249</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-fatigue-energy" target="_blank" rel="noopener"><div class="grow"><div class="t">Fatigue &amp; Energy</div></div><div class="pr">$249</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-bone-health" target="_blank" rel="noopener"><div class="grow"><div class="t">Bone Health</div></div><div class="pr">$239</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-inflammation" target="_blank" rel="noopener"><div class="grow"><div class="t">Inflammation</div></div><div class="pr">$199</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=puls-liver-function" target="_blank" rel="noopener"><div class="grow"><div class="t">Liver Function</div></div><div class="pr">$189</div><div class="chev">›</div></a>
+    </div>
+    <div class="sec" id="orderGen">Order genetic testing</div>
+    <p class="d" style="margin:-4px 0 10px">One time, for life. Add it to a blood work kit and it is 20% off.</p>
+    <div class="card">
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=tru-1" target="_blank" rel="noopener"><div class="grow"><div class="t">TRU-1</div><div class="d">GLP-1 precision genetics</div></div><div class="pr">$299</div><div class="chev">›</div></a>
+      <a class="row ord" href="https://marketplace.bluegeneslab.com/join/legacy-performance/checkout?tests=lumyn" target="_blank" rel="noopener"><div class="grow"><div class="t">Lumyn</div><div class="d">Metabolic and nutrition genetics, 39 markers</div></div><div class="pr">$349</div><div class="chev">›</div></a>
+    </div>
+    <p class="fine">Prices are one time, plus $15 shipping. Add a second test at checkout and it is 20% off. Every test includes a 15-minute results consultation focused on what changes in your food and training. We coach. We never diagnose or treat.</p>
+    <div class="card">
+      <div class="row"><div class="ico">⚕️</div><div class="grow"><div class="t">Provider-guided support</div><div class="d">Starts with a licensed provider, who decides what's right for you. Want it? Message Jayme in the app.</div></div></div>
     </div>
     <p class="fine">Eligibility, prescriptions and dosing are decided only by the licensed provider group. Results vary.</p>
   </div>
@@ -765,8 +785,8 @@ window.MY_BOOT=function(LIVE){
     var g=e.target.closest&&e.target.closest('[data-gate]'); if(g){ e.preventDefault(); openGate(+g.dataset.gate,g.dataset.step); return; }
     var n=e.target.closest&&e.target.closest('[data-ns],[data-nslock]'); if(n && (n.dataset.nslock || !NS_CHECKOUT)){ e.preventDefault(); nsSheet(n.dataset.nslock); return; }
     var ro=e.target.closest&&e.target.closest('.ro a'); if(e.target.closest&&e.target.closest('[data-gowell]')){ e.preventDefault(); show('wellness'); (genReport?$('#genRep'):$('#upGen')).scrollIntoView({block:genReport?'start':'center'}); return; }
-    if(e.target.closest&&e.target.closest('[data-gentest]')){ e.preventDefault(); genSheet(); return; }
-    if(ro){ e.preventDefault(); genSheet(); }
+    if(e.target.closest&&e.target.closest('[data-gentest]')){ e.preventDefault(); show('wellness'); $('#orderGen').scrollIntoView({block:'start'}); return; }
+    if(ro){ e.preventDefault(); show('wellness'); $('#orderGen').scrollIntoView({block:'start'}); }
   });
   if(NS_CHECKOUT) $('#nsCard').href=NS_CHECKOUT;
 
