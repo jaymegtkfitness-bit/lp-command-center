@@ -578,11 +578,10 @@ html[data-skin="a"] footer a{color:#4A5C3E}
   <!-- 02 SEX -->
   <div class="step">
     <span class="num">02</span>
-    <h3>Are you a man or a woman?</h3>
-    <p class="help">Used for the calorie and fat-floor math only. Baseline metabolic rates differ.</p>
+    <h3>Gender</h3>
     <div class="opts row2" data-single="sex">
-      <label class="opt" data-v="female"><span class="dot"></span><span><span class="t">Woman</span></span></label>
-      <label class="opt" data-v="male"><span class="dot"></span><span><span class="t">Man</span></span></label>
+      <label class="opt" data-v="male"><span class="dot"></span><span><span class="t">Male</span></span></label>
+      <label class="opt" data-v="female"><span class="dot"></span><span><span class="t">Female</span></span></label>
     </div>
   </div>
 
@@ -600,15 +599,11 @@ html[data-skin="a"] footer a{color:#4A5C3E}
   <!-- 04 WEIGHT -->
   <div class="step">
     <span class="num">04</span>
-    <h3>Where you are, and where you want to be.</h3>
-    <p class="help">Your goal weight anchors your protein floor. If you are not sure of the number, give me your honest best guess and we will refine it.</p>
+    <h3>Current weight and goal weight</h3>
+    <p class="help">Not sure of your goal? Your best guess is fine.</p>
     <div class="fields">
       <div class="f"><label for="cw">Current weight (lbs)</label><input type="number" id="cw" inputmode="decimal" min="70" max="600" placeholder="186"></div>
       <div class="f"><label for="gw">Goal weight (lbs)</label><input type="number" id="gw" inputmode="decimal" min="70" max="600" placeholder="155"></div>
-    </div>
-    <div class="note" id="scale-note">
-      Before you write that number down: the scale is a tool, not a verdict. You will learn to read the
-      trend across weeks, not react to one morning. That is a skill, and it is part of what gets built here.
     </div>
   </div>
 
@@ -626,7 +621,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
       <label class="opt" data-v="forever"><span class="dot"></span><span><span class="t">Most of my adult life</span></span></label>
     </div>
 
-    <p class="grouplbl">Have you ever weighed and tracked your food?</p>
+    <p class="grouplbl">Have you ever weighed your food and tracked it in an app?</p>
     <div class="opts" data-single="track">
       <label class="opt" data-v="never"><span class="dot"></span><span><span class="t">Never</span></span></label>
       <label class="opt" data-v="cage"><span class="dot"></span><span><span class="t">Yes, but I couldn't keep it up</span></span></label>
@@ -712,6 +707,23 @@ html[data-skin="a"] footer a{color:#4A5C3E}
         <span class="t">On my feet a lot</span><span class="d">Active job, kids, walking most of the day.</span></span></label>
       <label class="opt" data-v="Very active"><span class="dot"></span><span>
         <span class="t">Very active</span><span class="d">Physical work, or training hard most days.</span></span></label>
+    </div>
+
+    <p class="grouplbl">Do you know your average steps per day?</p>
+    <div class="opts row2" data-single="steps">
+      <label class="opt" data-v="5000"><span class="dot"></span><span><span class="t">About 5,000 or less</span></span></label>
+      <label class="opt" data-v="7500"><span class="dot"></span><span><span class="t">About 7,500</span></span></label>
+      <label class="opt" data-v="10000"><span class="dot"></span><span><span class="t">About 10,000</span></span></label>
+      <label class="opt" data-v="12000"><span class="dot"></span><span><span class="t">12,000 or more</span></span></label>
+      <label class="opt" data-v="unknown"><span class="dot"></span><span><span class="t">I don't know</span></span></label>
+    </div>
+
+    <p class="grouplbl">Do you do any cardio?</p>
+    <div class="opts row2" data-single="cardio">
+      <label class="opt" data-v="none"><span class="dot"></span><span><span class="t">No</span></span></label>
+      <label class="opt" data-v="1-2"><span class="dot"></span><span><span class="t">1 to 2 days a week</span></span></label>
+      <label class="opt" data-v="3-4"><span class="dot"></span><span><span class="t">3 to 4 days a week</span></span></label>
+      <label class="opt" data-v="5+"><span class="dot"></span><span><span class="t">5 or more days a week</span></span></label>
     </div>
   </div>
 
@@ -990,6 +1002,16 @@ html[data-skin="a"] footer a{color:#4A5C3E}
         <label for="glp1when">How long, and roughly where are you in it?</label>
         <input type="text" id="glp1when" placeholder="e.g. eight months on, or came off three months ago">
       </div></div>
+
+    <div class="medq"><p class="q">Are you on TRT or HRT?</p>
+      <p class="why">Testosterone or hormone replacement therapy.</p>
+      <div class="opts row2" data-single="hormone" style="margin:4px 0 0">
+      <label class="opt" data-v="no"><span class="dot"></span><span><span class="t">No</span></span></label>
+      <label class="opt" data-v="TRT"><span class="dot"></span><span><span class="t">Yes, TRT</span></span></label>
+      <label class="opt" data-v="HRT"><span class="dot"></span><span><span class="t">Yes, HRT</span></span></label>
+      </div>
+      <div class="f full" id="hormone-wrap" style="display:none;margin-top:10px"><label for="hormonenote">How long have you been on it? <span style="font-weight:400">(optional)</span></label>
+        <input type="text" id="hormonenote" placeholder="e.g. since last spring"></div></div>
 
     <div class="medq"><p class="q">When was your last blood work?</p>
       <p class="why">Optional. It helps us build the right vitamins and minerals into your food.</p>
@@ -1742,7 +1764,7 @@ const CONFIG = {
 /* ===================== STATE ===================== */
 const S = {
   goal:'lean', sex:'', activity:'Lightly active', training:'consistent',
-  stall:'', dur:'', track:'', obstacle:'', why:'', bwwhen:'', genetic:'',
+  stall:'', dur:'', track:'', obstacle:'', why:'', bwwhen:'', genetic:'', steps:'', cardio:'', hormone:'',
   cooking:'normal', frequency:'3', schedule:'normal', eatout:'weekly', glp1:'no',
   horizon:'12', protect:'yes',
   /* HOW THE FOOD IS SHAPED (2026-10-29). None of these move her calories or her protein. */
@@ -2338,6 +2360,7 @@ function deriveLabs(){
   S.labs = (bw && gen) ? 'both' : bw ? 'bloodwork' : gen ? 'genetics'
          : (S.genetic === 'interested') ? 'interested' : 'none';
   const w = $('bw-low-wrap');
+  const hw = $('hormone-wrap'); if (hw) hw.style.display = (S.hormone === 'TRT' || S.hormone === 'HRT') ? '' : 'none';
   if (w) w.style.display = (['lt6','6to12','gt12'].indexOf(S.bwwhen) >= 0) ? '' : 'none';
 }
 function recalc(){
@@ -2707,7 +2730,8 @@ function renderSeasonPlan(phase, cw, gw, extraKcal){
    is now, so a woman already at 10,000 steps does not get credit for walking she already does. */
 const STEP_NOTCH = [5000, 7500, 10000, 12000, 15000];
 const STEP_BY_ACTIVITY = { 'Sedentary':5000, 'Lightly active':7500, 'Active':10000, 'Very active':12000 };
-function stepBase(){ return STEP_BY_ACTIVITY[S.activity] || 7500; }
+/* Dec 23 2026: her own step count wins when she knows it. Otherwise estimated from activity. */
+function stepBase(){ return parseInt(S.steps, 10) || STEP_BY_ACTIVITY[S.activity] || 7500; }
 function paintSpeed(){
   const r = document.getElementById('speed-range'); if (!r) return;
   const i = parseInt(r.value, 10) || 0, total = STEP_NOTCH[i], diff = total - stepBase();
@@ -3007,7 +3031,7 @@ function renderSample(){
 function updateProgress(){
   const checks = [
     S.goal, S.sex, num('age'), num('height'), num('cw'),
-    S.stall, S.dur, S.track, S.activity, S.training, S.obstacle, S.why,
+    S.stall, S.dur, S.track, S.activity, S.steps, S.cardio, S.hormone, S.training, S.obstacle, S.why,
     Object.keys(S.med).length >= 9 ? 1 : 0,
     (S.multi.proteins||[]).length, S.cooking, S.frequency,
     val('email'), val('fname'),
@@ -3023,7 +3047,7 @@ function updateSubmit(){
   const email = /\S+@\S+\.\S+/.test(val('email'));
   const phone = val('phone').replace(/\D/g, '').length >= 10;
   const core = S.goal && S.sex && num('age') && num('height') && num('cw') &&
-               S.stall && S.dur && S.track && S.obstacle && S.why && S.frequency &&
+               S.stall && S.dur && S.track && S.steps && S.cardio && S.hormone && S.obstacle && S.why && S.frequency &&
                Object.keys(S.med).length >= 9 && val('fname') && val('sig');
   const ok = !!(acks && email && phone && core);
   btn.disabled = !ok;
@@ -3172,6 +3196,7 @@ function payload(status){
     /* engine inputs */
     sex:S.sex, age:num('age'), height:num('height'), weight:num('cw'), goalweight:num('gw'),
     activity:S.activity, training:S.training, goal:S.goal,
+    avgSteps:S.steps, cardio:S.cardio, hormone:S.hormone, hormoneNote:val('hormonenote'),
     /* the diagnostic */
     phase:P.phase, phaseNum:P.num || 1, phaseLabel:phaseTitle(P), route:P.route,
     stall:S.stall, duration:S.dur, tracking:S.track,
@@ -3244,6 +3269,10 @@ function payload(status){
         (num('cw')?num('cw')+' lb':''), (num('gw')?'goal '+num('gw')+' lb':''), (S.activity||''), (S.phase||''),
         (t.calories?t.calories+' cal':''), (t.protein?t.protein+'g protein':'') ].filter(Boolean).join(' · ') : '',
       (S.glp1 && S.glp1!=='no') ? 'GLP-1: '+S.glp1+(val('glp1when')?' ('+val('glp1when')+')':'') : '',
+      S.training ? 'Lifting: '+(TRAIN_LABEL[S.training]||S.training) : '',
+      S.steps ? 'Steps a day: '+(S.steps==='unknown' ? 'does not know' : 'about '+(+S.steps).toLocaleString()) : '',
+      S.cardio ? 'Cardio: '+(S.cardio==='none' ? 'none' : S.cardio+' days a week') : '',
+      S.hormone ? 'TRT/HRT: '+S.hormone+(S.hormone!=='no' && val('hormonenote') ? ' ('+val('hormonenote')+')' : '') : '',
       S.bwwhen ? 'Last bloodwork: '+S.bwwhen : '',
       S.genetic ? 'Genetic test: '+S.genetic : '',
       val('lowother') ? 'Other out of range: '+val('lowother') : '',
@@ -3645,7 +3674,7 @@ const FIELD_IDS = ['fname','lname','email','phone','age','height','cw','gw','avg
                    'whytext','work','meds','extra','hate','never','glp1when','rest-other','sig',
                    'pveg','pfruit','mpct0','mpct1','mpct2','mpct3','mpct4',
                    'medtype-preg','medtype-dia','medtype-kid','medtype-heart','medtype-bp',
-                   'medtype-thy','medtype-meno','medtype-ed','medtype-onc','lowother'];
+                   'medtype-thy','medtype-meno','medtype-ed','medtype-onc','lowother','hormonenote'];
 let _saveTimer = null;
 function saveState(){
   try {
@@ -3657,7 +3686,7 @@ function saveState(){
       S:{ goal:S.goal, sex:S.sex, activity:S.activity, training:S.training,
           stall:S.stall, dur:S.dur, track:S.track, obstacle:S.obstacle, why:S.why,
           cooking:S.cooking, frequency:S.frequency, schedule:S.schedule, eatout:S.eatout,
-          glp1:S.glp1, horizon:S.horizon, protect:S.protect, labs:S.labs, bwwhen:S.bwwhen, genetic:S.genetic, customFoods:S.customFoods,
+          glp1:S.glp1, horizon:S.horizon, protect:S.protect, labs:S.labs, bwwhen:S.bwwhen, genetic:S.genetic, steps:S.steps, cardio:S.cardio, hormone:S.hormone, customFoods:S.customFoods,
           splitmode:S.splitmode, abundance:S.abundance, producemode:S.producemode,
           flexmode:S.flexmode, freemeals:S.freemeals, bankshave:S.bankshave,
           bankdays:S.bankdays, bankspend:S.bankspend, ar1:S.ar1, ar2:S.ar2, ar3:S.ar3, ar4:S.ar4, ar5:S.ar5,
@@ -3675,7 +3704,7 @@ function restoreState(){
   if (data.inputs) Object.keys(data.inputs).forEach(id => { const el = $(id); if (el) el.value = data.inputs[id]; });
   /* 2. S scalars + collections */
   ['goal','sex','activity','training','stall','dur','track','obstacle','why','cooking',
-   'frequency','schedule','eatout','glp1','horizon','protect','labs','bwwhen','genetic',
+   'frequency','schedule','eatout','glp1','horizon','protect','labs','bwwhen','genetic','steps','cardio','hormone',
    'splitmode','abundance','producemode','flexmode','freemeals','bankshave',
    'bankdays','bankspend','ar1','ar2','ar3','ar4','ar5'].forEach(k => {
     if (sv[k] !== undefined && sv[k] !== '') S[k] = sv[k];
