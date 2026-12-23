@@ -470,8 +470,7 @@ function startBlock(){
 }
 var NEXT_LINKS = {
   didache:   'https://dashboard.legacyperformance.co/Legacy-Performance-Didache.pdf',
-  community: 'https://www.skool.com/legacy-performance/plans',
-  apply:     'https://legacyperformance.co/book-a-call'
+  /* No offers in here (Jayme, Dec 23 2026): whoever opens this document is already a client. */
 };
 function nextLink(title, text, cta, url){
   return '<div class="tile nextlink"><div><b>' + esc(title) + '</b><p>' + esc(text) + '</p><span class="url">' + esc(url.replace(/^https:\/\//, '')) + '</span></div>' +
@@ -836,9 +835,7 @@ function build(){
     (NF.length ? '' : '<p class="note" style="margin-top:10px"><b>Sharpen it with labs and genetics.</b> ' + esc(NUTRIENT_NOTE.how) + ' Share your bloodwork or a genetic report and your next build adds a nutrient focus page.</p>') +
     '<h3 style="margin:22px 0 4px;font-size:.95rem">Your next steps</h3>' +
     '<div class="nextlinks">' +
-      nextLink('Read the Didache', 'Free with your purchase. The whole Legacy Performance system in one read: the phases, the pillars and why it works.', 'Download free', NEXT_LINKS.didache) +
-      nextLink('Join The Legacy Performance Project', 'The paid community: weekly coaching calls, the full curriculum, and the app with your workouts. Keep building with people doing the same thing.', 'Join the community', NEXT_LINKS.community) +
-      nextLink('Apply for Built 4 More', 'Want a coach in your corner? Apply for 1:1 coaching. The $497 you invested in this system comes off the top.', 'Apply now', NEXT_LINKS.apply) +
+      nextLink('Read the Didache', 'Included with your system. The whole Legacy Performance system in one read: the phases, the pillars and why it works.', 'Download free', NEXT_LINKS.didache) +
     '</div>' +
     '<p class="note" style="margin-top:22px">Educational coaching guidance, not medical advice. Individual results vary. Consult your physician before changing your diet, especially with a medical condition.</p>' +
     foot() + '</section>');

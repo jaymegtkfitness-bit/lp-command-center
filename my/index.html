@@ -691,11 +691,11 @@ window.MY_BOOT=function(LIVE){
     $('#nutStarter').hidden=(nut!=='starter');
     $('#nutLocked').hidden=true;
     $('#plates').classList.toggle('lite',!well);
-    $('#nsCard').hidden=(nut==='system');
+    $('#nsCard').hidden=(nut==='system'||has(3));   /* coaching clients never see anything for sale (Jayme, Dec 23 2026) */
     $('#moreLabs').hidden=!canLabs();
     $('#genBox').hidden=!!genReport; $('#genRep').hidden=!genReport;
-    $('#genBox').classList.toggle('ro',!(genOwned||has(3))); $('#genNo').hidden=genOwned||has(3); $('#upGen').hidden=!(genOwned||has(3)); $('#supBox').hidden=!has(1);
-    $('#upNS').hidden=(nut==='system'); $('#upBoth').hidden=(nut==='system');
+    $('#genBox').classList.toggle('ro',!(genOwned||has(3))); $('#genNo').hidden=genOwned||has(3); $('#upGen').hidden=!(genOwned||has(3)); $('#supBox').hidden=!has(1)||has(3);
+    $('#upNS').hidden=(nut==='system'||has(3)); $('#upBoth').hidden=(nut==='system'||has(3));
     $('#coachOpen').hidden=false;   /* questions are for every member (Jayme, Dec 17) */
     renderMealsTab();
     var chip=$('#tierChip'); chip.textContent=PLAN_NAME[plan]; chip.className='tier'+(well?'':' std');
@@ -1099,6 +1099,7 @@ window.MY_BOOT=function(LIVE){
     if(t==='more') t='wellness';            /* old links and app buttons */
     if(t==='labs' && !canLabs()) t='nutrition';
     if(['start','nutrition','meals','coach','b4m','wellness','labs'].indexOf(t)<0) t='nutrition';
+    if(t==='b4m' && has(3)) t='nutrition';   /* that tab is all offers */
     $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===(t==='labs'?'wellness':t==='b4m'?'nutrition':t))});
     ['start','nutrition','meals','coach','b4m','wellness','labs'].forEach(function(n){$('#t-'+n).hidden=(n!==t)});
     window.scrollTo(0,0);

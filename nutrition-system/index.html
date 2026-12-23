@@ -415,7 +415,7 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
     <button class="toolc" data-go="oats"><span class="ti">🥣</span><span class="tx"><b>Overnight Oats</b><span>Make it tonight, eat it tomorrow.</span></span><span class="tc">›</span></button>
     <button class="toolc" data-go="yogurt"><span class="ti">🍓</span><span class="tx"><b>Yogurt Bowl</b><span>No cooking. Fruit, oats and a crunch.</span></span><span class="tc">›</span></button>
     <!-- Dec 22: testing lives on the member dashboard Wellness tab (BlueGenes Lab checkout links) -->
-    <a class="toolc" href="../my/?tab=wellness" style="text-decoration:none"><span class="ti">🩸</span><span class="tx"><b>Blood Work &amp; Genetics</b><span>Order an at-home kit. From $189.</span></span><span class="tc">›</span></a>
+    <a class="toolc" id="kitCard" href="../my/?tab=wellness" style="text-decoration:none"><span class="ti">🩸</span><span class="tx"><b>Blood Work &amp; Genetics</b><span>Order an at-home kit. From $189.</span></span><span class="tc">›</span></a>
     <!-- Feature drop, SHELVED (LP_FEATURES.labelScan). Shows only when the flag is on. -->
     <button class="toolc" id="labelScanCard" hidden><span class="ti">📷</span><span class="tx"><b>Scan a Label</b><span>Snap the Nutrition Facts. It goes in My Foods.</span></span><span class="tc">›</span></button>
   </section>
@@ -1983,6 +1983,8 @@ window.MB_BOOT=function(){
       /* WHO GETS WHAT (Jayme Dec 10): the meal_builder feature = Done-For-You (full). Any other active plan
          or add-on = the single-meal builders (MB_MODE 'basic'). No plan at all = nothing to open yet. */
       var F=access.features||[], P=access.plans||[], A=access.addons||[];
+      /* Coaching clients never see anything for sale (Jayme, Dec 23 2026). */
+      if(['coaching','install','b4m'].some(function(x){return P.indexOf(x)>=0})){ var kc=document.getElementById('kitCard'); if(kc) kc.style.display='none'; }
       if(F.indexOf('meal_builder')<0){
         if(!P.length && !A.length){
           document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;font-family:Montserrat,system-ui,sans-serif;text-align:center">'
