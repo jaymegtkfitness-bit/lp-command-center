@@ -9,8 +9,10 @@
      frame of ../system/. Every later visit on that device opens the system directly.
      Forked from build/index.html on 2026-11-21. Engine fixes land in nutrition-engine.js, so
      both pages follow; only bump the ?v= here too. -->
-<!-- CANONICAL cold-traffic CNS page, served at dashboard.legacyperformance.co/build/.
-     nutrition-plan.html is now only a redirect to here. Edit THIS file. -->
+<!-- TWO SEPARATE INTAKES (Jayme, Dec 23 2026)
+     /nutrition/ (THIS FILE) = CLIENTS who are already in. No price, deposit, checkout or upsell, ever.
+     /build/                 = NON-CLIENTS who still need to buy. That page carries the offer.
+     Never copy a sales block from /build/ into this file, and never send a client to /build/. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Zoom locked (Jayme, Dec 21 2026): the app reads at one fixed size. iOS Safari ignores user-scalable, so pinch and double-tap are blocked below too. -->
@@ -621,11 +623,12 @@ html[data-skin="a"] footer a{color:#4A5C3E}
       <label class="opt" data-v="forever"><span class="dot"></span><span><span class="t">Most of my adult life</span></span></label>
     </div>
 
-    <p class="grouplbl">Have you ever weighed your food and tracked it in an app consistently for a minimum of 3 months straight?</p>
+    <p class="grouplbl">Have you ever weighed, measured and tracked your food?</p>
+    <p class="help" style="margin:0 0 12px">Consistent means all your meals and snacks, at least 6 out of 7 days. That is about 85%.</p>
     <div class="opts" data-single="track">
       <label class="opt" data-v="never"><span class="dot"></span><span><span class="t">No, I've never tracked</span></span></label>
-      <label class="opt" data-v="cage"><span class="dot"></span><span><span class="t">I've tracked, but not for 3 months straight</span></span></label>
-      <label class="opt" data-v="3mo"><span class="dot"></span><span><span class="t">Yes, 3 months or more</span></span></label>
+      <label class="opt" data-v="cage"><span class="dot"></span><span><span class="t">Yes, but not for 3 months straight</span></span></label>
+      <label class="opt" data-v="3mo"><span class="dot"></span><span><span class="t">Yes, consistently for 3 months or more</span></span></label>
     </div>
 
     <p class="grouplbl">Have you ever eaten less and less and still watched the scale refuse to move?</p>
@@ -1338,7 +1341,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
   <div class="step">
     <span class="num">16</span>
     <h3>Who is this system for?</h3>
-    <p class="help">Use the same email you bought with. That is how your system finds you, on this phone and any other.</p>
+    <p class="help">Use the email you check most. That is how your system finds you, on this phone and any other.</p>
     <div class="fields">
       <div class="f"><label for="fname">First name</label><input type="text" id="fname" autocomplete="given-name" placeholder="Rachel"></div>
       <div class="f"><label for="lname">Last name</label><input type="text" id="lname" autocomplete="family-name" placeholder="Stevens"></div>
@@ -1387,7 +1390,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
       <strong>Every option inside a meal hits the same numbers.</strong> That is the point. Pick
       whichever one you feel like on the day and you cannot get it wrong, because you never have to
       do the maths. Seven days out of three choices per meal, plus snacks and protein boosters for
-      the days you come up short. The full build adds your restaurant orders with macros, a
+      the days you come up short. Your full system adds your restaurant orders with macros, a
       grocery list, and the button that rebuilds the whole deck whenever you want a new one.
     </div>
   </div>
@@ -1405,7 +1408,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
       <label class="ack"><span class="bx"></span><span>I understand this plan is built by Jayme Olson, a coach, based on coaching experience at Legacy Performance. It is not written, reviewed, or endorsed by a physician or registered dietitian.</span></label>
       <label class="ack"><span class="bx"></span><span>I have answered the medical, allergy, and medication questions accurately. I understand a plan cannot account for something I did not disclose.</span></label>
       <label class="ack"><span class="bx"></span><span>I take responsibility for any dietary changes I make. I will consult my physician first if I have a medical condition, am pregnant or breastfeeding, take medication, or have a history of disordered eating. I understand individual results vary and nothing here is a guarantee.</span></label>
-      <label class="ack"><span class="bx"></span><span><strong>The Legacy Guarantee.</strong> I understand this is not a guarantee of a specific result. It means Jayme works with me until my nutrition system is built around my life and I am confident running it. Any deposit I paid is refundable until the system is handed over to me; after that it has been built and it is mine. I agree these are the terms.</span></label>
+      <label class="ack"><span class="bx"></span><span><strong>The Legacy Guarantee.</strong> I understand this is not a guarantee of a specific result. It means Jayme works with me until my nutrition system is built around my life and I am confident running it. I agree these are the terms.</span></label>
     </div>
     <div class="f full" style="margin-top:18px">
       <label for="sig">Type your full name to sign</label>
@@ -1435,221 +1438,6 @@ html[data-skin="a"] footer a{color:#4A5C3E}
   </div>
 </div>
 
-<!-- ===================== THE READ (REVEAL) ===================== -->
-<div id="reveal" style="display:none!important" aria-hidden="true"><!-- kept only so shared code finds its nodes; the buyer door never opens it -->
-
-<section class="tight">
-  <div class="wrap narrow readhead">
-    <p class="eyebrow">Your nutrition system</p>
-    <h2 id="rv-hello">Here is where you actually are.</h2>
-    <p class="muted">These are your numbers. Your calorie target, your protein floor, and your phase.</p>
-  </div>
-</section>
-
-<section class="tight" style="padding-top:0">
-  <div class="wrap narrow">
-    <div class="panel">
-      <h4 id="rv-phase">Your phase</h4>
-      <p class="muted" style="color:#b8b3aa;margin:6px 0 0" id="rv-phase-line"></p>
-      <div class="tiles">
-        <div class="tile"><div class="v" id="rv-cal">-</div><div class="l">Calories</div></div>
-        <div class="tile"><div class="v" id="rv-pro">-</div><div class="l">Protein</div></div>
-        <div class="tile"><div class="v" id="rv-carb">-</div><div class="l">Carbs</div></div>
-        <div class="tile"><div class="v" id="rv-fat">-</div><div class="l">Fat</div></div>
-        <div class="tile wide"><div class="v" id="rv-maint">-</div><div class="l">Upper limit (goal weight × 15)</div></div>
-      </div>
-      <div class="note" id="rv-note"></div>
-    </div>
-
-    <div class="constraint" id="rv-constraint">
-      <span class="lbl">Your constraint</span>
-      <h3 id="rv-con-title"></h3>
-      <div id="rv-con-body"></div>
-    </div>
-
-    <div class="constraint hidden" id="rv-condition" style="border-top-color:var(--gold)"></div>
-    <div class="constraint hidden" id="rv-flags" style="border-top-color:var(--olive-lt)"></div>
-
-    <p>Here is the part nobody tells you though.</p>
-    <p>A number on its own does not change anything.</p>
-    <p>What it means for your body, your season, and the very first move you make with it. That is where this turns real.</p>
-    <p>You have had plans before. You have probably had six of them. Information was never your problem.</p>
-    <p>You could not see the middle, and nobody ever sat down and showed you how to look.</p>
-  </div>
-</section>
-
-<!-- WHAT SHE IS ACTUALLY GETTING. Rebuilt 2026-09-13 on the Systems Belief (brand_engine §3 Ally 12,
-     Unpopular Opinion 8, §6.5 The Four Questions). Recognition and the budget comparison come first;
-     the word "system" arrives as the relief, never the headline (§4 guardrail 1). The Four Questions
-     are the proof mechanism: the brand SHOWS it is a system instead of asserting it, and every
-     answer maps to something already built. Guardrail 5 closes it: a system she runs, not ours. -->
-<section class="dark tight">
-  <div class="wrap narrow">
-    <p class="eyebrow">What you are actually getting</p>
-    <h2 style="font-size:clamp(1.45rem,4.4vw,2rem);margin:0 0 20px">You came here for a custom meal plan. I am going to give you something better.</h2>
-    <p class="quote">A meal plan only gets you to one goal. What we are building gets you to any goal.</p>
-    <p>Lose fifty pounds.</p>
-    <p>Build five pounds of muscle.</p>
-    <p>Improve your blood work.</p>
-    <p>Live longer, and still be strong at seventy.</p>
-    <p>Those are four different plans at four different numbers.</p>
-    <p>A meal plan is one answer, on one day, at one calorie number.</p>
-    <p>It is right until your body changes...</p>
-    <p>...and then it is a PDF you feel guilty about.</p>
-    <p class="quote">A diet is not a system. It is a to-do list with an end date.</p>
-    <p>That is why you can finish six of them and still have nothing you can run today.</p>
-    <p>Think about how you run your money.</p>
-    <p>Your budget answers four questions.</p>
-    <p>A diet answers one.</p>
-
-    <div class="lever"><span class="n">1</span><div>
-      <h3 style="color:var(--parchment)">What do I measure?</h3>
-      <p class="vs">Your budget: every dollar in and out. &nbsp;A diet: &ldquo;eat clean.&rdquo;</p>
-      <p>Your calories, your protein floor and your macros, plus a week of meals built from food you already like. Three options for every meal, so the plan bends to your day instead of the other way around.</p></div></div>
-    <div class="lever"><span class="n">2</span><div>
-      <h3 style="color:var(--parchment)">How often do I look at it?</h3>
-      <p class="vs">Your budget: once a week. &nbsp;A diet: whenever you work up the nerve to step on the scale.</p>
-      <p>You read your trend once a week instead of flinching at it every morning, and you forecast the week ahead with the dinner out and the glass of wine already in it. A forecast, not a daily verdict.</p></div></div>
-    <div class="lever"><span class="n">3</span><div>
-      <h3 style="color:var(--parchment)">What do I do when it is off?</h3>
-      <p class="vs">Your budget: move a line item. &nbsp;A diet: try harder.</p>
-      <p>A rule instead of a feeling: hold, adjust your portions, or move to the next phase. Lean Phase 1, 2 and 3 are mapped ahead of you, so a stall is a decision, not a crisis.</p></div></div>
-    <div class="lever"><span class="n">4</span><div>
-      <h3 style="color:var(--parchment)">What happens when I hit the goal?</h3>
-      <p class="vs">Your budget: it keeps running. &nbsp;A diet: nothing. It just ends.</p>
-      <p>Nothing ends. You move into maintenance, which is where it keeps running, not where it stops. Rebuild your meal plan any time anything changes. The button says <strong>build new meal plan</strong>, and it is yours for life.</p></div></div>
-
-    <p style="margin-top:26px">Four questions.</p>
-    <p>Every answer is one you run yourself.</p>
-    <p>You do not need me standing over it, and I do not want you to.</p>
-    <p>That is the difference between a plan somebody hands you and a system that is yours.</p>
-
-
-    <!-- REAL PAGES from a real build (rendered from the example system, not mockups). -->
-    <p class="eyebrow" style="margin-top:34px">What it looks like</p>
-    <h2 style="font-size:clamp(1.3rem,4vw,1.7rem);margin:0 0 6px">Real pages from a real build.</h2>
-    <p style="margin:0 0 16px">This is an actual system, built for a 44 year old woman at 1,950 calories and 150g of protein, three meals and a shake. Yours is built the same way, from your numbers and your food. Tap any page to see it full size.</p>
-    <div class="cnsshots">
-      <figure><img src="../img/cns/cover.jpg" alt="The cover page: her starting weight, goal weight and daily numbers" loading="lazy"><figcaption>Your numbers, your starting point</figcaption></figure>
-      <figure><img src="../img/cns/meals.jpg" alt="A meals page: three portioned options for each meal" loading="lazy"><figcaption>Three options for every meal</figcaption></figure>
-      <figure><img src="../img/cns/shopping.jpg" alt="The shopping list, grouped by aisle" loading="lazy"><figcaption>One shopping list for the week</figcaption></figure>
-      <figure><img src="../img/cns/prep.jpg" alt="The meal prep guide" loading="lazy"><figcaption>Prep made easy, two short days</figcaption></figure>
-      <figure><img src="../img/cns/swaps.jpg" alt="The swap guide: trade any food for another" loading="lazy"><figcaption>Swap any food, same numbers</figcaption></figure>
-      <figure><img src="../img/cns/restaurants.jpg" alt="Restaurant orders sized to her meal" loading="lazy"><figcaption>Real orders at 48 restaurants</figcaption></figure>
-      <figure><img src="../img/cns/foods.jpg" alt="Her full food lists by tier" loading="lazy"><figcaption>Every food you can build from</figcaption></figure>
-      <figure><img src="../img/cns/weekly.jpg" alt="The weekly read: when and how the numbers change" loading="lazy"><figcaption>When your numbers change, and why</figcaption></figure>
-    </div>
-    <p class="note" style="margin-top:14px">It arrives as one PDF you download and keep, and it lives in your dashboard so you can rebuild it any time.</p>
-
-    <!-- APP SCREENS (Nov 15, Jayme): the nutrition side of the Legacy app. Screens from dashboard/img/install (Oct 16 captures). -->
-    <p class="eyebrow" style="margin-top:34px">In the Legacy app</p>
-    <h2 style="font-size:clamp(1.3rem,4vw,1.7rem);margin:0 0 6px">Your system, in your pocket.</h2>
-    <p style="margin:0 0 16px">The same system lives in the Legacy app, so the plan is with you at the store, at the stove and in the drive-through line. Tap any screen to see it full size.</p>
-    <div class="cnsshots appshots">
-      <figure><img src="../img/install/nutrition.jpg" alt="The Nutrition tab: daily calorie ring, weekly average and her four target numbers" loading="lazy"><figcaption>Your targets and your weekly average</figcaption></figure>
-      <figure><img src="../img/install/mealplan.jpg" alt="The nutrition system in the app: breakfast, lunch and dinner with three options each" loading="lazy"><figcaption>Every meal, three options each</figcaption></figure>
-      <figure><img src="../img/install/generator.jpg" alt="Customize your foods: tap the foods you eat and the plan rebuilds around them" loading="lazy"><figcaption>Swap a food, the plan rebuilds</figcaption></figure>
-      <figure><img src="../img/install/eatingout.jpg" alt="Eating out: pick a restaurant and a meal and get an order that fits the plan" loading="lazy"><figcaption>Your order at 48 restaurants</figcaption></figure>
-    </div>
-
-    <div class="note" style="margin-top:26px">
-      <strong>Where this sits.</strong> The free <strong>Power Food System</strong> teaches you the food
-      tiers and how to adjust your own portions. <strong>The Legacy Nutrition System</strong> is the done-for-you
-      build: every meal, your shopping list, your swaps and your restaurant orders, built by me around the foods
-      you already eat. That is what you are buying.
-    </div>
-  </div>
-</section>
-
-<!-- PRICE -->
-<section id="price">
-  <div class="wrap narrow">
-    <div class="price-card">
-      <div class="price-big" id="pc-price">$497</div>
-      <p class="price-sub">One time &middot; No subscription &middot; Yours for life</p>
-      <div class="incl">
-        <div><span class="ck"></span><span><strong>Protein on autopilot.</strong> Every meal is built around your protein, so you hit your number without thinking about it.</span></div>
-        <div><span class="ck"></span><span><strong>Nourishment made simple.</strong> Your daily fruit and vegetable target covers your fiber and micronutrients.</span></div>
-        <div><span class="ck"></span><span><strong>Carbs and fats, done for you.</strong> Balanced meals, already built. All you do is stick to the portions.</span></div>
-        <div><span class="ck"></span><span><strong>Meal plans for every goal.</strong> Build a new meal plan any time.</span></div>
-        <div><span class="ck"></span><span><strong>Shop and prep made easy.</strong> One shopping list for the week and a meal prep guide. Two short prep days, done.</span></div>
-        <div><span class="ck"></span><span><strong>Swap anything, any time.</strong> Tired of a food? Trade it and still hit your numbers.</span></div>
-        <div><span class="ck"></span><span><strong>No more guessing at restaurants.</strong> Meals that get you to your goal at 48 restaurants, sized to your needs.</span></div>
-        <div><span class="ck"></span><span><strong>Your starting read from the LP Coach.</strong> Your own numbers, read back to you, with the phase to start in and why. Ongoing weekly reads and progress tracking live in the membership.</span></div>
-        <div><span class="ck"></span><span><strong>The full system, done for you.</strong> Fill out the intake and I build your complete system, then walk you through it.</span></div>
-        <div><span class="ck"></span><span><strong>Built until it's right.</strong> If something in it doesn't fit your life, I rework it with you.</span></div>
-      </div>
-      <div class="paylinks">
-        <p class="price-sub" style="margin:0 0 14px;color:var(--gold)"><strong>$100 holds your spot. You see your system before you pay another cent.</strong></p>
-        <a href="#" class="btn js-pif" id="pay-pif">Hold my spot &middot; $100 deposit</a>
-        <p class="klarna-note">The Legacy Nutrition System is <strong>$497</strong>. A <strong>$100 deposit</strong> reserves one of the spots today. Within 72 hours I send you a Loom walking through your actual system, built for you, and only then do you pay the <strong>$397 balance</strong>.</p>
-      </div>
-      <p class="btn-note" id="cap-note"></p>
-      <p class="btn-note"><strong>The Legacy Guarantee.</strong> I work with you until the system is built around your life and you are confident running it. Not a guarantee of a specific result; full terms below.</p>
-    </div>
-
-    <div class="center" style="margin-top:34px">
-      <p class="muted">Not ready to buy, but you want to talk it through first?</p>
-      <a href="#" class="btn ghost" id="consult-btn-1" style="max-width:340px">Book a Readiness Consultation</a>
-      <p class="btn-note">Free. Your numbers, your season, your best next step.</p>
-    </div>
-  </div>
-</section>
-
-<!-- GENETICS: the five Nutrition Archetypes (Nov 15, Jayme: archetypes live HERE, never in a roadmap).
-     Names + one-line reads from Nutrition-Archetypes.md. No diagnosis, no outcome, no protocol claims. -->
-<section class="tight" id="genetics">
-  <div class="wrap narrow">
-    <p class="eyebrow">The layer your numbers can't see</p>
-    <h2 style="font-size:clamp(1.3rem,4vw,1.7rem);margin:0 0 10px">Your numbers say how much. Your genetics say how you're built.</h2>
-    <p>Everything on this page comes from what you told me: your body, your training, your food. That is the right place to start. What it cannot see is how your body tends to handle carbs and fat. A simple at-home genetic test reads that, and places you in one of five Nutrition Archetypes.</p>
-    <div class="arch">
-      <div><b>The Fuelled Lifter</b><span>Carbs tend to work for you, and lifting answers fast. Protein first, with carbs kept in.</span></div>
-      <div><b>The Steady Burner</b><span>Fat tends to be your better fuel. Lower carb by biology, not by fashion.</span></div>
-      <div><b>The Balanced Build</b><span>No strong lean either way. Structure and consistency carry it.</span></div>
-      <div><b>The Sensitive System</b><span>Both dials run tight. You do best with the most structure and the least guessing.</span></div>
-      <div><b>The High Output</b><span>Rare. You handle both, so effort and recovery set the limit, not fuel.</span></div>
-    </div>
-    <p>Your archetype does not change your calories or your protein. It changes how your plate is split between carbs and fat, so the same numbers fit the way you are built.</p>
-    <div class="note"><strong>Add it to your system.</strong> Genetic testing is a $299 add-on to your Legacy Nutrition System. Ask me about it on your walkthrough, and your meals get rebuilt around your archetype when your results are in. Testing and results are provided through an independent licensed provider group. Your archetype describes tendencies, not a diagnosis.</div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="faq tight">
-  <div class="wrap narrow">
-    <p class="eyebrow">Common questions</p>
-    <h2 style="font-size:1.5rem;margin:0 0 8px">Everything people ask me first.</h2>
-    <details><summary>Who actually builds this?</summary>
-      <p>Your plan is built from your answers using the same numbers I use with my one-on-one clients. Then I read it, adjust it, and finish it before it reaches you. The arithmetic runs itself, the same way your budget adds up the column for you. The judgment does not.</p></details>
-    <details><summary>I have tried plans before and they never stick. What is different?</summary>
-      <p>Every plan you have tried started with what to eat. This one starts with what is actually stopping you, which is usually not the food. If your constraint is that you cannot see your intake, a meal plan does not solve that. If your constraint is that your body has adapted down after years of cutting, a smaller deficit makes it worse. Naming the constraint first is the difference.</p></details>
-    <details><summary>What if I have never tracked or never lifted?</summary>
-      <p>Then you are in a good place to start, because nothing has to be undone first. You learn the skill as you go. Nobody is expected to arrive already knowing how.</p></details>
-    <details><summary>How long until I get it?</summary>
-      <p>Your numbers are on screen right away. Once your $100 deposit is in, I build and finish your system and send you a Loom walking through it within 72 hours. You pay the $397 balance after you have seen it.</p></details>
-    <details><summary>What if my body or my season changes?</summary>
-      <p>Your numbers are not carved in stone. When your phase or your goal changes, your meals get rebuilt at the new numbers. That is why it is a system and not a plan. Weekly reads and auto-adjusting numbers live in the Legacy Performance Membership.</p></details>
-    <details><summary>Do I have to weigh myself every day?</summary>
-      <p>No. Three times a week on the same days is the standard, and you read the trend across weeks, not one morning. The scale is a tool, not a verdict. If you would rather not weigh at all, we use waist, neck, and thigh measurements monthly instead, and I will tell you honestly what data you give up by doing it that way.</p></details>
-    <details><summary>Is this medical or nutrition advice?</summary>
-      <p>No. This is educational coaching guidance based on my experience as a coach. It is not medical nutrition therapy, and it is not written or reviewed by a physician or registered dietitian. Talk to your physician before changing your diet, especially if you have a medical condition or take medication.</p></details>
-    <details><summary>What is the Legacy Guarantee?</summary>
-      <p>It is not a guarantee of a specific result. No one can promise that. It is my commitment to the work: I work with you until your system is actually built around your life and you are confident running it. Not until a date passes. Until it is right. Full terms are at the bottom of this page.</p></details>
-  </div>
-</section>
-
-<section class="dark tight">
-  <div class="wrap narrow center">
-    <h2 style="font-size:clamp(1.4rem,4.4vw,1.9rem);margin:0 0 14px">You already have the numbers.</h2>
-    <p class="muted" style="margin-bottom:22px">What you are buying is the part that turns them into something you can actually run.</p>
-    <a href="#" class="btn js-pif" style="max-width:340px">Hold my spot &middot; $100 deposit</a>
-    <p class="btn-note">$497 total. $100 holds your spot today; the $397 balance comes after you've seen your system. <a href="#" id="consult-btn-2" style="color:var(--gold)">Or book a free Readiness Consultation</a> first.</p>
-  </div>
-</section>
-
-</div><!-- /reveal -->
-
 <!-- ===================== YOUR SYSTEM (buyer door) ===================== -->
 <section id="mysys" class="tight" style="display:none">
   <div class="wrap">
@@ -1674,7 +1462,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
 
 <footer>
   <div class="wrap narrow">
-    <p class="legal"><strong style="color:#b8b3aa">The Legacy Guarantee.</strong> This is not a guarantee of any specific result. Individual results vary and no outcome can be promised. It is my commitment to the work: I work with you until your nutrition system is built around your life and you are confident running it. Your $100 deposit is refundable until your system is handed over to you. Once it is handed over, it has been built and it is yours.</p>
+    <p class="legal"><strong style="color:#b8b3aa">The Legacy Guarantee.</strong> This is not a guarantee of any specific result. Individual results vary and no outcome can be promised. It is my commitment to the work: I work with you until your nutrition system is built around your life and you are confident running it.</p>
     <p class="legal"><strong style="color:#b8b3aa">Disclaimer.</strong> This nutrition guidance is educational content
     developed by Jayme Olson based on coaching experience at Legacy Performance. It is not medical nutrition therapy
     and is not written, reviewed, or endorsed by any licensed physician or registered dietitian. Always consult your
@@ -1692,7 +1480,6 @@ html[data-skin="a"] footer a{color:#4A5C3E}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../lp-auth.js?v=8"></script>
 <script>
-/* Nov 15 2026: offer block migrated to the $497 Legacy Nutrition System ($100 deposit). Backups: index.html.bak-nov13, .bak-nov15 */
 /* =================== CONFIG — EDIT THIS BLOCK =================== */
 const CONFIG = {
   /* ═══ BUYER DOOR (nutrition/) ═══
@@ -1717,29 +1504,8 @@ const CONFIG = {
   /* Apps Script doorway. "" -> the page still works, saves on-device only. */
   writeUrl:   "https://script.google.com/macros/s/AKfycbzawUtTobA9Jfne8Hot7K7AIgnMp4izfYUo773nSKOZN4Z5xFNf3d9hDY6B-FMGdgV-/exec",
 
-  /* FastPayDirect checkout links (live). THE LEGACY NUTRITION SYSTEM, $497 = $100 deposit now + $397 balance after the walkthrough (Nov 15).
-     Balance link (sent by Jayme after the Loom, never on this page): payment-link/6af9ac2021a48a3872d2631b */
-  pifUrl:     "https://link.fastpaydirect.com/payment-link/6af9ac07906a8b62055d69da",   // $100 DEPOSIT toward the $497 Nutrition System (GHL product "Legacy Nutrition System - Deposit"). The Install ($997) is sold on a call only.
-  twoPayUrl:  "",   // OFF pending Jayme ruling. The $497 2-pay link exists: payment-link/6a70cf90a655fa0b802a7a35. Empty = js-2pay buttons auto-hide.
-
-  /* Readiness Consultation booking link (GHL calendar). "" -> button hidden. */
-  consultUrl: "https://legacyperformance.co/book-a-call",   // GHL: nutrition-and-fitness-consult
-
-  /* Displayed price. Change here and the page follows. */
-  priceFull:  "$497",
-
-  /* ═══ CAPACITY (monthly). KEEP THIS TRUE. ═══
-     The cap is real: every buyer gets walked through the install personally, so the ceiling is
-     how many of those Jayme can run in a month, not how many the engine can generate.
-       monthlyCap  = that number.
-       buildsTaken = CAPACITY TAKEN, not just sales. A build you give away costs the same hands
-                     and hours as a paid one, so it counts. Sept 2026: 3 sold + 2 given away at
-                     the Last 100 Days workshop = 5. Update it Monday in the Command Center.
-     At buildsTaken 0 the page states the cap without a countdown, which is true on day one.
-     The moment it is above 0 the countdown appears and has to keep being true, because a repeat
-     visitor who sees the same number twice stops believing every other number on the page. */
-  monthlyCap:  10,   // FIRST ROUND: 10 builds (Last 100 Days, Sept 2026). Back to 25/month after.
-  buildsTaken: 0,   // RESET 2026-11-13 (was 5, stale since 2026-09-25). ** JAYME: set this to the real November number. ** At 0 the page states the cap with no countdown.
+  /* CLIENT DOOR: no prices, no checkout, no upsell on this page, ever (Jayme, Dec 23 2026).
+     People who still need to buy go to /build/. */
 
   /* Meta pixel id for paid traffic. "" -> no pixel loads. */
   metaPixelId: ""
@@ -2713,7 +2479,7 @@ function renderSeasonPlan(phase, cw, gw, extraKcal){
       + 'Nobody should diet more than 12 to 16 weeks at a time, so there is a stretch at maintenance between each '
       + 'one. Lean, Sustain, Lean again, and every one of those runs at its own number. A meal plan built for one '
       + 'number gets you through one season. <strong>The Legacy Nutrition System rebuilds yours for every season, '
-      + 'as many times as it takes, for $497 once.</strong>';
+      + 'as many times as it takes.</strong>';
   }
   $('sp-note').innerHTML = note;
 }
@@ -3045,7 +2811,7 @@ function updateSubmit(){
   } else if (!core){
     note.textContent = 'Answer the questions above, including the safety check, to continue.';
   } else if (!email){
-    note.textContent = 'Add the email you bought with so your system can find you.';
+    note.textContent = 'Add your email so your system can find you.';
   } else if (!phone){
     note.textContent = 'Add your phone so Jayme can reach you.';
   } else {
@@ -3527,122 +3293,7 @@ $('ms-redo').addEventListener('click', () => {
 });
 $('ms-book').href = CONFIG.bookUrl;
 
-function showReveal(){
-  const t = CALC || {}, P = PLAN || decidePhase();
-  const F = t.flags || statusFlags();
-  const quiet = F.suppressNumbers;
 
-  $('rv-hello').textContent = val('fname')
-    ? esc(val('fname')) + ', here is where you actually are.'
-    : 'Here is where you actually are.';
-  $('rv-phase').textContent = 'Phase: ' + phaseTitle(P);
-  $('rv-phase-line').textContent = phaseLine(P);
-  $('rv-cal').textContent  = quiet ? '-' : (t.calories||0).toLocaleString();
-  $('rv-pro').textContent  = quiet ? '-' : (t.protein||0) + 'g';
-  $('rv-carb').textContent = quiet ? '-' : (t.carbs||0) + 'g';
-  $('rv-fat').textContent  = quiet ? '-' : (t.fat||0) + 'g';
-  $('rv-maint').textContent = quiet ? 'not shown' : (t.tdee||0).toLocaleString() + ' cal';
-  $('rv-note').innerHTML = $('live-note').innerHTML;
-
-  const c = buildConstraint();
-  $('rv-con-title').textContent = c.title;
-  $('rv-con-body').innerHTML = c.body.map(x => '<p>' + esc(x) + '</p>').join('');
-
-  /* The composed condition profile, when there is one. This is the block Exceed cannot produce,
-     because a PDF cookbook cannot resolve two conditions at once. */
-  const cp = t.condition;
-  const cpBox = $('rv-condition');
-  if (cp && cp.key !== 'general'){
-    cpBox.innerHTML = '<span class="lbl">How your plan is built</span>' +
-      '<h3>' + esc(cp.headline) + '</h3>' +
-      cp.notes.map(n => '<p>' + esc(n) + '</p>').join('');
-    cpBox.classList.remove('hidden');
-  } else cpBox.classList.add('hidden');
-
-  /* What their health answers changed about the build. Shown as capability, not as a warning. */
-  const fl = $('rv-flags');
-  if (F.list.length){
-    fl.innerHTML = '<span class="lbl">What your answers changed</span>' +
-      '<h3>Your plan gets built differently, and that is the point.</h3>' +
-      F.list.map(x => '<div class="flagrow"><strong>' + esc(x.label) + '</strong>' +
-        '<span>' + esc(x.build) + '</span>' +
-        '<em>' + esc(x.ask) + '</em></div>').join('');
-    fl.classList.remove('hidden');
-  } else fl.classList.add('hidden');
-
-  /* The one hard stop: reduced kidney function. Show the Read, never show the checkout. */
-  if (hardStop()){
-    $('price').innerHTML =
-      '<div class="wrap narrow"><div class="constraint" style="border-top-color:var(--warm-red)">' +
-      '<span class="lbl" style="color:#E0917E">This is where I stop</span>' +
-      '<h3>I am not going to sell you a plan.</h3>' +
-      '<p>You told me you have kidney disease or reduced kidney function. This whole system runs on a ' +
-      'protein floor set from your body weight, and that is the one variable your kidneys cannot safely ' +
-      'absorb. Working around it would mean gutting the thing that makes it work.</p>' +
-      '<p>You need a renal dietitian, who can set protein from your actual kidney function instead of your ' +
-      'goal weight. That is a real specialty and it is the right call here. You have not been charged and ' +
-      'you will not be.</p>' +
-      '<p>If it would help to be pointed toward one, email me and I will do that for free.</p>' +
-      '<p style="color:var(--gold)">jayme.gtkfitness@gmail.com</p></div></div>';
-    qsa('#reveal .js-pif, #reveal .js-2pay, #reveal .klarna-note').forEach(b => b.classList.add('hidden'));
-  }
-
-  ['intake','note-section'].forEach(id => $(id).classList.add('hidden'));
-  qs('.hero').classList.add('hidden');
-  $('reveal').classList.add('open');
-  window.scrollTo({top:0, behavior:'instant'});
-  track('ViewContent', {content_name:'read_reveal', phase:P.phase});
-}
-
-/* ===================== CHECKOUT ===================== */
-function goCheckout(url, label){
-  return function(e){
-    e.preventDefault();
-    if (!url){ alert('Checkout link not configured. Add it to the CONFIG block at the top of this file.'); return; }
-    const p = payload('checkout_initiated');
-    p.checkout = label;
-    postDoorway(p);
-    clearSaved();
-    track('InitiateCheckout', {value: 100, currency:'USD'});
-    location.href = url;
-  };
-}
-qsa('.js-pif').forEach(b => b.addEventListener('click', goCheckout(CONFIG.pifUrl, 'pif')));
-qsa('.js-2pay').forEach(b => { if(!CONFIG.twoPayUrl){ b.style.display='none'; return; } b.addEventListener('click', goCheckout(CONFIG.twoPayUrl, '2pay')); });
-
-['consult-btn-1','consult-btn-2'].forEach(id => {
-  const b = $(id); if (!b) return;
-  if (!CONFIG.consultUrl){ b.closest('p, div').style.display = 'none'; return; }
-  b.addEventListener('click', e => {
-    e.preventDefault();
-    const p = payload('consult_requested'); p.type = 'consult';
-    p.topic = 'Readiness Consultation'; p.note = 'From the nutrition system build. Phase: ' + (PLAN||{}).phase;
-    postDoorway(p);
-    track('Lead', {content_name:'readiness_consultation'});
-    location.href = CONFIG.consultUrl;
-  });
-});
-
-/* ===================== DISPLAY CONFIG ===================== */
-$('pc-price').textContent = CONFIG.priceFull;
-qsa('.js-pif').forEach(b => { b.innerHTML = b.innerHTML.replace('$497', CONFIG.priceFull); });
-(function(){
-  const cap = CONFIG.monthlyCap, taken = Math.max(0, CONFIG.buildsTaken || 0);
-  const left = Math.max(0, cap - taken);
-  const el = $('cap-note');
-  if (!cap){ el.style.display = 'none'; return; }
-  if (left === 0){
-    el.innerHTML = '<strong>This first round is full.</strong> Book a call below and you are first in '
-      + 'line when the next round opens.';
-  } else if (taken === 0){
-    /* Day one of a month: state the cap, do not fake a countdown. */
-    el.innerHTML = 'I am opening <strong>' + cap + ' builds in this first round</strong>, because I set up '
-      + 'every one personally. That is the whole ceiling.';
-  } else {
-    el.innerHTML = '<strong>' + left + ' of ' + cap + '</strong> first-round builds left. I set up '
-      + 'every one personally, so the number is real.';
-  }
-})();
 
 /* ===================== TRACKING (optional) ===================== */
 function track(ev, data){ try { if (window.fbq) fbq('track', ev, data||{}); } catch(e){} }
@@ -3657,7 +3308,7 @@ if (CONFIG.metaPixelId){
 
 /* ===================== PROGRESS PERSISTENCE =====================
    The intake is long. An accidental refresh used to wipe everything, which kills the sale.
-   Every answer is mirrored to localStorage and restored on load. Cleared on submit / checkout. */
+   Every answer is mirrored to localStorage and restored on load. Cleared on submit. */
 const SAVE_KEY = 'lp_nutrition_progress_v1';   /* not /build's key: same origin, different door */
 const FIELD_IDS = ['fname','lname','email','phone','age','height','cw','gw','avgcal',
                    'whytext','work','meds','extra','hate','never','glp1when','rest-other','sig',
