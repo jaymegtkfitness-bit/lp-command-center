@@ -693,21 +693,26 @@ html[data-skin="a"] footer a{color:#4A5C3E}
     </div>
   </div>
 
-  <!-- 06 ACTIVITY -->
+  <!-- 06 ACTIVITY LEVEL. One answer sets the activity line (13/14/15, Jayme Dec 20). The page shows the
+       description, never the multiplier (Jayme Dec 23). LEVELS below maps it to activity + training. -->
   <div class="step">
     <span class="num">06</span>
-    <h3>How much do you move on a normal day?</h3>
-    <p class="help">Think about a typical weekday. Not your best day. Not your worst.</p>
-    <div class="opts" data-single="activity">
-      <label class="opt" data-v="Sedentary"><span class="dot"></span><span>
-        <span class="t">Mostly sitting</span><span class="d">Desk work, drive everywhere, quiet evenings.</span></span></label>
-      <label class="opt on" data-v="Lightly active"><span class="dot"></span><span>
-        <span class="t">On my feet some</span><span class="d">Some walking, errands, a bit of movement built in.</span></span></label>
-      <label class="opt" data-v="Active"><span class="dot"></span><span>
-        <span class="t">On my feet a lot</span><span class="d">Active job, kids, walking most of the day.</span></span></label>
-      <label class="opt" data-v="Very active"><span class="dot"></span><span>
-        <span class="t">Very active</span><span class="d">Physical work, or training hard most days.</span></span></label>
+    <h3>Which one sounds most like your normal week?</h3>
+    <p class="help">This sets your starting calories. Pick your normal week, not your best one.</p>
+    <div class="opts" data-single="level">
+      <label class="opt" data-v="low"><span class="dot"></span><span>
+        <span class="t">Mostly sitting</span><span class="d">You lift 0 to 2 days a week. Desk job or a lot of driving. Usually under 7,500 steps a day.</span></span></label>
+      <label class="opt" data-v="mid"><span class="dot"></span><span>
+        <span class="t">Moderately active</span><span class="d">You lift 3 to 4 days a week. On your feet some of the day. Around 7,500 to 10,000 steps.</span></span></label>
+      <label class="opt" data-v="high"><span class="dot"></span><span>
+        <span class="t">Very active</span><span class="d">You lift 4 to 5 days a week or more. On your feet a lot. Usually 10,000 steps or more.</span></span></label>
     </div>
+  </div>
+
+  <!-- 07 STEPS + CARDIO -->
+  <div class="step">
+    <span class="num">07</span>
+    <h3>Your steps and cardio.</h3>
 
     <p class="grouplbl">Do you know your average steps per day?</p>
     <div class="opts row2" data-single="steps">
@@ -724,25 +729,6 @@ html[data-skin="a"] footer a{color:#4A5C3E}
       <label class="opt" data-v="1-2"><span class="dot"></span><span><span class="t">1 to 2 days a week</span></span></label>
       <label class="opt" data-v="3-4"><span class="dot"></span><span><span class="t">3 to 4 days a week</span></span></label>
       <label class="opt" data-v="5+"><span class="dot"></span><span><span class="t">5 or more days a week</span></span></label>
-    </div>
-  </div>
-
-  <!-- 07 TRAINING -->
-  <div class="step">
-    <span class="num">07</span>
-    <h3>Are you lifting right now?</h3>
-    <p class="help">Be straight with me. Overstating this only gives you the wrong numbers.</p>
-    <div class="opts" data-single="training">
-      <label class="opt" data-v="none"><span class="dot"></span><span>
-        <span class="t">Not yet</span><span class="d">Your plan will be built to support a 3-day start.</span></span></label>
-      <label class="opt" data-v="light"><span class="dot"></span><span>
-        <span class="t">1 to 2 days a week</span><span class="d">On and off. Mostly inconsistent.</span></span></label>
-      <label class="opt on" data-v="consistent"><span class="dot"></span><span>
-        <span class="t">3 to 4 days a week</span><span class="d">Dialed in and showing up.</span></span></label>
-      <label class="opt" data-v="serious"><span class="dot"></span><span>
-        <span class="t">5 or more days a week</span><span class="d">Training is already a part of your life.</span></span></label>
-      <label class="opt" data-v="cardio"><span class="dot"></span><span>
-        <span class="t">Mostly cardio or classes</span><span class="d">Running, cycling, spin, group fitness.</span></span></label>
     </div>
   </div>
 
@@ -1419,7 +1405,7 @@ html[data-skin="a"] footer a{color:#4A5C3E}
       <label class="ack"><span class="bx"></span><span>I understand this plan is built by Jayme Olson, a coach, based on coaching experience at Legacy Performance. It is not written, reviewed, or endorsed by a physician or registered dietitian.</span></label>
       <label class="ack"><span class="bx"></span><span>I have answered the medical, allergy, and medication questions accurately. I understand a plan cannot account for something I did not disclose.</span></label>
       <label class="ack"><span class="bx"></span><span>I take responsibility for any dietary changes I make. I will consult my physician first if I have a medical condition, am pregnant or breastfeeding, take medication, or have a history of disordered eating. I understand individual results vary and nothing here is a guarantee.</span></label>
-      <label class="ack"><span class="bx"></span><span><strong>The Legacy Guarantee.</strong> I understand this is not a guarantee of a specific result. It means Jayme works with me until my nutrition system is built around my life and I am confident running it. My $100 deposit is refundable until the system is handed over to me; after that it has been built and it is mine. I agree these are the terms.</span></label>
+      <label class="ack"><span class="bx"></span><span><strong>The Legacy Guarantee.</strong> I understand this is not a guarantee of a specific result. It means Jayme works with me until my nutrition system is built around my life and I am confident running it. Any deposit I paid is refundable until the system is handed over to me; after that it has been built and it is mine. I agree these are the terms.</span></label>
     </div>
     <div class="f full" style="margin-top:18px">
       <label for="sig">Type your full name to sign</label>
@@ -1763,7 +1749,7 @@ const CONFIG = {
 
 /* ===================== STATE ===================== */
 const S = {
-  goal:'lean', sex:'', activity:'Lightly active', training:'consistent',
+  goal:'lean', sex:'', level:'', activity:'Lightly active', training:'',
   stall:'', dur:'', track:'', obstacle:'', why:'', bwwhen:'', genetic:'', steps:'', cardio:'', hormone:'',
   cooking:'normal', frequency:'3', schedule:'normal', eatout:'weekly', glp1:'no',
   horizon:'12', protect:'yes',
@@ -2129,6 +2115,13 @@ function renderShape(){
 }
 
 /* ===================== INPUT WIRING ===================== */
+/* The activity line. leanOpen() in the engine turns training into x13 / x14 / x15. */
+const LEVELS = {
+  low:  {activity:'Sedentary',      training:'light',      label:'Mostly sitting, lifts 0 to 2 days'},
+  mid:  {activity:'Lightly active', training:'consistent', label:'Moderately active, lifts 3 to 4 days'},
+  high: {activity:'Active',         training:'serious',    label:'Very active, lifts 4 to 5 days or more'}
+};
+function applyLevel(){ const L = LEVELS[S.level]; if (L){ S.activity = L.activity; S.training = L.training; } }
 function wireSingle(box, key){
   qsa('.opt', box).forEach(el => {
     el.addEventListener('click', () => {
@@ -2136,6 +2129,7 @@ function wireSingle(box, key){
       el.classList.add('on');
       S[key] = el.dataset.v;
       if (key === 'goal') renderObstacles();
+      if (key === 'level') applyLevel();
 
       recalc();
     });
@@ -2369,13 +2363,13 @@ function recalc(){
   const cw = inRange('cw'), gw = inRange('gw'), age = inRange('age'), h = num('height');
   const dec = decidePhase(); PLAN = dec;
 
-  const ready = !anyBad && cw && age && h && S.sex;
+  const ready = !anyBad && cw && age && h && S.sex && S.level;
   $('live-empty').classList.toggle('hidden', !!ready);
   $('live-data').classList.toggle('hidden', !ready);
 
   if (!ready){ CALC = null; renderTeaser(); updateLock(); renderTrajectory(); renderMirrors(); renderSample(); renderShape(); updateSubmit(); updateProgress(); return; }
 
-  const w = { weight:cw, goalweight:gw, height:h, age:age, sex:S.sex, activity:S.activity };
+  const w = { weight:cw, goalweight:gw, height:h, age:age, sex:S.sex, activity:S.activity, training:S.training };
 
   /* STATUS FLAGS can override the phase before any math runs. Pregnancy, active oncology and
      ED history all force "no deficit", which means Sustain, never Lean. */
@@ -2686,7 +2680,7 @@ function renderSeasonPlan(phase, cw, gw, extraKcal){
     return;
   }
 
-  const w = { weight:cw, goalweight:gw, height:num('height'), age:num('age'), sex:S.sex, activity:S.activity };
+  const w = { weight:cw, goalweight:gw, height:num('height'), age:num('age'), sex:S.sex, activity:S.activity, training:S.training };
   const sp = seasonPlan(w, extraKcal);
   if (!sp){ panel.classList.add('hidden'); SEASON = null; return; }
   $('sp-tiles').classList.remove('hidden');
@@ -2757,10 +2751,6 @@ const WHY_LABEL = {
   done:'Done starting over',         people:'For the people who need me',
   self:'To feel like myself again',  ready:'Just ready'
 };
-const TRAIN_LABEL = {
-  none:'Not lifting yet', light:'1 to 2 days a week', consistent:'3 to 4 days a week',
-  serious:'5 or more days a week', cardio:'Mostly cardio or classes'
-};
 const COOK_LABEL = { quick:'Under 15 minutes', normal:'15 to 30 minutes', love:'Likes to cook' };
 const chip = (l,v) => '<span class="chip"><i>' + esc(l) + '</i>' + esc(v) + '</span>';
 
@@ -2769,8 +2759,7 @@ function renderMirrors(){
   if (m1){
     const out = [];
     if (PLAN) out.push(chip('Phase', phaseTitle(PLAN)));
-    if (S.training) out.push(chip('Training', TRAIN_LABEL[S.training] || S.training));
-    if (S.activity) out.push(chip('Moves', S.activity));
+    if (LEVELS[S.level]) out.push(chip('Activity', LEVELS[S.level].label));
     if (S.why) out.push(chip('Why now', WHY_LABEL[S.why] || S.why));
     m1.innerHTML = out.join('');
 
@@ -3031,7 +3020,7 @@ function renderSample(){
 function updateProgress(){
   const checks = [
     S.goal, S.sex, num('age'), num('height'), num('cw'),
-    S.stall, S.dur, S.track, S.activity, S.steps, S.cardio, S.hormone, S.training, S.obstacle, S.why,
+    S.stall, S.dur, S.track, S.level, S.steps, S.cardio, S.hormone, S.obstacle, S.why,
     Object.keys(S.med).length >= 9 ? 1 : 0,
     (S.multi.proteins||[]).length, S.cooking, S.frequency,
     val('email'), val('fname'),
@@ -3047,7 +3036,7 @@ function updateSubmit(){
   const email = /\S+@\S+\.\S+/.test(val('email'));
   const phone = val('phone').replace(/\D/g, '').length >= 10;
   const core = S.goal && S.sex && num('age') && num('height') && num('cw') &&
-               S.stall && S.dur && S.track && S.steps && S.cardio && S.hormone && S.obstacle && S.why && S.frequency &&
+               S.stall && S.dur && S.track && S.level && S.steps && S.cardio && S.hormone && S.obstacle && S.why && S.frequency &&
                Object.keys(S.med).length >= 9 && val('fname') && val('sig');
   const ok = !!(acks && email && phone && core);
   btn.disabled = !ok;
@@ -3269,7 +3258,7 @@ function payload(status){
         (num('cw')?num('cw')+' lb':''), (num('gw')?'goal '+num('gw')+' lb':''), (S.activity||''), (S.phase||''),
         (t.calories?t.calories+' cal':''), (t.protein?t.protein+'g protein':'') ].filter(Boolean).join(' · ') : '',
       (S.glp1 && S.glp1!=='no') ? 'GLP-1: '+S.glp1+(val('glp1when')?' ('+val('glp1when')+')':'') : '',
-      S.training ? 'Lifting: '+(TRAIN_LABEL[S.training]||S.training) : '',
+      LEVELS[S.level] ? 'Activity: '+LEVELS[S.level].label : '',
       S.steps ? 'Steps a day: '+(S.steps==='unknown' ? 'does not know' : 'about '+(+S.steps).toLocaleString()) : '',
       S.cardio ? 'Cardio: '+(S.cardio==='none' ? 'none' : S.cardio+' days a week') : '',
       S.hormone ? 'TRT/HRT: '+S.hormone+(S.hormone!=='no' && val('hormonenote') ? ' ('+val('hormonenote')+')' : '') : '',
@@ -3683,7 +3672,7 @@ function saveState(){
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v:1, ts:Date.now(), inputs:inputs,
       acks: qsa('.ack').map(a => a.classList.contains('checked') ? 1 : 0),
-      S:{ goal:S.goal, sex:S.sex, activity:S.activity, training:S.training,
+      S:{ goal:S.goal, sex:S.sex, level:S.level, activity:S.activity, training:S.training,
           stall:S.stall, dur:S.dur, track:S.track, obstacle:S.obstacle, why:S.why,
           cooking:S.cooking, frequency:S.frequency, schedule:S.schedule, eatout:S.eatout,
           glp1:S.glp1, horizon:S.horizon, protect:S.protect, labs:S.labs, bwwhen:S.bwwhen, genetic:S.genetic, steps:S.steps, cardio:S.cardio, hormone:S.hormone, customFoods:S.customFoods,
@@ -3703,7 +3692,7 @@ function restoreState(){
   /* 1. text fields */
   if (data.inputs) Object.keys(data.inputs).forEach(id => { const el = $(id); if (el) el.value = data.inputs[id]; });
   /* 2. S scalars + collections */
-  ['goal','sex','activity','training','stall','dur','track','obstacle','why','cooking',
+  ['goal','sex','level','activity','training','stall','dur','track','obstacle','why','cooking',
    'frequency','schedule','eatout','glp1','horizon','protect','labs','bwwhen','genetic','steps','cardio','hormone',
    'splitmode','abundance','producemode','flexmode','freemeals','bankshave',
    'bankdays','bankspend','ar1','ar2','ar3','ar4','ar5'].forEach(k => {
