@@ -488,7 +488,7 @@ body.basic #secs,body.basic #bowlSave2,body.basic #oatsSave{display:none!importa
 
 <div class="sheetbg" id="sheetBg" hidden><div class="sheet" id="sheet"></div></div>
 
-<script src="../restaurant-data.js?v=9bbbcd2f"></script>
+<script src="../restaurant-data.js?v=04a92c8b"></script>
 <script src="../recipe-data.js?v=7"></script>
 <script src="../nutrition-engine.js?v=87"></script>
 <script src="tour.js?v=4"></script>
@@ -1005,7 +1005,7 @@ window.MB_BOOT=function(){
     var R=restaurantMeals(chain, goal, {slot:/breakfast/i.test(key||(inEat()?EAT.slot:''))?'breakfast':'meal', count:3, style:ST.style, allergies:ST.allergies, dislikes:dislikeStr()});
     var saved=ST.saved.filter(function(x){return x.type==='out'&&x.meal.label===chain});
     function tot(){ var m=outSnap(chain,order,key); return order.length?'<div class="meal" style="margin:10px 0"><b>Your order</b>'+macroChips(m)+'<ul class="ings">'+order.map(function(x,i){return '<li><span>'+esc(x.i.name)+'</span><span><button class="sw" data-om="'+i+'">−</button> <b>'+x.q+'</b> <button class="sw" data-op="'+i+'">+</button></span></li>'}).join('')+'</ul><button class="btn" data-use="order" style="width:100%">Use this order</button></div>':''; }
-    function list(){ var t=term.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean); return items.map(function(i,ix){return {i:i,ix:ix}}).filter(function(x){ var nm=(x.i.name+' '+x.i.serving).toLowerCase().replace(/[^a-z0-9 ]/g,''); return t.every(function(w){return nm.indexOf(w)>=0}); }).slice(0,60)
+    function list(){ var t=term.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean); return items.map(function(i,ix){return {i:i,ix:ix}}).filter(function(x){ var nm=(x.i.name+' '+x.i.serving).toLowerCase().replace(/[^a-z0-9 ]/g,''); return t.every(function(w){return nm.indexOf(w)>=0}); })
       .map(function(x){return '<div class="swrow" data-add="'+x.ix+'"><div><b>'+esc(x.i.name)+'</b><small>'+esc(x.i.serving||'')+' · '+r0(x.i.kcal)+' cal · '+r0(x.i.p)+'g P · '+r0(x.i.c)+'g C · '+r0(x.i.f)+'g F</small></div><span>＋</span></div>'}).join('')||'<div class="empty">Nothing by that name. Try a shorter word.</div>'; }
     function paint(){
       $('#sheet').innerHTML=sheetHead(keyName(key),chain)+(key?'<p class="sub" style="margin:0 0 8px">This meal\'s target is about '+goal.calories+' cal and '+r0(goal.protein)+'g protein. If your order is bigger, your other meals get lighter.</p>':'')
@@ -1380,7 +1380,7 @@ window.MB_BOOT=function(){
       :(cat==='carb'||cat==='fruit')?(FOOD_DB[cat]||[]).filter(function(f){return allowsFood(f,ST.style,ST.allergies)})
       :safeFoods(cat,ST.style,ST.allergies);
     var dis=(typeof dislikeRx==='function')?dislikeRx(dislikeStr()):null;
-    list=list.filter(function(f){ return !isHidden(f.n) && !(dis && dis.test(f.n)) && !(opt.skip && opt.skip(f)); });
+    list=list.filter(function(f){ return (opt.off?isHidden(f.n):!isHidden(f.n)) && !(dis && dis.test(f.n)) && !(opt.skip && opt.skip(f)); });
     var keep=opt.keep||[];
     if(opt.am && !opt.all) list=list.filter(function(f){ return f.slot!=='pm' || isFav(f.n) || keep.indexOf(f.n)>=0; });
     var bf=function(f){ return opt.am && (f.slot==='am' || f.k==='egg' || f.k==='dairy') ? 0 : 1; };   // breakfast foods lead at breakfast
@@ -1396,6 +1396,20 @@ window.MB_BOOT=function(){
     });
     return out.join('');
   }
+  /* MORE FOODS (Dec 24): foods turned off in "Customize your foods" used to vanish from the builders with
+     no way to reach them. They stay out of the main list, but every group can open them for one meal.
+     Eating style, allergies and dislikes still apply: those foods never show here. */
+  var MORE={};
+  function moreHTML(id, list, key, sel, attr, force){
+    if(!list.length) return '';
+    var open=force||MORE[id]||list.some(function(x){return sel.indexOf(x.n)>=0});
+    return (force?'':'<button class="morebtn" data-more="'+id+'">'+(open?'Hide more foods':'＋ More foods ('+list.length+')')+'</button>')
+      +(open?'<span class="tierl">More foods, for this meal only</span>'+list.map(function(x){ return '<button class="pill'+(sel.indexOf(x.n)>=0?' on':'')+'" '+attr+'="'+key+'" data-n="'+esc(x.n)+'">'+esc(x.n.charAt(0).toUpperCase()+x.n.slice(1))+'</button>'; }).join(''):'');
+  }
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-more]'); if(!b) return;
+    var id=b.dataset.more; MORE[id]=/^Hide/.test(b.textContent)?0:1;
+    if(!MORE[id]){ var src=id[0]==='o'?JAR:BOWL, k=id.slice(1), l=(src[k]||[]).filter(function(n){return !isHidden(n)&&!(id==='bp'&&!BOWL.yog&&/powder/.test(n))}); if(l.length!==(src[k]||[]).length) src[k]=l; }
+    if(id[0]==='o') renderOats(); else renderBowl(); });
   function sumM(items){ return items.reduce(function(a,o){var m=macrosOf(o.f,o.u); o.m=m; a.kcal+=m.kcal;a.p+=m.p;a.c+=m.c;a.f+=m.f; return a},{kcal:0,p:0,c:0,f:0}); }
   var FATTY=0.4;   // fat g per protein g: 80/20 beef, ribeye, salmon, whole eggs, tofu... the protein IS the fat
   /* MAKE MORE THAN ONE (Dec 17 call): same meal, bigger batch. The meal's own numbers stay per serving. */
@@ -1422,11 +1436,13 @@ window.MB_BOOT=function(){
     if(!BOWL._init){ BOWL._init=1; BOWL.v=(V[0]&&!am)?[V[0].n]:[]; if(Fa[0]) BOWL.f=[Fa[0].n]; if((am||Y) && Fr[0]) BOWL.fr=[Fr[0].n]; }
     $('#bSlot').innerHTML=bt.slots.map(function(s){return s.name}).concat(['Custom']).map(function(n){return '<button class="pill'+(BOWL.slot===n?' on':'')+'" data-b="slot" data-n="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
     var more=(am&&!Y)?'<button class="morebtn" data-b="all" data-n="1">'+(BOWL.all?'Show breakfast foods first':'Show all foods')+'</button>':'';
-    $('#bP').innerHTML=pillsHTML(P,'p',BOWL.p,'data-b')+more;
-    $('#bC').innerHTML=pillsHTML(C,'c',BOWL.c,'data-b');
-    $('#bFr').innerHTML=pillsHTML(Fr,'fr',BOWL.fr,'data-b');
-    $('#bV').innerHTML=pillsHTML(V,'v',BOWL.v,'data-b');
-    $('#bF').innerHTML=pillsHTML(Fa,'f',BOWL.f,'data-b');
+    var offP=Y?foodList('protein',{off:1,skip:function(f){return f.k!=='dairy' && !/powder/.test(f.n)}})
+      :foodList('protein',{skip:function(f){return !/powder/.test(f.n)}}).concat(foodList('protein',{off:1,skip:function(f){return /jerky/.test(f.n)}}));
+    $('#bP').innerHTML=pillsHTML(P,'p',BOWL.p,'data-b')+more+moreHTML('bp',offP,'p',BOWL.p,'data-b',!P.length);
+    $('#bC').innerHTML=pillsHTML(C,'c',BOWL.c,'data-b')+moreHTML('bc',foodList('carb',{off:1,skip:Y?function(f){return YOG_CARB.indexOf(f.n)<0}:null}),'c',BOWL.c,'data-b');
+    $('#bFr').innerHTML=pillsHTML(Fr,'fr',BOWL.fr,'data-b')+moreHTML('bfr',foodList('fruit',{off:1}),'fr',BOWL.fr,'data-b');
+    $('#bV').innerHTML=pillsHTML(V,'v',BOWL.v,'data-b')+(Y?'':moreHTML('bv',foodList('veg',{off:1}),'v',BOWL.v,'data-b'));
+    $('#bF').innerHTML=pillsHTML(Fa,'f',BOWL.f,'data-b')+moreHTML('bf',foodList('fat',{off:1,skip:Y?function(f){return YOG_FAT_NO.test(f.n)}:null}),'f',BOWL.f,'data-b');
     function pick(list,key){ return BOWL[key].map(function(n){return list.filter(function(f){return f.n===n})[0] || (FOOD_DB[{p:'protein',c:'carb',f:'fat',fr:'fruit'}[key]]||[]).filter(function(f){return f.n===n})[0]}).filter(Boolean); }
     var pf=pick(P,'p'), cf=pick(C,'c'), ff=pick(Fa,'f'), frf=pick(Fr,'fr'), vn=BOWL.v.slice();
     if(!pf.length){ $('#bowlOut').innerHTML='<div class="empty">Pick at least one protein.</div>'; return; }
@@ -1528,7 +1544,7 @@ window.MB_BOOT=function(){
     var bparts=[];
     AP.items.concat(AC.items, AFr.items, AF.items).forEach(function(o){ var w=weightFromUnits(o.f, o.m.units); bparts.push({n:o.f.n+(isRaw(o.f)?' (raw)':''), units:w, u:'g', gpe:0, st:isRaw(o.f)?'raw':dbState(o.f), sv:1}); });
     vn.forEach(function(n){ bparts.push({n:n, units:vg[n], u:'g', gpe:0, st:'raw', sv:1}); });
-    CUR.bowl={name:m.name, slot:m.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:Y?'Stir any protein powder into the yogurt first so it stays smooth. Top with the fruit, the oats or granola, and the nuts or seeds.':'Cook the protein, warm the carb, pile it in a bowl with the veggies, and finish with the fat.', parts:bparts};
+    CUR.bowl={name:m.name, slot:m.slot, cal:m.cal, p:m.p, c:m.c, f:m.f, how:Y?'Stir any protein powder into the yogurt first so it stays smooth. Top with the fruit, the oats or granola, and the nuts or seeds.':'Cook the protein, warm the carb, pile it in a bowl with the veggies, and finish with the fat.'+(BOWL.p.some(function(n){return /powder/.test(n)})?' Mix the protein powder with water and drink it on the side.':''), parts:bparts};
     $('#bowlOut .acts').before(batchHTML(AP.items.concat(AC.items,AFr.items,AF.items).map(function(o){ var sp=inputSpec(o.f); return [o.f.n, times(sp.from(o.fixed?o.u:o.m.units),sp.lbl)]; }).concat(vn.map(function(n){return [n, times(Math.round(vg[n]),'g raw')]})), Y?'bowls':'meals', renderBowl));
     $('#bowlSave2').onclick=function(){
       var snap=JSON.parse(JSON.stringify(CUR.bowl));
@@ -1596,12 +1612,15 @@ window.MB_BOOT=function(){
   }
   function renderOats(){
     var jt=jarTarget(), T=jt.t, JF=jarFoods(ST.style, ST.allergies);
-    ['protein','fat','fruit'].forEach(function(c){ JF[c]=JF[c].filter(function(n){return !isHidden(n)}); });
+    var OFF={}; ['protein','fat','fruit'].forEach(function(c){ OFF[c]=JF[c].filter(isHidden); JF[c]=JF[c].filter(function(n){return !isHidden(n)}); });
+    var wetOff=OFF.protein.filter(function(n){return OATS_WET_W[n]});
     var wetOK=JF.protein.filter(function(n){return OATS_WET_W[n]}), powOK=JF.protein.filter(function(n){return !OATS_WET_W[n]});
     var shapeNote='';
+    if(JAR.shape!=='classic' && !wetOK.length && JAR.tap && wetOff.length) wetOK=wetOff.slice(0,1);   // she asked for this style, so use a yogurt she turned off
     if(JAR.shape!=='classic' && !wetOK.length){ JAR.shape='classic'; shapeNote='Creamy and Pudding need yogurt or cottage cheese, and your food filters leave those out. Classic it is.'; }
     var protList=JAR.shape==='classic'?powOK:JF.protein;
-    if(JAR.p) JAR.p=JAR.p.filter(function(n){return protList.indexOf(n)>=0});
+    var protOff=OFF.protein.filter(function(n){return JAR.shape!=='classic' || !OATS_WET_W[n]});
+    if(JAR.p) JAR.p=JAR.p.filter(function(n){return protList.indexOf(n)>=0 || protOff.indexOf(n)>=0});
     if(!JAR.p || !JAR.p.length){
       JAR.p = JAR.shape==='classic' ? powOK.slice(0,1)
             : JAR.shape==='pudding' ? (wetOK.indexOf('low-fat cottage cheese')>=0?['low-fat cottage cheese']:wetOK.slice(0,1))
@@ -1609,9 +1628,9 @@ window.MB_BOOT=function(){
     }
     if(JAR.shape==='pudding' && !JAR.p.some(function(n){return OATS_WET_W[n]}) && wetOK[0]) JAR.p.unshift(wetOK[0]);
     if(!JAR.f){ JAR.f=JF.fat.filter(function(n){return n==='chia seeds'}).slice(0,1); if(!JAR.f.length) JAR.f=JF.fat.slice(0,1); }
-    JAR.f=JAR.f.filter(function(n){return JF.fat.indexOf(n)>=0});
+    JAR.f=JAR.f.filter(function(n){return JF.fat.indexOf(n)>=0 || OFF.fat.indexOf(n)>=0});
     if(!JAR.fr){ JAR.fr=JF.fruit.filter(function(n){return n==='blueberries'||n==='berries'}).slice(0,1); if(!JAR.fr.length) JAR.fr=JF.fruit.slice(0,1); }
-    JAR.fr=JAR.fr.filter(function(n){return JF.fruit.indexOf(n)>=0});
+    JAR.fr=JAR.fr.filter(function(n){return JF.fruit.indexOf(n)>=0 || OFF.fruit.indexOf(n)>=0});
     function cap1(n){ return n.charAt(0).toUpperCase()+n.slice(1); }
     function pills(id,list,key,on){ $(id).innerHTML=list.map(function(n){ return '<button class="pill'+(on.indexOf(n)>=0?' on':'')+'" data-o="'+key+'" data-n="'+esc(n)+'">'+esc(cap1(n))+'</button>'; }).join(''); }
     $('#oSlot').innerHTML=jt.slots.map(function(s){return '<button class="pill'+(JAR.slot===s.name?' on':'')+'" data-o="slot" data-n="'+esc(s.name)+'">'+esc(s.name)+'</button>'}).join('');
@@ -1622,9 +1641,12 @@ window.MB_BOOT=function(){
     /* favorites on top, then Tier 1, 2, 3 (Dec 9 call), same as Bowl */
     function objs(names){ return names.map(function(n){ var f=(typeof oatsFind==='function'&&oatsFind(n))||{}; return {n:n,t:f.t||1}; })
       .sort(function(a,b){ return (isFav(b.n)-isFav(a.n)) || (Math.min(3,a.t)-Math.min(3,b.t)); }); }
-    $('#oP').innerHTML=pillsHTML(objs(protList),'p',JAR.p,'data-o'); $('#oF').innerHTML=pillsHTML(objs(JF.fat),'f',JAR.f,'data-o'); $('#oFr').innerHTML=pillsHTML(objs(JF.fruit),'fr',JAR.fr,'data-o');
+    $('#oP').innerHTML=pillsHTML(objs(protList),'p',JAR.p,'data-o')+moreHTML('op',objs(protOff),'p',JAR.p,'data-o',!protList.length);
+    $('#oF').innerHTML=pillsHTML(objs(JF.fat),'f',JAR.f,'data-o')+moreHTML('of',objs(OFF.fat),'f',JAR.f,'data-o');
+    $('#oFr').innerHTML=pillsHTML(objs(JF.fruit),'fr',JAR.fr,'data-o')+moreHTML('ofr',objs(OFF.fruit),'fr',JAR.fr,'data-o');
     $('#oL').innerHTML=OATS_LIQUIDS.map(function(l){return '<button class="pill'+(JAR.liq===l.k?' on':'')+'" data-o="liq" data-n="'+l.k+'">'+l.label+'</button>'}).join('');
 
+    if(!JAR.p.length && protOff.length){ $('#oatsOut').innerHTML='<div class="empty"><b>Pick a protein for your jar.</b> The ones that work in oats are turned off in your food list'+(ST.allergies.indexOf('dairy')>=0?', and dairy is on your avoid list, so yogurt and whey stay out':'')+'. Tap one under Protein to use it in this jar.</div>'; return; }
     var gf=ST.allergies.indexOf('gluten')>=0;
     var J=portionJar({protein:T.protein, carbs:T.carbs, fat:T.fat}, {protein:JAR.p, fat:JAR.f, fruit:JAR.fr},
       {shape:JAR.shape, k:JAR.k, caps:JAR.caps, glutenFree:gf});
@@ -1683,7 +1705,7 @@ window.MB_BOOT=function(){
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-o]'); if(!b) return;
     var k=b.dataset.o, n=b.dataset.n;
-    if(k==='slot'||k==='shape'||k==='k'||k==='liq'){ JAR[k]=n; if(k==='shape') JAR.p=null; }
+    if(k==='slot'||k==='shape'||k==='k'||k==='liq'){ JAR[k]=n; if(k==='shape'){ JAR.p=null; JAR.tap=1; } }
     else {
       var arr=JAR[k], i=arr.indexOf(n);
       if(i>=0){ if(arr.length>1 || k!=='p'){ arr.splice(i,1); delete JAR.caps[n]; } }   // fat and fruit can go to none (Jayme, Dec 9)
